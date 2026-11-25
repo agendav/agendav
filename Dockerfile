@@ -23,6 +23,7 @@ RUN composer install --no-dev --prefer-dist --no-interaction --no-progress \
     && npm run build:templates \
     && npm run build:css \
     && npm run build:js \
+    && npm run build:app \
     && rm -rf node_modules \
     && rm -rf var/log/* var/cache/twig/* var/cache/profiler/*
 

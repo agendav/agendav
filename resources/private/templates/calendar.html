@@ -1,5 +1,10 @@
 {% extends 'layout.html' %}
 
+{% block head %}
+  {# New frontend styles, loaded after the old stylesheets - will be cleaned up eventually #}
+  <link href="{{ asset('main.css', 'frontend-upgrade') }}" rel="stylesheet" type="text/css" />
+{% endblock %}
+
 {% block content %}
 {% include 'parts/navbar.html' %}
   <div class="container-fluid">
@@ -20,4 +25,6 @@
 {% block bottom %}
   {% set load_fullcalendar_locale = true %}
   {% include 'parts/bottom.html' %}
+  {# New frontend scripts loaded next to the old bundle - will be cleaned up eventually #}
+  <script type="module" src="{{ asset('main.js', 'frontend-upgrade') }}"></script>
 {% endblock %}

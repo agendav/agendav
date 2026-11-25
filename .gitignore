@@ -22,6 +22,7 @@ agendav-built*
 resources/public/assets/dist/css/*.css
 resources/public/assets/dist/js/*.js
 resources/public/assets/dist/css/images/
+resources/public/assets/dist/frontend-upgrade/
 resources/public/assets/img/jquery-ui/
 resources/public/assets/font/
 resources/public/assets/fullcalendar-locale/
