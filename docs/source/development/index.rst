@@ -126,7 +126,8 @@ Building assets
 ---------------
 
 If you are going to work on stylesheets, scripts or templates, you will need `npm
-<https://www.npmjs.com/>`_. Run the following command to download all required dependencies::
+<https://www.npmjs.com/>`_ and Node.js 20.19 or newer (see ``.nvmrc``). Run the following
+command to download all required dependencies::
 
    $ npm ci
 
@@ -156,6 +157,25 @@ JavaScript
 Run the following command to rebuild them::
 
    $ npm run build:js
+
+New frontend (Svelte)
+*********************
+
+The frontend is being moved to `Svelte <https://svelte.dev/>`_ step by step. The new code
+lives in ``resources/private/assets/frontend-upgrade`` and is built with
+`Vite <https://vite.dev/>`_ into ``resources/public/assets/dist/frontend-upgrade``. It is
+loaded on the calendar page next to the old bundle. The ``frontend-upgrade`` folders are
+temporary and will be renamed once the old frontend is gone.
+
+Run the following command to rebuild it::
+
+   $ npm run build:app
+
+To rebuild on every change, run::
+
+   $ npm run dev:app
+
+``npm run build:assets`` builds everything, old and new.
 
 HTTP API
 --------

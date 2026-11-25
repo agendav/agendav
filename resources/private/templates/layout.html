@@ -15,6 +15,7 @@
             <link href="{{ asset(stylesheet, 'css') }}" rel="stylesheet" media="print" type="text/css" />
             {% endfor %}
         {% endif %}
+        {% block head %}{% endblock %}
 <!--[if lt IE 9]>
 <script src="{{ asset('dist/js/es5-shim.js') }}"></script>
 <![endif]-->
