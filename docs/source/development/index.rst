@@ -177,6 +177,20 @@ To rebuild on every change, run::
 
 ``npm run build:assets`` builds everything, old and new.
 
+Shared modules in ``frontend-upgrade/lib`` for all components:
+
+- ``config.js`` - ``loadConfig()`` returns settings, preferences and CSRF token from
+  ``GET /config``, loaded once on first use
+- ``api.js`` - ``get()`` for read endpoints, ``post()`` for write endpoints (JSON body with
+  CSRF token, returns ``data`` of the envelope). Errors throw an ``ApiError`` with the
+  message from the server and ``result`` (``EXCEPTION`` or ``ERROR``). An expired session
+  fires the DOM event ``agendav:session-expired``
+- ``i18n.js`` - ``loadTranslations()`` once before rendering, then ``t('labels.username')``
+  or ``t('messages.info_sharedby', { user: 'Jane' })`` for ``%user`` placeholders
+- ``theme.js`` - ``theme()`` returns the Blades theme for the user's color scheme. Blades
+  is scoped to ``.pico`` with CSS ``@scope``, so ``data-theme`` only works on an element
+  inside the ``.pico`` container: ``<div class="pico"><article data-theme={theme()}>``
+
 HTTP API
 --------
 
