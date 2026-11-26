@@ -10,7 +10,8 @@
   import { t } from '../lib/i18n.js';
   import { loadConfig } from '../lib/config.js';
   import { post, ApiError } from '../lib/api.js';
-  import { fire, notifyApiError, CALENDARS_CHANGED } from '../lib/bridge.js';
+  import { fire, CALENDARS_CHANGED } from '../lib/bridge.js';
+  import { showApiError } from '../lib/messages.svelte.js';
 
   /** @type {{ ondelete: function(object) }} Opens the delete dialog for the calendar */
   let { ondelete } = $props();
@@ -86,7 +87,7 @@
       if (!(error instanceof ApiError)) {
         throw error;
       }
-      notifyApiError(error, t('messages.error_invalidinput'), t('messages.error_oops'));
+      showApiError(error, t('messages.error_invalidinput'), t('messages.error_oops'));
     } finally {
       busy = false;
     }

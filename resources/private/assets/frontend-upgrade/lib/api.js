@@ -6,11 +6,12 @@
 // - Errors throw an ApiError with the message from the server and the
 //   envelope result (EXCEPTION for expected problems, ERROR otherwise)
 // - Responses that are not JSON are logged to the console
-// - An expired session (401) fires "agendav:session-expired" (app.js shows
-//   its message for it, the listener is added with the first component)
+// - An expired session (401) closes the dialogs, shows a message and goes to
+//   the login page (lib/session.js)
 
 import { loadConfig } from './config.js';
 import { t } from './i18n.js';
+import { sessionExpired } from './session.js';
 
 export class ApiError extends Error {
   /**
@@ -73,7 +74,7 @@ async function request(url, options) {
   });
 
   if (response.status === 401) {
-    document.dispatchEvent(new CustomEvent('agendav:session-expired'));
+    sessionExpired();
     return new Promise(() => {});
   }
 

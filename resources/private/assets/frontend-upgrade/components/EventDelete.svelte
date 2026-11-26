@@ -8,7 +8,8 @@
   import Dialog from './Dialog.svelte';
   import { t } from '../lib/i18n.js';
   import { post, ApiError } from '../lib/api.js';
-  import { fire, notifyApiError, EVENT_DELETED } from '../lib/bridge.js';
+  import { fire, EVENT_DELETED } from '../lib/bridge.js';
+  import { showApiError } from '../lib/messages.svelte.js';
 
   let open = $state(false);
   let busy = $state(null);
@@ -45,7 +46,7 @@
       if (!(error instanceof ApiError)) {
         throw error;
       }
-      notifyApiError(error, t('messages.error_event_not_deleted'), t('messages.error_oops'));
+      showApiError(error, t('messages.error_event_not_deleted'), t('messages.error_oops'));
     } finally {
       busy = null;
     }

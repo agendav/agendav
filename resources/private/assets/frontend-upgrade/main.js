@@ -7,8 +7,11 @@ import './transition.css';
 
 import { mount } from 'svelte';
 import { loadTranslations } from './lib/i18n.js';
-import { on, SHOW_EVENT_DETAILS, SHOW_CALENDAR_MODIFY, SHOW_EVENT_CREATE } from './lib/bridge.js';
+import { on, SHOW_EVENT_DETAILS, SHOW_CALENDAR_MODIFY, SHOW_EVENT_CREATE, NOTIFY, SESSION_EXPIRED } from './lib/bridge.js';
+import { showMessage } from './lib/messages.svelte.js';
+import { sessionExpired } from './lib/session.js';
 import { duplicateEvent } from './lib/eventForm.js';
+import Messages from './components/Messages.svelte';
 import EventDetails from './components/EventDetails.svelte';
 import EventDelete from './components/EventDelete.svelte';
 import EventDialog from './components/EventDialog.svelte';
@@ -18,6 +21,16 @@ import CalendarDeleteDialog from './components/CalendarDeleteDialog.svelte';
 import CalendarModifyDialog from './components/CalendarModifyDialog.svelte';
 
 const translations = loadTranslations();
+
+// Messages in the top right corner, also for app.js (already translated there)
+mount(Messages, { target: document.body });
+on(NOTIFY, ({ title, message, type }) => showMessage(title, message, type));
+
+// Expired session found by the old code (jQuery requests)
+on(SESSION_EXPIRED, async () => {
+  await translations;
+  sessionExpired();
+});
 
 // Event dialog. Recurring events first ask: only this repetition or all.
 const eventDialog = mount(EventDialog, { target: document.body });

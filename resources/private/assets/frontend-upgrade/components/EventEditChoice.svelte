@@ -8,7 +8,7 @@
   import { t } from '../lib/i18n.js';
   import { loadConfig } from '../lib/config.js';
   import { get, ApiError } from '../lib/api.js';
-  import { notify } from '../lib/bridge.js';
+  import { showMessage } from '../lib/messages.svelte.js';
 
   /** @type {{ onedit: function(object) }} Opens the event dialog */
   let { onedit } = $props();
@@ -42,7 +42,7 @@
       if (!(error instanceof ApiError)) {
         throw error;
       }
-      notify(t('messages.error_interfacefailure'), error.message);
+      showMessage(t('messages.error_interfacefailure'), error.message);
     } finally {
       busy = false;
     }
