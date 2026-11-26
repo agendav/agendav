@@ -242,6 +242,30 @@ var init_app = function init_app() {
     $('#calendar_view').fullCalendar('gotoDate', date);
   });
 
+  // Requests and dialogs of the new frontend (frontend-upgrade/lib/bridge.js)
+  document.addEventListener('agendav:session-expired', session_expired);
+  document.addEventListener('agendav:notify', function(e) {
+    if (e.detail.type === 'success') {
+      show_success(e.detail.title, e.detail.message);
+    } else {
+      show_error(e.detail.title, e.detail.message);
+    }
+  });
+  document.addEventListener('agendav:calendars-changed', function() {
+    update_calendar_list(false);
+  });
+  document.addEventListener('agendav:calendar-deleted', function(e) {
+    // Just remove the deleted calendar
+    $('.calendar_list li.available_calendar').each(function() {
+      var thiscal = $(this).data();
+      if (thiscal.calendar == e.detail.calendar) {
+        $('#calendar_view').fullCalendar('removeEventSource', thiscal.eventsource);
+        $(this).remove();
+        return false; // stop looking for calendar
+      }
+    });
+  });
+
   // Actions of the event details popup (frontend-upgrade/components/EventDetails.svelte)
   document.addEventListener('agendav:event-delete', function(e) {
     event_delete(e.detail.id);
@@ -340,14 +364,6 @@ var init_app = function init_app() {
           .addClass('fa-eye-slash');
     }
   });
-
-  // Create calendar
-  $('#calendar_add')
-    .on('click', calendar_create_dialog);
-
-  // Subscribe to calendar
-  $('#calendar_subscribe')
-    .on('click', calendar_subscribe_dialog);
 
   /*************************************************************
   * End of calendar list events
@@ -918,115 +934,6 @@ var calculate_event_duration = function calculate_event_duration() {
   return result;
 };
 
-// Triggers a dialog for creating calendars
-var calendar_create_dialog = function calendar_create_dialog() {
-
-  var form_url = AgenDAVConf.base_app_url + 'calendars/create';
-  var title = t('labels', 'newcalendar');
-
-  var data = {
-    applyid: 'calendar_create_form',
-    frm: {
-      action: form_url,
-      method: 'post'
-    }
-  };
-
-  var buttons = [
-  {
-    'text': t('labels', 'create'),
-    'class': 'addicon btn-icon-calendar-add',
-    'click': function() {
-      var calendar_data = $('#calendar_create_form').serialize();
-
-      send_form({
-        form_object: $('#calendar_create_form'),
-        data: calendar_data,
-        success: function(data) {
-          update_calendar_list(false);
-          destroy_dialog('#calendar_create_dialog');
-        },
-        exception: function(data) {
-          show_error(t('messages', 'error_invalidinput'), data);
-        }
-      });
-    }
-  },
-  {
-    'text': t('labels', 'cancel'),
-    'class': 'addicon btn-icon-cancel',
-    'click': function() { destroy_dialog('#calendar_create_dialog'); }
-  }
-  ];
-
-  show_dialog({
-    template: 'calendar_create_dialog',
-    data: data,
-    title: title,
-    buttons: buttons,
-    divname: 'calendar_create_dialog',
-    width: 400,
-    pre_func: function() {
-      $('input.pick_color').colorPicker();
-    }
-  });
-};
-
-// Triggers a dialog for subscribing to calendars
-var calendar_subscribe_dialog = function calendar_subscribe_dialog() {
-
-  var form_url = AgenDAVConf.base_app_url + 'calendars/create';
-  var title = t('labels', 'newcalendar');
-
-  var data = {
-    applyid: 'calendar_subscribe_form',
-    is_subscribed: true,
-    frm: {
-      action: form_url,
-      method: 'post'
-    }
-  };
-
-  var buttons = [
-  {
-    'text': t('labels', 'subscribe'),
-    'class': 'addicon btn-icon-calendar-add',
-    'click': function() {
-      var calendar_data = $('#calendar_subscribe_form').serialize();
-
-      send_form({
-        form_object: $('#calendar_subscribe_form'),
-        data: calendar_data,
-        success: function(data) {
-          update_calendar_list(false);
-          destroy_dialog('#calendar_subscribe_dialog');
-        },
-        exception: function(data) {
-          show_error(t('messages', 'error_invalidinput'), data);
-        }
-      });
-    }
-  },
-  {
-    'text': t('labels', 'cancel'),
-    'class': 'addicon btn-icon-cancel',
-    'click': function() { destroy_dialog('#calendar_subscribe_dialog'); }
-  }
-  ];
-
-  show_dialog({
-    template: 'calendar_subscribe_dialog',
-    data: data,
-    title: title,
-    buttons: buttons,
-    divname: 'calendar_subscribe_dialog',
-    width: 400,
-    pre_func: function() {
-      $('input.pick_color').colorPicker();
-    }
-  });
-};
-
 // Triggers a dialog for editing calendars
 var calendar_modify_dialog = function calendar_modify_dialog(calendar_obj) {
 
@@ -1115,70 +1022,19 @@ var calendar_modify_dialog = function calendar_modify_dialog(calendar_obj) {
 
 
 /**
- * Shows the 'Delete calendar' dialog
+ * Shows the 'Delete calendar' dialog (frontend-upgrade/components/CalendarDeleteDialog.svelte)
  */
 var calendar_delete_dialog = function calendar_delete_dialog(calendar_obj) {
   destroy_dialog('#calendar_modify_dialog');
-  var form_url = AgenDAVConf.base_app_url + 'calendars/delete';
-  var title = t('labels', 'deletecalendar');
 
-  var data = calendar_obj;
-  $.extend(data, {
-    applyid: 'calendar_delete_form',
-    frm: {
-      action: form_url,
-      method: 'post'
+  document.dispatchEvent(new CustomEvent('agendav:show-calendar-delete', {
+    detail: {
+      calendar: calendar_obj.calendar,
+      displayname: calendar_obj.displayname,
+      color: calendar_obj.color,
+      is_subscribed: calendar_obj.is_subscribed === true
     }
-  });
-
-  var buttons = [
-  {
-    'text': t('labels', 'yes'),
-    'class': 'addicon btn-icon-calendar-delete',
-    'click': function() {
-      var fake_form = {
-        url: AgenDAVConf.base_app_url + 'calendars/delete',
-        data: $('#calendar_delete_form').serializeObject()
-      };
-
-      destroy_dialog('#calendar_delete_dialog');
-
-      send_form({
-        form_object: fake_form,
-        success: function(data) {
-          // Just remove deleted calendar
-          var removed_calendar = data.calendar;
-          $('.calendar_list li.available_calendar').each(function(index) {
-            var thiscal = $(this).data();
-            if (thiscal.calendar == removed_calendar) {
-              $('#calendar_view').fullCalendar('removeEventSource', thiscal.eventsource);
-              $(this).remove();
-              return false; // stop looking for calendar
-            }
-          });
-        },
-        exception: function(data) {
-          show_error(t('messages', 'error_caldelete'), data);
-        }
-      });
-    }
-  },
-  {
-    'text': t('labels', 'cancel'),
-    'class': 'addicon btn-icon-cancel',
-    'click': function() { destroy_dialog('#calendar_delete_dialog'); }
-  }
-  ];
-
-  show_dialog({
-    template: 'calendar_delete_dialog',
-    data: data,
-    title: title,
-    buttons: buttons,
-    divname: 'calendar_delete_dialog',
-    width: 500
-  });
-
+  }));
 };
 
 /*

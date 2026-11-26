@@ -1,0 +1,9 @@
+/*
+ * Fixes for running Blades next to Bootstrap 3. Remove together with Bootstrap.
+ *
+ * Bootstrap 3 sets the root font size to 10px, Blades sizes form fields and
+ * spacing in rem. The old styles use no rem, so the browser default is safe.
+ */
+html {
+  font-size: 100%;
+}

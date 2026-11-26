@@ -193,7 +193,9 @@ Shared modules in ``frontend-upgrade/lib`` for all components:
 - ``bridge.js`` - temporary DOM events between the components and the old ``app.js``,
   which still owns the calendar. Removed together with ``app.js``
 
-Components live in ``frontend-upgrade/components`` and are mounted in ``main.js``.
+Components live in ``frontend-upgrade/components`` and are mounted in ``main.js``. Dialogs
+use ``Dialog.svelte`` (native ``<dialog>``). ``transition.css`` holds the fixes needed while
+Blades runs next to Bootstrap 3, it goes together with Bootstrap.
 
 HTTP API
 --------
