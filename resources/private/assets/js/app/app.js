@@ -19,7 +19,6 @@
 
 // Useful names
 var dustbase = {};
-var event_details_popup;
 
 // Loaded from GET /config and GET /translations before the app starts
 var AgenDAVConf;
@@ -243,95 +242,16 @@ var init_app = function init_app() {
     $('#calendar_view').fullCalendar('gotoDate', date);
   });
 
-  // Event details popup
-  event_details_popup = $('#event_details').qtip({
-    id: 'event_details',
-    prerender: false,
-    content: {
-      text: '.',
-      title: {
-        button: true
-      }
-    },
-    position: {
-      my: 'bottom center',
-      at: 'top center',
-      target: 'mouse',
-      viewport: $('#calendar_view'),
-      adjust: {
-        mouse: false,
-        scroll: false
-      }
-    },
-    style: {
-      classes: 'view_event_details qtip-bootstrap qtip-shadow',
-      tip: true
-    },
-    show: {
-      target: $('#calendar_view'),
-      event: false,
-      solo: $('#calendar_view'),
-      effect: false
-    },
-    hide: {
-      fixed: true,
-      event: 'unfocus',
-      effect: false
-    },
-
-    events: {
-      show: function (event, api) {
-        // Attach modify and delete events
-        $(this)
-          .find('.remove')
-          .off('click')
-          .on('click', function(e) {
-            var event_id = $(this).data('event-id');
-
-            event_delete(event_id);
-
-            // Close tooltip
-            event_details_popup.hide();
-            e.preventDefault();
-          })
-        .end()
-          .find('.modify')
-          .off('click')
-          .on('click', function(e) {
-            var event_id = $(this).data('event-id');
-
-            modify_event_handler(event_id);
-
-            // Close tooltip
-            event_details_popup.hide();
-            e.preventDefault();
-          })
-        .end()
-          .find('.duplicate')
-          .off('click')
-          .on('click', function(e) {
-            var event_id = $(this).data('event-id');
-
-            duplicate_event_handler(event_id);
-
-            // Close tooltip
-            event_details_popup.hide();
-            e.preventDefault();
-          });
-
-        $(window).on('keydown.tooltipevents', function(e) {
-          if(e.keyCode === $.ui.keyCode.ESCAPE) {
-            api.hide(e);
-          }
-        });
-      },
-
-      hide: function (event, api) {
-        $(window).off('keydown.tooltipevents');
-      }
-    }
-
-  }).qtip('api');
+  // Actions of the event details popup (frontend-upgrade/components/EventDetails.svelte)
+  document.addEventListener('agendav:event-delete', function(e) {
+    event_delete(e.detail.id);
+  });
+  document.addEventListener('agendav:event-duplicate', function(e) {
+    duplicate_event_handler(e.detail.id);
+  });
+  document.addEventListener('agendav:event-modify', function(e) {
+    modify_event_handler(e.detail.id);
+  });
 
 
   // Refresh button and date picker, not shown in kiosk mode
@@ -1879,17 +1799,24 @@ var event_click_callback = function event_click_callback(event,
     event_data.rrule_explained = AgenDAVRepeat.explainRRule(rrule);
   }
 
-  event_data.readable_dates = AgenDAVDateAndTime.formatEventDates(event_data);
+  // Event details popup (frontend-upgrade/components/EventDetails.svelte).
+  // Dates and repeat rule are formatted here until Moment.js and rrule.js go.
+  var details = {
+    id: event_data.id,
+    title: event_data.title,
+    readable_dates: AgenDAVDateAndTime.formatEventDates(event_data),
+    calendar_name: caldata.displayname,
+    calendar_color: caldata.color,
+    location: event_data.location,
+    description: event_data.description,
+    rrule_explained: event_data.rrule_explained,
+    reminders: event_data.reminders || [],
+    actions: event_data.disable_actions !== true
+  };
 
-  // Event details popup
-  render_template('event_details_popup', event_data, function(out) {
-    event_details_popup.set({
-      'content.text': out,
-      'content.title': $('<span>').text(event_data.title),
-    })
-    .reposition(jsEvent)
-    .show(jsEvent);
-  });
+  document.dispatchEvent(new CustomEvent('agendav:show-event-details', {
+    detail: { event: details, pageX: jsEvent.pageX, pageY: jsEvent.pageY }
+  }));
 
 
 };
