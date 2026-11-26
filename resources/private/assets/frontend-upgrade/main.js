@@ -7,10 +7,11 @@ import './transition.css';
 
 import { mount } from 'svelte';
 import { loadTranslations } from './lib/i18n.js';
-import { on, SHOW_EVENT_DETAILS, SHOW_CALENDAR_DELETE } from './lib/bridge.js';
+import { on, SHOW_EVENT_DETAILS, SHOW_CALENDAR_MODIFY } from './lib/bridge.js';
 import EventDetails from './components/EventDetails.svelte';
 import CalendarCreateDialog from './components/CalendarCreateDialog.svelte';
 import CalendarDeleteDialog from './components/CalendarDeleteDialog.svelte';
+import CalendarModifyDialog from './components/CalendarModifyDialog.svelte';
 
 const translations = loadTranslations();
 
@@ -33,9 +34,14 @@ document.getElementById('calendar_subscribe')?.addEventListener('click', async (
   calendarCreate.show(true);
 });
 
-// Delete dialog, opened by the old modify dialog in app.js
+// Modify dialog, opened by the gear icon of a calendar in the sidebar (app.js).
+// Its delete button opens the delete dialog.
 const calendarDelete = mount(CalendarDeleteDialog, { target: document.body });
-on(SHOW_CALENDAR_DELETE, async (calendar) => {
+const calendarModify = mount(CalendarModifyDialog, {
+  target: document.body,
+  props: { ondelete: (calendar) => calendarDelete.show(calendar) },
+});
+on(SHOW_CALENDAR_MODIFY, async (calendar) => {
   await translations;
-  calendarDelete.show(calendar);
+  calendarModify.show(calendar);
 });
