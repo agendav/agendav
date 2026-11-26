@@ -2,13 +2,17 @@
   Event details popup, shown when an event in the calendar is clicked.
 
   app.js prepares the data (dates and repeat rule as text) and calls show()
-  through the bridge. The actions are handled by app.js as well.
+  through the bridge. Delete is handled by the new frontend (ondelete),
+  duplicate and modify still by app.js.
 -->
 <script>
   import { tick } from 'svelte';
   import { t } from '../lib/i18n.js';
-  import { fire, EVENT_DELETE, EVENT_DUPLICATE, EVENT_MODIFY } from '../lib/bridge.js';
+  import { fire, EVENT_DUPLICATE, EVENT_MODIFY } from '../lib/bridge.js';
   import { theme } from '../lib/theme.js';
+
+  /** @type {{ ondelete: function(object) }} Deletes the shown event */
+  let { ondelete } = $props();
 
   // Space between the click point and the popup, in pixels
   const GAP = 10;
@@ -53,6 +57,12 @@
     const id = event.id;
     close();
     fire(name, { id });
+  }
+
+  function remove() {
+    const shown = event;
+    close();
+    ondelete(shown);
   }
 
   // A click outside closes the popup. The click on another event then opens it again.
@@ -119,7 +129,7 @@
 
       {#if event.actions}
         <footer>
-          <button class="secondary outline" onclick={() => act(EVENT_DELETE)}>{t('labels.delete')}</button>
+          <button class="secondary outline" onclick={remove}>{t('labels.delete')}</button>
           <button class="secondary outline" onclick={() => act(EVENT_DUPLICATE)}>{t('labels.duplicate')}</button>
           <button onclick={() => act(EVENT_MODIFY)}>{t('labels.modify')}</button>
         </footer>

@@ -9,14 +9,20 @@ import { mount } from 'svelte';
 import { loadTranslations } from './lib/i18n.js';
 import { on, SHOW_EVENT_DETAILS, SHOW_CALENDAR_MODIFY } from './lib/bridge.js';
 import EventDetails from './components/EventDetails.svelte';
+import EventDelete from './components/EventDelete.svelte';
 import CalendarCreateDialog from './components/CalendarCreateDialog.svelte';
 import CalendarDeleteDialog from './components/CalendarDeleteDialog.svelte';
 import CalendarModifyDialog from './components/CalendarModifyDialog.svelte';
 
 const translations = loadTranslations();
 
-// Event details popup, opened by app.js when an event is clicked
-const eventDetails = mount(EventDetails, { target: document.body });
+// Event details popup, opened by app.js when an event is clicked.
+// Its delete button deletes the event (with a dialog for recurring events).
+const eventDelete = mount(EventDelete, { target: document.body });
+const eventDetails = mount(EventDetails, {
+  target: document.body,
+  props: { ondelete: (event) => eventDelete.remove(event) },
+});
 on(SHOW_EVENT_DETAILS, async ({ event, pageX, pageY }) => {
   await translations;
   eventDetails.show(event, pageX, pageY);
