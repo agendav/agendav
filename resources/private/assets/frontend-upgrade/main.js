@@ -3,11 +3,14 @@
 
 // Blades CSS - Use conditional build to not clash with Bootstrap 3 for now
 import '@anyblades/blades/css/pico.conditional.min.css';
+import './transition.css';
 
 import { mount } from 'svelte';
 import { loadTranslations } from './lib/i18n.js';
-import { on, SHOW_EVENT_DETAILS } from './lib/bridge.js';
+import { on, SHOW_EVENT_DETAILS, SHOW_CALENDAR_DELETE } from './lib/bridge.js';
 import EventDetails from './components/EventDetails.svelte';
+import CalendarCreateDialog from './components/CalendarCreateDialog.svelte';
+import CalendarDeleteDialog from './components/CalendarDeleteDialog.svelte';
 
 const translations = loadTranslations();
 
@@ -16,4 +19,23 @@ const eventDetails = mount(EventDetails, { target: document.body });
 on(SHOW_EVENT_DETAILS, async ({ event, pageX, pageY }) => {
   await translations;
   eventDetails.show(event, pageX, pageY);
+});
+
+// Create and subscribe dialogs, opened by the "+" buttons of the sidebar
+// (missing in read-only mode, the subscribe button also without subscriptions)
+const calendarCreate = mount(CalendarCreateDialog, { target: document.body });
+document.getElementById('calendar_add')?.addEventListener('click', async () => {
+  await translations;
+  calendarCreate.show(false);
+});
+document.getElementById('calendar_subscribe')?.addEventListener('click', async () => {
+  await translations;
+  calendarCreate.show(true);
+});
+
+// Delete dialog, opened by the old modify dialog in app.js
+const calendarDelete = mount(CalendarDeleteDialog, { target: document.body });
+on(SHOW_CALENDAR_DELETE, async (calendar) => {
+  await translations;
+  calendarDelete.show(calendar);
 });
