@@ -5,13 +5,13 @@
 // app.js -> components
 export const SHOW_EVENT_DETAILS = 'agendav:show-event-details';
 export const SHOW_CALENDAR_MODIFY = 'agendav:show-calendar-modify';
+export const SHOW_EVENT_CREATE = 'agendav:show-event-create';
 
 // components -> app.js
-export const EVENT_DUPLICATE = 'agendav:event-duplicate';
-export const EVENT_MODIFY = 'agendav:event-modify';
 export const CALENDARS_CHANGED = 'agendav:calendars-changed';
 export const CALENDAR_DELETED = 'agendav:calendar-deleted';
 export const EVENT_DELETED = 'agendav:event-deleted';
+export const EVENTS_CHANGED = 'agendav:events-changed';
 export const NOTIFY = 'agendav:notify';
 
 /**

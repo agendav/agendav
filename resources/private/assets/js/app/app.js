@@ -121,7 +121,6 @@ var init_app = function init_app() {
     numbers1to31: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
   });
 
-  $.fn.colorPicker.defaultColors = AgenDAVConf.calendar_colors;
 
   // Keep session active
   keep_session_active();
@@ -266,18 +265,19 @@ var init_app = function init_app() {
     });
   });
 
+  // Event saved (frontend-upgrade/components/EventDialog.svelte): reload the changed calendars
+  document.addEventListener('agendav:events-changed', function(e) {
+    for (var i = 0; i < e.detail.calendars.length; i++) {
+      reload_event_source(e.detail.calendars[i]);
+    }
+  });
+
   // Event deleted (frontend-upgrade/components/EventDelete.svelte): remove it from the calendar
   document.addEventListener('agendav:event-deleted', function(e) {
     removeEvents(e.detail.id, e.detail.all, e.detail.etag);
   });
 
   // Actions of the event details popup (frontend-upgrade/components/EventDetails.svelte)
-  document.addEventListener('agendav:event-duplicate', function(e) {
-    duplicate_event_handler(e.detail.id);
-  });
-  document.addEventListener('agendav:event-modify', function(e) {
-    modify_event_handler(e.detail.id);
-  });
 
 
   // Refresh button and date picker, not shown in kiosk mode
@@ -393,15 +393,14 @@ var init_app = function init_app() {
   $('#shortcut_add_event')
     .on('click', function() {
       var start = $('#calendar_view').fullCalendar('getDate');
-      var data = {
-          start: start,
-          allDay: false,
-          view: 'month'
-      };
 
       // Unselect every single day/slot
       $('#calendar_view').fullCalendar('unselect');
-      open_event_edit_dialog(data);
+
+      // Event dialog (frontend-upgrade/components/EventDialog.svelte)
+      document.dispatchEvent(new CustomEvent('agendav:show-event-create', {
+        detail: { start: start.format('YYYY-MM-DD'), allDay: false, view: 'month' }
+      }));
     });
 
     // Printing
@@ -570,385 +569,11 @@ var send_form = function send_form(params) {
 
 
 /**
- * Generates a dialog
- *
- * Parameters:
- *
- *  template: dust.js template name
- *  data: data to be passed to the template
- *  title: dialog title
- *  buttons: list of buttons
- *  divname: div where the dialog will be placed at
- *  width: dialog width
- *  pre_func: function to be called before showing the dialog
- */
-
-var show_dialog = function show_dialog(params) {
-
-  var template = params.template;
-  var data = params.data;
-  var title = params.title;
-  var buttons = params.buttons;
-  var divname = params.divname;
-  var width = params.width;
-  var pre_func = params.pre_func;
-
-  render_template(template, data, function(out) {
-    $('body').append(out);
-    $('#' + divname).dialog({
-      autoOpen: true,
-      buttons: buttons,
-      title: title,
-      minWidth: width,
-      modal: true,
-      open: function(event, ui) {
-        if (pre_func !== undefined) {
-          pre_func();
-        }
-        $('#' + divname).dialog('option', 'position', { my: 'center', at: 'center', of: window });
-        var buttons = $(event.target).parent().find('.ui-dialog-buttonset').children();
-        add_button_icons(buttons);
-      },
-      close: function(ev, ui) {
-        $(this).remove();
-      }
-    });
-  });
-};
-
-/**
- * Destroys a dialog
- */
-var destroy_dialog = function destroy_dialog(name) {
-  $(name).dialog('close');
-  $(name).dialog('destroy');
-  $(name).remove();
-};
-
-/**
  * Sets datepicker options
  */
 var set_default_datepicker_options = function set_default_datepicker_options() {
   $.datepicker.setDefaults({constrainInput: true});
   $.datepicker.setDefaults({dateFormat: AgenDAVDateAndTime.datepickerFormat[AgenDAVUserPrefs.date_format]});
-};
-
-/**
- * Sets a minDate on passed elements, which already are datepickers
- */
-var set_mindate = function set_mindate(mindate, datepickers) {
-  var desired_date = mindate;
-
-  if (moment.isMoment(mindate)) {
-    desired_date = mindate.toDate();
-  }
-
-  $.each(datepickers, function (i, element) {
-    element.datepicker('option', 'minDate', desired_date);
-  });
-};
-
-
-/**
- * Opens a dialog for editing/creating an event.
- * Detects if this is a new event checking if an 'id' is present
- * TODO: check for rrule/recurrence-id
- *
- * @param Object data The event data
- */
-var open_event_edit_dialog = function open_event_edit_dialog(event) {
-  var is_new = false;
-  var title = t('labels', 'editevent');
-
-  if (event.id === undefined) {
-    is_new = true;
-  }
-
-  // Clone original object
-  event = jQuery.extend(true, {}, event);
-
-  // Deal with events not from Fullcalendar (i.e. directly from backend)
-  if (event.start != undefined && !(event.start instanceof moment)) {
-    event.start = moment(event.start);
-  }
-
-  if (event.end != undefined && !(event.end instanceof moment)) {
-    event.end = moment(event.end);
-  }
-
-  // Event creation
-  if (is_new) {
-    title = t('labels', 'createevent');
-
-    if (event.view == 'month') {
-      event.start = AgenDAVDateAndTime.approxNearest(event.start);
-      event.end = AgenDAVDateAndTime.approxNearest(event.end).add(1, 'hours');
-    }
-  }
-
-  // Adapt end when editing all day events. Fullcalendar uses exclusive ends,
-  // so the real end date for all day events has to be altered here
-  if (!is_new && event.allDay === true) {
-    var adapted_end = moment(event.end);
-    adapted_end.subtract(1, 'days');
-    event.end = adapted_end;
-  }
-
-  // end can be null if the iCalendar resource was defined with DTSTART <= DTEND
-  event.end = AgenDAVDateAndTime.endDate(event);
-
-  // All day events have start_time = end_time = 00:00. Set them to something
-  // more sensible to have an initial value on each
-  if (event.allDay === true) {
-      event.start = AgenDAVDateAndTime.approxNearest(event.start);
-      event.end = AgenDAVDateAndTime.approxNearest(event.end).add(1, 'hours');
-  }
-
-  // Use default calendar
-  if (event.calendar === undefined) {
-    event.calendar = AgenDAVUserPrefs.default_calendar;
-  }
-
-  // Pre-fill default reminder for new events
-  if (is_new && (!event.reminders || event.reminders.length === 0)) {
-    if (AgenDAVUserPrefs.default_reminder) {
-      event.reminders = [AgenDAVUserPrefs.default_reminder];
-    }
-  }
-
-  // Recurrence instances: allow modifying recurrence rules or calendar only
-  // on the base event
-  if (event.rrule !== undefined && event.recurrence_id !== undefined) {
-    event.fixed_calendar = true;
-    event.fixed_repeat_rule = true;
-  }
-
-  $.extend(
-    event,
-    {
-      applyid: 'event_edit_form',
-      frm: {
-        action: AgenDAVConf.base_app_url + 'events/save',
-        method: 'post'
-      },
-      calendars: calendar_list().filter(function(cal) { return cal.writable; }),
-
-      // Dates and times
-      start_date: AgenDAVDateAndTime.extractDate(event.start),
-      start_time: AgenDAVDateAndTime.extractTime(event.start),
-      end_date: AgenDAVDateAndTime.extractDate(event.end),
-      end_time: AgenDAVDateAndTime.extractTime(event.end),
-
-      // RRule constants for frequency
-      // We can't do the same with weekdays, as RRule.MO - .SU don't have
-      // just integer values
-      yearly: RRule.YEARLY,
-      monthly: RRule.MONTHLY,
-      weekly: RRule.WEEKLY,
-      daily: RRule.DAILY
-    }
-  );
-
-  var button_save = {
-    'text': t('labels', 'save'),
-    'class': 'addicon btn-icon-event-edit',
-    'click': function() {
-      var event_fields = $('#event_edit_form').serializeObject();
-
-      event_fields.timezone = AgenDAVUserPrefs.timezone;
-
-      send_form({
-        form_object: $('#event_edit_form'),
-        data: event_fields,
-        success: function(data) {
-          // Reload only affected calendars
-          var affected_calendars = data.calendars;
-          var total = affected_calendars.length;
-          for (var i=0;i<total;i++) {
-            reload_event_source(affected_calendars[i]);
-          }
-
-          destroy_dialog('#event_edit_dialog');
-        },
-        exception: function(error) {
-          // Validation error
-          show_error(t('messages', 'error_invalidinput'), error);
-        }
-      });
-    }
-  };
-
-  var button_cancel = {
-    'text': t('labels', 'cancel'),
-    'class': 'addicon btn-icon-cancel',
-    'click': function() { destroy_dialog('#event_edit_dialog'); }
-  };
-
-  var buttons = [ button_save, button_cancel ];
-
-  show_dialog({
-    template: 'event_edit_dialog',
-    data: event,
-    title: title,
-    buttons: buttons,
-    divname: 'event_edit_dialog',
-    width: 550,
-    pre_func: function() {
-      $('#event_edit_dialog').find('input.summary').focus();
-      handle_date_and_time('#event_edit_dialog', event);
-      AgenDAVRepeat.handleForm($('#tabs-recurrence'));
-
-      if (event.rrule !== undefined && event.rrule !== '') {
-        AgenDAVRepeat.setRepeatRuleOnForm(event.rrule, $('#tabs-recurrence'));
-      }
-
-      // Initialize color picker
-      $('input.pick_color').colorPicker();
-      $('#color_selector').find('#reset_color').show();
-
-      if (is_new) {
-        $('input.pick_color').next('.color_picker').css('background-color', $.fn.colorPicker.calendarColor);
-      } else {
-        if (event.color === undefined || event.color === null || event.color === '') {
-          $('input.pick_color').next('.color_picker').css('background-color', $.fn.colorPicker.calendarColor);
-        } else {
-          $('input.pick_color').next('.color_picker').css('background-color', event.color);
-        }
-      }
-
-      // Reminders
-      reminders_manager();
-
-      // Update color picker when calendar selection changes
-      $('#event_edit_form select[name="calendar"]').on('change', function() {
-        var selectedCalendarId = $(this).val();
-        var selectedCalendar = event.calendars.find(function(calendar) {
-          return calendar.calendar === selectedCalendarId;
-        });
-        if (selectedCalendar) {
-          $.fn.colorPicker.calendarColor = selectedCalendar.color;
-          $('input.pick_color').next('.color_picker').css('background-color', $.fn.colorPicker.calendarColor);
-        }
-      });
-    }
-  });
-};
-
-
-/*
- * Sets up date and time fields
- */
-
-var handle_date_and_time = function handle_date_and_time(where, data) {
-
-  var $start_time = $(where).find('input.start_time');
-  var $end_time = $(where).find('input.end_time');
-  var $start_date = $(where).find('input.start_date');
-  var $end_date = $(where).find('input.end_date');
-  var $repeat_until = $('#repeat_until');
-  var $allday = $(where).find('input.allday');
-
-  $start_time.timepicker(AgenDAVDateAndTime.timepickerSettings[AgenDAVUserPrefs.time_format]);
-  $end_time.timepicker(AgenDAVDateAndTime.timepickerSettings[AgenDAVUserPrefs.time_format]);
-  $start_date.datepicker(
-      {
-        onSelect: function(dateText, inst) {
-          // End date can't be previous to start date
-          set_mindate(
-              $(this).datepicker('getDate'),
-              [ $end_date, $repeat_until ]
-          );
-
-          generate_iso8601_values($(where));
-        }
-      });
-  $end_date.datepicker();
-  $repeat_until.datepicker();
-
-  // First time datepicker is run we need to set minDate on end date
-  set_mindate(data.start_date,
-      [ $end_date, $repeat_until ]
-      );
-
-  // All day checkbox
-  $(where).on('change', 'input.allday', function() {
-    if ($(this).prop('checked')) {
-      $start_time.prop('required', false);
-      $end_time.prop('required', false);
-
-      $start_time.hide();
-      $end_time.hide();
-    } else {
-      $start_time.prop('required', true);
-      $end_time.prop('required', true);
-
-      $start_time.show();
-      $end_time.show();
-    }
-
-    generate_iso8601_values($(where));
-  });
-
-  // Update status
-  $allday.trigger('change');
-
-  // Preserve start->end duration
-  $(where)
-    .on('change', 'input.start_time', function(event) {
-      var start = AgenDAVDateAndTime.getMoment(
-          $('#start').val(),
-          AgenDAVUserPrefs.timezone
-      );
-      var duration = $end_time.data('duration');
-
-      var new_end = start.add(duration, 'minutes');
-
-      $end_date.val(AgenDAVDateAndTime.extractDate(new_end));
-      $end_time.val(AgenDAVDateAndTime.extractTime(new_end));
-      generate_iso8601_values($(where));
-    })
-
-    .on('change', 'input.end_time', function(event) {
-      $end_time.data('duration', calculate_event_duration());
-    });
-
-    // Update start/end times
-    $('input.date, input.time').on('change', function(event) {
-      generate_iso8601_values($(where));
-    });
-
-    // Update repeat rule UNTIL time (start_time) or format (allday)
-    $(where).on('change', 'input.start_time, input.allday', function(event) {
-      AgenDAVRepeat.regenerate();
-    });
-
-    // First start/end generation
-    generate_iso8601_values($(where));
-
-    // Calculate initial event duration
-    $end_time.data('duration', calculate_event_duration());
-};
-
-/**
- * Calculates the duration of an event
- */
-var calculate_event_duration = function calculate_event_duration() {
-  var start = AgenDAVDateAndTime.getMoment(
-      $('#start').val(),
-      AgenDAVUserPrefs.timezone
-  );
-  var end = AgenDAVDateAndTime.getMoment(
-      $('#end').val(),
-      AgenDAVUserPrefs.timezone
-  );
-
-  var result = end.diff(start, 'minutes');
-
-  if (result < 0) {
-    result *= -1;
-  }
-
-  return result;
 };
 
 /*
@@ -1065,8 +690,6 @@ var update_calendar_list = function update_calendar_list(maskbody) {
         own_calendars.appendChild(li[0]);
       }
 
-      $.fn.colorPicker.calendarColor = calendar.color;
-
     });
 
     // No calendars?
@@ -1170,24 +793,6 @@ var keep_session_active = function keep_session_active() {
 };
 
 /**
- * Adds button icons
- */
-var add_button_icons = function add_button_icons(buttons) {
-  buttons.filter('button.addicon')
-    .removeClass('addicon')
-    .each(function(k, v) {
-      var classes = $(v).attr('class').split(' ');
-      $.each(classes, function(i, j) {
-        if (j.match(/^btn-icon-/)) {
-          $(v).button('option', 'icon', j);
-          $(v).removeClass(j);
-          return false;
-        }
-      });
-    });
-};
-
-/**
  * Generates a new calendar entry
  */
 var generate_calendar_entry = function generate_calendar_entry(data) {
@@ -1246,54 +851,6 @@ var get_calendar_displayname = function get_calendar_displayname(calendar_url) {
 };
 
 
-/**
- * Gets an event data from FullCalendar
- *
- * @param string id
- * @return Object|undefined
- */
-var get_event_data = function get_event_data(id) {
-  var data = $('#calendar_view').fullCalendar('clientEvents', id);
-
-  if (data.length === 0) {
-    return undefined;
-  }
-
-  return data[0];
-};
-
-/**
- * Gets the base event for a given instance. Looks for it on currently
- * loaded events, and queries the server for it in case it is not found. This
- * is frequent on recurrent events, as the first event might have started some
- * days/months/years back
- *
- * @param Object instance Original event instance data
- * @param callback success Function that will be called if the event is found.
- * @param callback fail Function that will be called if the event is not found.
- * @return Object|undefined
- */
-var load_base_event_for = function load_base_event_for(instance, success, fail) {
-  // Query the server
-  var search = $.getJSON(
-      AgenDAVConf.base_app_url + 'events/definition',
-      {
-        calendar: instance.calendar,
-        timezone: AgenDAVUserPrefs.timezone,
-        uid: instance.uid
-      }
-  );
-
-  // Add the base event to the calendar, event if it is not rendered. We need
-  // Fullcalendar to apply some transformations to the data provided by
-  // the backend
-  search.done(function(event_data) {
-    success(event_data);
-  });
-
-  search.fail(fail);
-};
-
 /*
  * Reloads an event source
  */
@@ -1344,44 +901,6 @@ var session_expired = function session_expired() {
     window.location = AgenDAVConf.base_url;
   }, 2000);
 };
-
-/*
- * Reminders manager
- */
-
-var reminders_manager = function reminders_manager() {
-
-  var manager = $('#reminders');
-
-  reminders_manager_no_entries_placeholder();
-
-  manager.on('click', '.remove', function(event) {
-      $(this).closest('.reminder').remove();
-      reminders_manager_no_entries_placeholder();
-  });
-
-  manager.parent().on('click', '#new_reminder', function(event) {
-    render_template('reminder_row', {}, function(out) {
-      $('#reminders').append(out);
-      reminders_manager_no_entries_placeholder();
-    });
-  });
-};
-
-/*
- * Shows/hides reminders placeholder when no reminders are set up
- */
-
-var reminders_manager_no_entries_placeholder = function reminders_manager_no_entries_placeholder() {
-  var manager = $('#reminders');
-  if (manager.find('.reminder').length === 0) {
-    $('#no_reminders').show();
-  } else {
-    $('#no_reminders').hide();
-  }
-};
-
-
 
 /**
  * Event render
@@ -1457,13 +976,9 @@ var event_click_callback = function event_click_callback(event,
     event_data.disable_actions = true;
   }
 
-  if (event_data.rrule !== undefined) {
-    var rrule = RRule.fromString(event_data.rrule);
-    event_data.rrule_explained = AgenDAVRepeat.explainRRule(rrule);
-  }
-
   // Event details popup (frontend-upgrade/components/EventDetails.svelte).
-  // Dates and repeat rule are formatted here until Moment.js and rrule.js go.
+  // The dates are formatted here until Moment.js goes. The popup hands the
+  // event to the delete, duplicate and modify dialogs of the new frontend.
   var details = {
     id: event_data.id,
     title: event_data.title,
@@ -1472,17 +987,25 @@ var event_click_callback = function event_click_callback(event,
     calendar_color: caldata.color,
     location: event_data.location,
     description: event_data.description,
-    rrule_explained: event_data.rrule_explained,
     reminders: event_data.reminders || [],
     actions: event_data.disable_actions !== true,
 
-    // For deleting (frontend-upgrade/components/EventDelete.svelte)
+    recurrent: event_data.rrule !== undefined,
+
+    // The event for the dialogs; dates without offset are wall clock times
     calendar: event_data.calendar,
     uid: event_data.uid,
     href: event_data.href,
     etag: event_data.etag,
     recurrence_id: event_data.recurrence_id,
-    recurrent: event_data.rrule !== undefined
+    rrule: event_data.rrule,
+    has_exceptions: event_data.has_exceptions,
+    start: event_data.start.format(),
+    end: event_data.end ? event_data.end.format() : null,
+    allDay: event_data.allDay,
+    color: event_data.color,
+    icalendar_class: event_data.icalendar_class,
+    transp: event_data.transp
   };
 
   document.dispatchEvent(new CustomEvent('agendav:show-event-details', {
@@ -1507,16 +1030,14 @@ var slots_drag_callback = function slots_drag_callback(start, end, jsEvent, view
     end.subtract(1, 'day');
   }
 
-  var data = {
-    start: start,
-    end: end,
-    allDay: pass_allday,
-    view: view.name
-  };
-
   // Unselect every single day/slot
   $('#calendar_view').fullCalendar('unselect');
-  open_event_edit_dialog(data);
+
+  // Event dialog (frontend-upgrade/components/EventDialog.svelte). Dates
+  // without offset are wall clock times in the user's time zone.
+  document.dispatchEvent(new CustomEvent('agendav:show-event-create', {
+    detail: { start: start.format(), end: end.format(), allDay: pass_allday, view: view.name }
+  }));
 };
 
 /**
@@ -1589,96 +1110,6 @@ var event_alter = function event_alter(alterType, event, delta, allDay, revertFu
       revertFunc();
     }
   });
-};
-
-// Edit/Modify link
-var modify_event_handler = function modify_event_handler(event_id) {
-  var current_event = get_event_data(event_id);
-  if (current_event === undefined) {
-    show_error(t('messages', 'error_interfacefailure'),
-      t('messages', 'error_current_event_not_loaded'));
-    return;
-  }
-
-  // Is this a recurrent event?
-  if (current_event.rrule === undefined) {
-    open_event_edit_dialog(current_event);
-    return;
-  }
-
-  // Ask user if he wants to edit base instance or just this instance
-  open_event_modify_recurrent_dialog(current_event);
-};
-
-// Duplicate link
-var duplicate_event_handler = function duplicate_event_handler(event_id) {
-  var current_event = get_event_data(event_id);
-  if (current_event === undefined) {
-    show_error(t('messages', 'error_interfacefailure'),
-      t('messages', 'error_current_event_not_loaded'));
-    return;
-  }
-
-  var copy = jQuery.extend(true, {}, current_event);
-  // Remove any unique keys from duplicated event, to create a new event when saving
-  delete copy.id;
-  delete copy.uid;
-  delete copy.url;
-  delete copy.href;
-  delete copy.etag;
-  delete copy.rrule;
-  delete copy.recurrence_id;
-  delete copy.fixed_calendar;
-  delete copy.fixed_repeat_rule;
-
-  open_event_edit_dialog(copy);
-};
-
-/**
- * Opens a dialog asking the user what he/she wants to do: edit the
- * base event for a recurrent event, or just this instance
- *
- * @param Object event
- */
-var open_event_modify_recurrent_dialog = function open_event_modify_recurrent_dialog(event) {
-  var button_only_this_repetition = {
-    'text': t('labels', 'edit_only_this_repetition'),
-    'class': 'addicon btn-icon-event-edit',
-    'click': function() {
-      destroy_dialog('#event_edit_recurrent_dialog');
-      open_event_edit_dialog(event);
-    }
-  };
-
-  var button_all_repetitions = {
-    'text': t('labels', 'edit_all_repetitions'),
-    'class': 'addicon btn-icon-event-edit',
-    'click': function() {
-      destroy_dialog('#event_edit_recurrent_dialog');
-
-      load_base_event_for(
-          event,
-          function(base) {
-            open_event_edit_dialog(base);
-          },
-          function(jqXHR, textStatus) {
-            show_error(t('messages', 'error_interfacefailure'), textStatus);
-          }
-      );
-    }
-  };
-
-  var buttons = [ button_only_this_repetition, button_all_repetitions ];
-
-  show_dialog({
-    template: 'event_edit_recurrent_dialog',
-    data: event,
-    title: t('labels', 'editevent'),
-    buttons: buttons,
-    divname: 'event_edit_recurrent_dialog',
-    width: 400
-  });
-
 };
 
 // Shows a calendar
@@ -1764,20 +1195,6 @@ var setup_print_tweaks = function setup_print_tweaks() {
   window.onafterprint = afterPrint;
 };
 
-// Get calendar list
-var calendar_list = function calendar_list() {
-  var calendars = $('div.calendar_list li.available_calendar');
-  var total = calendars.length;
-  var result = [];
-
-  for (var i=0;i<total;i++) {
-    result.push($(calendars[i]).data());
-  }
-
-  return result;
-};
-
-
 // Renders a template
 //
 var render_template = function render(template_name, template_data, callback) {
@@ -1809,55 +1226,6 @@ var check_required_fields = function check_required_fields(form) {
   return result;
 };
 
-/*
- * Automatically converts all datepickers + timepickers into
- * ISO8601 strings.
- *
- * Looks for .generate-iso8601 wrapping divs, which will have:
- *
- * - An input.date
- * - An input.time
- * - An input.generated, which will get the ISO8601 string value
- *
- * The wrapping div can also have a data-only-date-if-checked attribute,
- * which will contain a selector pointing to a checkbox. If it is checked,
- * then the time part will be ignored and the generated Date will be
- * specified using UTC
- */
-var generate_iso8601_values = function generate_iso8601_values(element) {
-  var matches = $(element).find('div.generate-iso8601');
-
-  $.each(matches, function(index, div) {
-    var datepicker = $(div).find('input.date');
-    var timepicker = $(div).find('input.time');
-
-    // Skip this match if the date field is not filled
-    if (datepicker.val() === '') {
-      $(div).find('input.generated').val('');
-      return true;
-    }
-
-    var ignore_time = false;
-    var ignore_time_data = $(div).data('only-date-if-checked');
-
-    if (ignore_time_data !== undefined) {
-      ignore_time = $(ignore_time_data + ":checked").length === 1;
-    }
-
-
-    $(div).find('input.generated').val(
-        AgenDAVDateAndTime.convertISO8601(
-          datepicker,
-          timepicker,
-          ignore_time,
-          AgenDAVUserPrefs.timezone
-        )
-    );
-
-  });
-
-};
-
 /**
  * Loads localized strings
  *
@@ -1869,8 +1237,6 @@ var setTranslations = function setTranslations(data) {
   // Localized names
   set_default_datepicker_options();
 
-  // Set RRule language options
-  AgenDAVRepeat.language = AgenDAVRepeat.generateLanguage();
 };
 
 /**

@@ -7,21 +7,41 @@ import './transition.css';
 
 import { mount } from 'svelte';
 import { loadTranslations } from './lib/i18n.js';
-import { on, SHOW_EVENT_DETAILS, SHOW_CALENDAR_MODIFY } from './lib/bridge.js';
+import { on, SHOW_EVENT_DETAILS, SHOW_CALENDAR_MODIFY, SHOW_EVENT_CREATE } from './lib/bridge.js';
+import { duplicateEvent } from './lib/eventForm.js';
 import EventDetails from './components/EventDetails.svelte';
 import EventDelete from './components/EventDelete.svelte';
+import EventDialog from './components/EventDialog.svelte';
+import EventEditChoice from './components/EventEditChoice.svelte';
 import CalendarCreateDialog from './components/CalendarCreateDialog.svelte';
 import CalendarDeleteDialog from './components/CalendarDeleteDialog.svelte';
 import CalendarModifyDialog from './components/CalendarModifyDialog.svelte';
 
 const translations = loadTranslations();
 
+// Event dialog. Recurring events first ask: only this repetition or all.
+const eventDialog = mount(EventDialog, { target: document.body });
+const eventEditChoice = mount(EventEditChoice, {
+  target: document.body,
+  props: { onedit: (event) => eventDialog.show(event) },
+});
+
+// New events: selected time range or "Create event" button (app.js)
+on(SHOW_EVENT_CREATE, async (event) => {
+  await translations;
+  eventDialog.show(event);
+});
+
 // Event details popup, opened by app.js when an event is clicked.
-// Its delete button deletes the event (with a dialog for recurring events).
+// Its buttons delete, duplicate or modify the event.
 const eventDelete = mount(EventDelete, { target: document.body });
 const eventDetails = mount(EventDetails, {
   target: document.body,
-  props: { ondelete: (event) => eventDelete.remove(event) },
+  props: {
+    ondelete: (event) => eventDelete.remove(event),
+    onduplicate: (event) => eventDialog.show(duplicateEvent(event)),
+    onmodify: (event) => (event.rrule ? eventEditChoice.show(event) : eventDialog.show(event)),
+  },
 });
 on(SHOW_EVENT_DETAILS, async ({ event, pageX, pageY }) => {
   await translations;

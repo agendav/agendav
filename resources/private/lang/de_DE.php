@@ -56,6 +56,7 @@ $translations = [
 
     'labels.displayname' => 'Anzeigename',
     'labels.color' => 'Farbe',
+    'labels.reset_color' => 'Farbe zurücksetzen',
     'labels.url' => 'URL',
 
     'labels.summary' => 'Zusammenfassung',
