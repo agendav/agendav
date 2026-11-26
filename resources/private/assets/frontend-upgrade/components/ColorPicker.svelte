@@ -4,11 +4,17 @@
   Replaces the jQuery colorPicker plugin.
 
   <ColorPicker bind:value colors={config.calendar_colors} />
+
+  With resetColor (events): a "Reset color" button empties the value, the
+  swatch then shows resetColor (the calendar color).
 -->
 <script>
   import { t } from '../lib/i18n.js';
 
-  let { value = $bindable(), colors = [], id } = $props();
+  let { value = $bindable(), colors = [], id, resetColor } = $props();
+
+  // An empty value shows the reset color (the calendar color of an event)
+  let shown = $derived(value || resetColor);
 
   let showing = $state(false);
   let custom = $state('');
@@ -52,8 +58,8 @@
     type="button"
     {id}
     class="swatch current"
-    style:background-color={value}
-    aria-label={t('labels.color') + ' ' + (value ?? '')}
+    style:background-color={shown}
+    aria-label={t('labels.color') + ' ' + (shown ?? '')}
     aria-expanded={showing}
     onclick={toggle}
   ></button>
@@ -71,6 +77,9 @@
         ></button>
       {/each}
       <input type="text" bind:value={custom} onkeydown={onCustomKeydown} aria-label={t('labels.color')} size="9" maxlength="9" />
+      {#if resetColor !== undefined}
+        <button type="button" class="reset secondary outline" onclick={() => choose('')}>{t('labels.reset_color')}</button>
+      {/if}
     </div>
   {/if}
 </div>
@@ -113,8 +122,14 @@
     box-shadow: var(--pico-card-box-shadow);
   }
 
-  .palette input {
+  .palette input,
+  .palette .reset {
     grid-column: 1 / -1;
     margin: 0.25rem 0 0;
+  }
+
+  .palette .reset {
+    width: auto;
+    padding: 0.25rem 0.5rem;
   }
 </style>

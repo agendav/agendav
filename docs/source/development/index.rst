@@ -177,6 +177,11 @@ To rebuild on every change, run::
 
 ``npm run build:assets`` builds everything, old and new.
 
+Tests for the shared modules (``*.test.js`` next to the module) run with Node's built-in
+test runner::
+
+   $ npm run test:app
+
 Shared modules in ``frontend-upgrade/lib`` for all components:
 
 - ``config.js`` - ``loadConfig()`` returns settings, preferences and CSRF token from
@@ -190,6 +195,13 @@ Shared modules in ``frontend-upgrade/lib`` for all components:
 - ``theme.js`` - ``theme()`` returns the Blades theme for the user's color scheme. Blades
   is scoped to ``.pico`` with CSS ``@scope``, so ``data-theme`` only works on an element
   inside the ``.pico`` container: ``<div class="pico"><article data-theme={theme()}>``
+- ``datetime.js`` - dates and times in the user's time zone (which can differ from the
+  browser's), converted to and from the UTC strings the server expects. Values match native
+  ``<input type="date">`` and ``<input type="time">``
+- ``rrule.js`` - repeat rules (iCalendar RRULE) for the event dialog: form state to rule and
+  back, and the text for the user
+- ``eventForm.js`` - defaults of the event dialog (next quarter hour, default calendar and
+  reminder, …) and the data sent to ``POST /events/save``
 - ``bridge.js`` - temporary DOM events between the components and the old ``app.js``,
   which still owns the calendar. Removed together with ``app.js``
 

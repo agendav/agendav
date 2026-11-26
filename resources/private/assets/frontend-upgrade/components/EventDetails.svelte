@@ -1,18 +1,18 @@
 <!--
   Event details popup, shown when an event in the calendar is clicked.
 
-  app.js prepares the data (dates and repeat rule as text) and calls show()
-  through the bridge. Delete is handled by the new frontend (ondelete),
-  duplicate and modify still by app.js.
+  app.js prepares the data (the dates as text and the whole event) and calls
+  show() through the bridge. Delete, duplicate and modify open the dialogs of
+  the new frontend (main.js).
 -->
 <script>
   import { tick } from 'svelte';
   import { t } from '../lib/i18n.js';
-  import { fire, EVENT_DUPLICATE, EVENT_MODIFY } from '../lib/bridge.js';
+  import { explain } from '../lib/rrule.js';
   import { theme } from '../lib/theme.js';
 
-  /** @type {{ ondelete: function(object) }} Deletes the shown event */
-  let { ondelete } = $props();
+  /** @type {{ ondelete: function(object), onmodify: function(object), onduplicate: function(object) }} */
+  let { ondelete, onmodify, onduplicate } = $props();
 
   // Space between the click point and the popup, in pixels
   const GAP = 10;
@@ -53,16 +53,11 @@
     event = null;
   }
 
-  function act(name) {
-    const id = event.id;
-    close();
-    fire(name, { id });
-  }
-
-  function remove() {
+  // Closes the popup and hands the event to a dialog
+  function act(handler) {
     const shown = event;
     close();
-    ondelete(shown);
+    handler(shown);
   }
 
   // A click outside closes the popup. The click on another event then opens it again.
@@ -116,9 +111,9 @@
           <dd>{event.description}</dd>
         {/if}
 
-        {#if event.rrule_explained}
+        {#if event.rrule}
           <dt>{t('labels.repeat')}</dt>
-          <dd>{event.rrule_explained}</dd>
+          <dd>{explain(event.rrule)}</dd>
         {/if}
 
         {#each event.reminders as reminder}
@@ -129,9 +124,9 @@
 
       {#if event.actions}
         <footer>
-          <button class="secondary outline" onclick={remove}>{t('labels.delete')}</button>
-          <button class="secondary outline" onclick={() => act(EVENT_DUPLICATE)}>{t('labels.duplicate')}</button>
-          <button onclick={() => act(EVENT_MODIFY)}>{t('labels.modify')}</button>
+          <button class="secondary outline" onclick={() => act(ondelete)}>{t('labels.delete')}</button>
+          <button class="secondary outline" onclick={() => act(onduplicate)}>{t('labels.duplicate')}</button>
+          <button onclick={() => act(onmodify)}>{t('labels.modify')}</button>
         </footer>
       {/if}
     </article>
