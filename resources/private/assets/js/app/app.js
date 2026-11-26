@@ -329,8 +329,23 @@ var init_app = function init_app() {
   // Editing a calendar
   $('div.calendar_list').on('click', 'i.cfg', function(e) {
     e.stopPropagation();
-    var calentry = $(this).parent();
-    calendar_modify_dialog($(calentry[0]).data());
+    var data = $(this).parent().data();
+
+    // Modify dialog (frontend-upgrade/components/CalendarModifyDialog.svelte)
+    document.dispatchEvent(new CustomEvent('agendav:show-calendar-modify', {
+      detail: {
+        calendar: data.calendar,
+        url: data.url,
+        displayname: data.displayname,
+        color: data.color,
+        owner: data.owner,
+        is_owned: data.is_owned,
+        is_shared: data.is_shared,
+        is_subscribed: data.is_subscribed,
+        writable: data.writable,
+        shares: data.shares
+      }
+    }));
   })
   .on('click', 'li.available_calendar', function(e) {
     // Make calendar hidden
@@ -934,109 +949,6 @@ var calculate_event_duration = function calculate_event_duration() {
   return result;
 };
 
-// Triggers a dialog for editing calendars
-var calendar_modify_dialog = function calendar_modify_dialog(calendar_obj) {
-
-  var form_url = AgenDAVConf.base_app_url + 'calendars/save';
-  var title = t('labels', 'modifycalendar');
-
-  var data = calendar_obj;
-  $.extend(data, {
-    applyid: 'calendar_modify_form',
-    frm: {
-      action: form_url,
-      method: 'post'
-    }
-  });
-
-  if (AgenDAVConf.show_public_caldav_url === true) {
-    if (data.is_subscribed) {
-      // If the calendar is a subcription, the URL is already absolute
-      data.public_url = data.url;
-    } else {
-      data.public_url = AgenDAVConf.caldav_public_base_url + data.url;
-    }
-  }
-
-  // Buttons for modification dialog
-  var buttons_and_actions =
-    [
-      {
-        'text': data.is_subscribed ? t('labels', 'unsubscribe') : t('labels', 'deletecalendar'),
-        'class': 'addicon btn-icon-calendar-delete',
-        'click': function() {
-          calendar_delete_dialog(calendar_obj);
-        }
-      },
-      {
-        'text': t('labels', 'save'),
-        'class': 'addicon btn-icon-calendar-edit',
-        'click': function() {
-
-          var calendar_data = $('#calendar_modify_form').serialize();
-
-          send_form({
-            form_object: $('#calendar_modify_form'),
-            data: calendar_data,
-            success: function(data) {
-              destroy_dialog('#calendar_modify_dialog');
-              // TODO remove specific calendar and update only its events
-              update_calendar_list(false);
-            },
-            exception: function(data) {
-              // Problem with form data
-              show_error(t('messages', 'error_invalidinput'), data);
-            }
-          });
-        }
-      },
-      {
-        'text': t('labels', 'cancel'),
-        'class': 'addicon btn-icon-cancel',
-        'click': function() { destroy_dialog('#calendar_modify_dialog'); }
-      }
-    ];
-
-  // On shared calendars, don't show 'Remove calendar'
-  if (data.is_shared === true) {
-    buttons_and_actions.splice(0, 1);
-  }
-
-  show_dialog({
-    template: 'calendar_modify_dialog',
-    data: data,
-    title: title,
-    buttons: buttons_and_actions,
-    divname: 'calendar_modify_dialog',
-    width: 500,
-    pre_func: function() {
-      $('input.pick_color').colorPicker();
-      $('#color_selector').find('#reset_color').hide();
-
-      if (AgenDAVConf.enable_calendar_sharing === true && data.is_shared !== true) {
-        shares_manager();
-      }
-    }
-  });
-};
-
-
-/**
- * Shows the 'Delete calendar' dialog (frontend-upgrade/components/CalendarDeleteDialog.svelte)
- */
-var calendar_delete_dialog = function calendar_delete_dialog(calendar_obj) {
-  destroy_dialog('#calendar_modify_dialog');
-
-  document.dispatchEvent(new CustomEvent('agendav:show-calendar-delete', {
-    detail: {
-      calendar: calendar_obj.calendar,
-      displayname: calendar_obj.displayname,
-      color: calendar_obj.color,
-      is_subscribed: calendar_obj.is_subscribed === true
-    }
-  }));
-};
-
 /*
  * Updates the calendar list and generates eventSources for fullcalendar
  */
@@ -1430,113 +1342,6 @@ var session_expired = function session_expired() {
     window.location = AgenDAVConf.base_url;
   }, 2000);
 };
-
-/**
- * Handles events on share calendar dialog
- */
-var shares_manager = function shares_manager() {
-
-  var shares_list = $('#shares');
-
-  shares_manager_no_entries_placeholder();
-
-  shares_list.on('click', '.remove', function(event) {
-    $(this).closest('.share').remove();
-    shares_manager_no_entries_placeholder();
-  });
-
-  $('#new_share').on('click', function(event) {
-    var filter = $('#calendar_share_filter');
-
-    // No 'add share' form is already being shown. Just render it
-    if (filter.length === 0) {
-      render_template('calendar_share_row', {new: "1"}, function(out) {
-        $('#shares').append(out);
-        shares_manager_no_entries_placeholder();
-        shares_manager_enable_autocomplete();
-        $('#calendar_share_filter').focus();
-      });
-      return;
-    }
-
-    // Form already shown. Just give it focus
-    filter.focus();
-
-
-  });
-
-};
-
-/**
- * Shows the placeholder for empty share lists
- */
-var shares_manager_no_entries_placeholder = function shares_manager_no_entries_placeholder() {
-  var shares = $('#shares');
-  if (shares.find('.share').length === 0) {
-    $('#no_shares').show();
-  } else {
-    $('#no_shares').hide();
-  }
-};
-
-/**
- * Enables autocompletion on the 'username' field when adding a new share
- */
-var shares_manager_enable_autocomplete = function shares_manager_enable_autocomplete() {
-  // Autocomplete caching
-  var user_autocomplete_cache = {}, lastXhr;
-
-  $('#calendar_share_filter').autocomplete({
-    minLength: 3,
-    source: function(request, response) {
-      var term = request.term;
-
-      if (term in user_autocomplete_cache) {
-        response(user_autocomplete_cache[term]);
-        return;
-      }
-
-      lastXhr = $.getJSON(AgenDAVConf.base_app_url + 'principals',
-        request, function(data, status, xhr) {
-          user_autocomplete_cache[term] = data;
-          if (xhr === lastXhr) {
-            response(data);
-          }
-        }
-      );
-    },
-    select: function( event, ui ) {
-              // Turn user input into a new share row
-              var permissions = $('#calendar_share_add_rw').val();
-              render_template('calendar_share_row', {
-                  with: ui.item.url,
-                  displayname: ui.item.url, // TODO pass displayname and email
-                  rw: permissions
-                },
-                function(out) {
-                  $('#calendar_share_add_row').before(out);
-                  $('#calendar_share_filter').val('').focus();
-                });
-              return false;
-            }
-  });
-
-  $('#calendar_share_filter').data('ui-autocomplete')._renderItem = function(ul, item) {
-    var text = '<a><i class="fa fa-user"></i> ' + item.displayname;
-
-    if (item.email !== null) {
-      text += ' <span style="font-style: italic">&lt;' + item.email + '&gt;</span>';
-    }
-
-    text += '</a>';
-
-    return $('<li></li>')
-      .data('item.autocomplete', item)
-      .append(text)
-      .appendTo(ul);
-  };
-};
-
 
 /*
  * Reminders manager

@@ -4,7 +4,7 @@
 
 // app.js -> components
 export const SHOW_EVENT_DETAILS = 'agendav:show-event-details';
-export const SHOW_CALENDAR_DELETE = 'agendav:show-calendar-delete';
+export const SHOW_CALENDAR_MODIFY = 'agendav:show-calendar-modify';
 
 // components -> app.js
 export const EVENT_DELETE = 'agendav:event-delete';

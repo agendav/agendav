@@ -1,6 +1,6 @@
 <!--
   Asks before deleting a calendar or removing a subscription.
-  Opened by the old modify dialog in app.js through the bridge.
+  Opened by the delete button of the modify dialog (main.js).
 -->
 <script>
   import Dialog from './Dialog.svelte';
@@ -13,7 +13,7 @@
   let calendar = $state(null);
 
   /**
-   * @param {object} data Calendar from app.js: calendar, displayname, color, is_subscribed
+   * @param {object} data Calendar from the calendar list: calendar, displayname, color, is_subscribed
    */
   export function show(data) {
     calendar = data;
