@@ -190,6 +190,10 @@ Shared modules in ``frontend-upgrade/lib`` for all components:
 - ``theme.js`` - ``theme()`` returns the Blades theme for the user's color scheme. Blades
   is scoped to ``.pico`` with CSS ``@scope``, so ``data-theme`` only works on an element
   inside the ``.pico`` container: ``<div class="pico"><article data-theme={theme()}>``
+- ``bridge.js`` - temporary DOM events between the components and the old ``app.js``,
+  which still owns the calendar. Removed together with ``app.js``
+
+Components live in ``frontend-upgrade/components`` and are mounted in ``main.js``.
 
 HTTP API
 --------
