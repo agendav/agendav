@@ -202,6 +202,10 @@ Shared modules in ``frontend-upgrade/lib`` for all components:
   back, and the text for the user
 - ``eventForm.js`` - defaults of the event dialog (next quarter hour, default calendar and
   reminder, …) and the data sent to ``POST /events/save``
+- ``messages.svelte.js`` - ``showMessage()`` and ``showApiError()`` for the message box in
+  the top right corner (``Messages.svelte``)
+- ``session.js`` - expired session: closes the dialogs, shows a message and goes to the
+  login page
 - ``bridge.js`` - temporary DOM events between the components and the old ``app.js``,
   which still owns the calendar. Removed together with ``app.js``
 

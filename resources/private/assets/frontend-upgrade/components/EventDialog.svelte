@@ -11,7 +11,8 @@
   import { t } from '../lib/i18n.js';
   import { loadConfig } from '../lib/config.js';
   import { get, post, ApiError } from '../lib/api.js';
-  import { fire, notifyApiError, EVENTS_CHANGED } from '../lib/bridge.js';
+  import { fire, EVENTS_CHANGED } from '../lib/bridge.js';
+  import { showApiError } from '../lib/messages.svelte.js';
   import { prepareEvent, eventPayload } from '../lib/eventForm.js';
   import { addMinutes, minutesBetween } from '../lib/datetime.js';
 
@@ -80,7 +81,7 @@
       if (!(error instanceof ApiError)) {
         throw error;
       }
-      notifyApiError(error, t('messages.error_invalidinput'), t('messages.error_oops'));
+      showApiError(error, t('messages.error_invalidinput'), t('messages.error_oops'));
     } finally {
       busy = false;
     }

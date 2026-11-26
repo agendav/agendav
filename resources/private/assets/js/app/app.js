@@ -241,15 +241,7 @@ var init_app = function init_app() {
     $('#calendar_view').fullCalendar('gotoDate', date);
   });
 
-  // Requests and dialogs of the new frontend (frontend-upgrade/lib/bridge.js)
-  document.addEventListener('agendav:session-expired', session_expired);
-  document.addEventListener('agendav:notify', function(e) {
-    if (e.detail.type === 'success') {
-      show_success(e.detail.title, e.detail.message);
-    } else {
-      show_error(e.detail.title, e.detail.message);
-    }
-  });
+  // Dialogs of the new frontend (frontend-upgrade/lib/bridge.js)
   document.addEventListener('agendav:calendars-changed', function() {
     update_calendar_list(false);
   });
@@ -447,41 +439,10 @@ var show_error = function show_error(title, message) {
   // Hide loading indicator
   loading(false);
 
-  $('#popup').freeow(title, message,
-    {
-      classes: ['popup_error'],
-      autoHide: true,
-      showStyle: {
-        opacity: 1,
-        left: 0
-      },
-      hideStyle: {
-        opacity: 0,
-        left: '400px'
-      }
-    });
-};
-
-/**
- * Used to show success messages
- */
-
-
-var show_success = function show_success(title, message) {
-  $('#popup').freeow(title, message,
-    {
-      classes: ['popup_success'],
-      autoHide: true,
-      autoHideDelay: 2000,
-      showStyle: {
-        opacity: 1,
-        left: 0
-      },
-      hideStyle: {
-        opacity: 0,
-        left: '400px'
-      }
-    });
+  // Message box of the new frontend (frontend-upgrade/components/Messages.svelte)
+  document.dispatchEvent(new CustomEvent('agendav:notify', {
+    detail: { title: title, message: message, type: 'error' }
+  }));
 };
 
 /**
@@ -893,13 +854,9 @@ var fg_for_bg = function fg_for_bg(color) {
  * This method is called when a session has expired
  */
 var session_expired = function session_expired() {
-  $('.ui-dialog-content').dialog('close');
-
-  show_error(t('messages', 'error_sessexpired'),
-      t('messages', 'error_loginagain'));
-  setTimeout(function() {
-    window.location = AgenDAVConf.base_url;
-  }, 2000);
+  // Closes the dialogs, shows the message and goes to the login page
+  // (frontend-upgrade/lib/session.js)
+  document.dispatchEvent(new CustomEvent('agendav:session-expired'));
 };
 
 /**
