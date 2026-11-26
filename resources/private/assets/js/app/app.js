@@ -266,10 +266,12 @@ var init_app = function init_app() {
     });
   });
 
-  // Actions of the event details popup (frontend-upgrade/components/EventDetails.svelte)
-  document.addEventListener('agendav:event-delete', function(e) {
-    event_delete(e.detail.id);
+  // Event deleted (frontend-upgrade/components/EventDelete.svelte): remove it from the calendar
+  document.addEventListener('agendav:event-deleted', function(e) {
+    removeEvents(e.detail.id, e.detail.all, e.detail.etag);
   });
+
+  // Actions of the event details popup (frontend-upgrade/components/EventDetails.svelte)
   document.addEventListener('agendav:event-duplicate', function(e) {
     duplicate_event_handler(e.detail.id);
   });
@@ -1472,7 +1474,15 @@ var event_click_callback = function event_click_callback(event,
     description: event_data.description,
     rrule_explained: event_data.rrule_explained,
     reminders: event_data.reminders || [],
-    actions: event_data.disable_actions !== true
+    actions: event_data.disable_actions !== true,
+
+    // For deleting (frontend-upgrade/components/EventDelete.svelte)
+    calendar: event_data.calendar,
+    uid: event_data.uid,
+    href: event_data.href,
+    etag: event_data.etag,
+    recurrence_id: event_data.recurrence_id,
+    recurrent: event_data.rrule !== undefined
   };
 
   document.dispatchEvent(new CustomEvent('agendav:show-event-details', {
@@ -1579,113 +1589,6 @@ var event_alter = function event_alter(alterType, event, delta, allDay, revertFu
       revertFunc();
     }
   });
-};
-
-/**
- * Deletes an event
- * Called when user clicks on 'Delete' from the event details popup
- *
- * @param string event_id Event internal id
- */
-var event_delete = function event_delete(event_id) {
-  var data = get_event_data(event_id);
-
-  if (data === undefined) {
-    show_error(t('messages', 'error_interfacefailure'),
-      t('messages', 'error_current_event_not_loaded'));
-    return;
-  }
-
-  // Non recurrent event. Just remove it
-  if (data.rrule === undefined) {
-    event_delete_proceed(data);
-    return;
-  }
-
-  // This is a recurrent event. Ask user if he/she wants to remove
-  // all instances or just this one
-  event_delete_recurrent_dialog(data);
-};
-
-
-/**
- * Proceed to delete an event/event instance
- *
- * @param Object data Event data
- * @param string recurrence_id Optional RECURRENCE-ID
- */
-var event_delete_proceed = function event_delete_proceed(data, recurrence_id) {
-  var remove_all_instances = false;
-  if (typeof recurrence_id === "undefined") {
-    recurrence_id = null;
-    remove_all_instances = true;
-  }
-
-  var remove_params = {
-    calendar: data.calendar,
-    uid: data.uid,
-    href: data.href,
-    etag: data.etag,
-    recurrence_id: recurrence_id
-  };
-  remove_params[csrf_id] = get_csrf_token();
-
-  send_form({
-    form_object: {
-      url: AgenDAVConf.base_app_url + 'events/delete',
-      data: remove_params
-    },
-    success: function(rdata) {
-      // ETag is returned by the backend when removing a single instance of a recurring
-      // event
-      var etag = rdata.etag;
-
-      removeEvents(data.id, remove_all_instances, etag);
-    },
-    exception: function(rdata) {
-      show_error(t('messages', 'error_event_not_deleted'), rdata);
-    }
-  });
-};
-
-/**
- * Shows a dialog to let the user choose between removing all instances of a
- * recurrent event or just the current instance
- *
- * @param Object data Event data
- */
-var event_delete_recurrent_dialog = function event_delete_recurrent_dialog(data) {
-  var button_only_this_repetition = {
-    'text': t('labels', 'delete_only_this_repetition'),
-    'class': 'addicon btn-icon-event-delete',
-    'click': function() {
-      event_delete_proceed(data, data.recurrence_id);
-      destroy_dialog('#event_delete_dialog');
-    }
-  };
-
-  var button_all_repetitions = {
-    'text': t('labels', 'delete_all_repetitions'),
-    'class': 'addicon btn-icon-event-delete',
-    'click': function() {
-      event_delete_proceed(data);
-      destroy_dialog('#event_delete_dialog');
-    }
-  };
-
-  var buttons = [ button_only_this_repetition, button_all_repetitions ];
-
-  data.applyid = 'event_delete_form';
-
-  show_dialog({
-    template: 'event_delete_recurrent_dialog',
-    data: data,
-    title: t('labels', 'deleteevent'),
-    buttons: buttons,
-    divname: 'event_delete_dialog',
-    width: 400
-  });
-
 };
 
 // Edit/Modify link
