@@ -68,12 +68,6 @@ body {
   background-color: @agendavbgColor;
 }
 
-td.fc-event-container, div.fc-event-container,
-.ui-button, .ui-dialog .ui-dialog-buttonpane button,
-.ui-tabs .ui-tabs-nav li a, .ui-tabs.ui-tabs-collapsible .ui-tabs-nav li.ui-tabs-selected a {
-  cursor: default !important;
-}
-
 .loginform {
   background-color: #fff;
   padding: 20px;
@@ -198,10 +192,6 @@ div.panel-body .buttons {
   }
 }
 
-#ui-datepicker-div {
-  z-index: 9999 !important;
-}
-
 span.shared {
   display: inline-block;
   height: 16px;
@@ -210,68 +200,6 @@ span.shared {
   background-image: url(../../img/share.png);
   background-position: 95% 50%;
   background-repeat: no-repeat;
-}
-
-div.shared_calendars {
-  display: none;
-}
-
-/*
- * Dialog buttons
- * --------------
- */
-.btn-icon-cancel {
-  background-image: url(../../img/button-icons/cancel.png) !important;
-}
-
-.btn-icon-ok {
-  background-image: url(../../img/button-icons/ok.png) !important;
-}
-
-.btn-icon-event-delete, .btn-icon-calendar-delete {
-  background-image: url(../../img/button-icons/calendar_delete.png) !important;
-}
-
-.btn-icon-calendar-add {
-  background-image: url(../../img/button-icons/calendar_add.png) !important;
-}
-
-.btn-icon-event-edit, .btn-icon-calendar-edit {
-  background-image: url(../../img/button-icons/calendar_edit.png) !important;
-}
-
-div.selecthelper {
-  filter: ~"alpha(opacity=50)";
-  opacity: 0.5;
-  zoom: 1;
-}
-
-.fc-event {
-  font-size: @font-size-base !important;
-  line-height: @line-height-base !important;
-}
-
-.fc-event.event-status-cancelled .fc-title {
-  text-decoration: line-through;
-}
-
-.fc-event.event-status-tentative {
-  opacity: 0.6;
-}
-
-span.fc-event-icons {
-  margin-left: 3px;
-  font-size: 90%;
-
-  i {
-    margin-right: 2px;
-  }
-}
-
-td.fc-day-number.fc-today {
-  font-weight: bold;
-  color: #3A6440;
-  font-size: 110%;
 }
 
 #loading {
@@ -301,21 +229,8 @@ i.calendar_color {
 }
 
 
-.agendav-menu .ui-tooltip-content {
-  padding: 0 3px;
-}
-
-
 span.table_title {
   font-weight: bold;
-}
-
-#calendar_view.printing {
-    width: 8.3in !important;
-}
-
-#calendar_view .fc-day-header.fc-clickable-day-header {
-  cursor: pointer;
 }
 
 div.preferences-container {

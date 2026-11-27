@@ -211,7 +211,8 @@ trap '_smoke_summary; rm -f "$JAR" "$JAR_FRESH"' EXIT
 #    to Slim's 404 HTML page). Without these, the calendar UI shows a
 #    permanent loading spinner because the JS never loads.
 assert_content_type "GET /assets/dist/css/agendav.css" http://localhost:8080/assets/dist/css/agendav.css text/css
-assert_content_type "GET /assets/dist/js/agendav.min.js" http://localhost:8080/assets/dist/js/agendav.min.js text/javascript
+assert_content_type "GET /assets/dist/frontend-upgrade/main.js" http://localhost:8080/assets/dist/frontend-upgrade/main.js text/javascript
+assert_content_type "GET /assets/dist/frontend-upgrade/main.css" http://localhost:8080/assets/dist/frontend-upgrade/main.css text/css
 
 # 1. login form GET
 assert_status "GET /login" http://localhost:8080/login 200 -c "$JAR"

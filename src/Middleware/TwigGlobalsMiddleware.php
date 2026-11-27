@@ -37,13 +37,6 @@ class TwigGlobalsMiddleware implements MiddlewareInterface
         $locale = $translator->getLocale();
         $twig->addGlobal('lang', $locale);
 
-        $twig->addGlobal(
-            'fullcalendar_languages',
-            $this->container->has('fullcalendar.languages')
-                ? $this->container->get('fullcalendar.languages')
-                : []
-        );
-
         $session = $this->container->get('session');
         $twig->addGlobal('displayname', $session->has('displayname') ? $session->get('displayname') : '');
         $twig->addGlobal('calendar_subscriptions', $this->container->get('calendar.subscriptions'));

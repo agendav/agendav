@@ -2,13 +2,13 @@
   Deletes an event, started by "Delete" in the event details popup.
   Like the old code: a single event is deleted right away, for a recurring
   event a dialog asks whether to delete only this repetition or all of them.
-  app.js then removes the event from the calendar (bridge).
+  The calendar of the event is loaded again afterwards.
 -->
 <script>
   import Dialog from './Dialog.svelte';
   import { t } from '../lib/i18n.js';
   import { post, ApiError } from '../lib/api.js';
-  import { fire, EVENT_DELETED } from '../lib/bridge.js';
+  import { reloadEvents } from '../lib/calendars.svelte.js';
   import { showApiError } from '../lib/messages.svelte.js';
 
   let open = $state(false);
@@ -38,9 +38,9 @@
       data.recurrence_id = event.recurrence_id;
     }
     try {
-      const result = await post('events/delete', data);
-      // The server returns a new etag for the remaining repetitions
-      fire(EVENT_DELETED, { id: event.id, all: !onlyThis, etag: result.etag });
+      await post('events/delete', data);
+      // Loading the calendar again also brings the new etag of the remaining repetitions
+      reloadEvents([event.calendar]);
       open = false;
     } catch (error) {
       if (!(error instanceof ApiError)) {

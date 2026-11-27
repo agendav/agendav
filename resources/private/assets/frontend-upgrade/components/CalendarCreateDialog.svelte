@@ -8,7 +8,7 @@
   import { t } from '../lib/i18n.js';
   import { loadConfig } from '../lib/config.js';
   import { post, ApiError } from '../lib/api.js';
-  import { fire, CALENDARS_CHANGED } from '../lib/bridge.js';
+  import { loadCalendars } from '../lib/calendars.svelte.js';
   import { showApiError } from '../lib/messages.svelte.js';
 
   let open = $state(false);
@@ -43,7 +43,7 @@
         data.url = url;
       }
       await post('calendars/create', data);
-      fire(CALENDARS_CHANGED);
+      loadCalendars();
       open = false;
     } catch (error) {
       if (!(error instanceof ApiError)) {

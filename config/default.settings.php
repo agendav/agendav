@@ -48,31 +48,6 @@ return [
     // Languages
     'languages' => require __DIR__ . '/languages.php',
 
-    // Maps AgenDAV locale codes to FullCalendar locale file names
-    'fullcalendar.languages' => [
-        'ca' => 'ca',
-        'de_DE' => 'de',
-        'es_ES' => 'es',
-        'et' => 'et',
-        'fi' => 'fi',
-        'fr_FR' => 'fr',
-        'cs_CZ' => 'cs',
-        'hr_HR' => 'hr',
-        'hu_HU' => 'hu',
-        'it_IT' => 'it',
-        'ja_JP' => 'ja',
-        'nb_NO' => 'nb',
-        'nl_NL' => 'nl',
-        'pl' => 'pl',
-        'pt_BR' => 'pt-br',
-        'pt_PT' => 'pt',
-        'ru_RU' => 'ru',
-        'sk' => 'sk',
-        'sv_SE' => 'sv',
-        'tr' => 'tr',
-        'zh_CN' => 'zh-cn',
-    ],
-
     // Twig templates path
     'twig.path' => [__DIR__ . '/../resources/private/templates'],
 

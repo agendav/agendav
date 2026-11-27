@@ -1,0 +1,449 @@
+<!--
+  The calendar view (vkurko/calendar). Replaces FullCalendar 3 and the
+  calendar part of the old app.js: views and settings from the preferences,
+  events of the shown calendars, drag and drop, resizing, selecting a time
+  range, the event popup, "Refresh" and "jump to date".
+-->
+<script>
+  import { Calendar, DayGrid, TimeGrid, List, Interaction } from '@event-calendar/core';
+  import '@event-calendar/core/index.css';
+  import { untrack } from 'svelte';
+  import { t } from '../lib/i18n.js';
+  import { get, post, ApiError } from '../lib/api.js';
+  import { showMessage, showApiError } from '../lib/messages.svelte.js';
+  import { startLoading, stopLoading } from '../lib/loading.js';
+  import { calendarList, eventsReload, findCalendar, markWarning, loadCalendars, reloadEvents } from '../lib/calendars.svelte.js';
+  import { toLocale, formatEventDates, eventTooltip, textColorFor, wallString } from '../lib/calendarText.js';
+
+  /**
+   * @type {{ config: object, preferences: object, onclick: function(object, number, number), onselect: function(object) }}
+   *   onclick: event popup (event details, pageX, pageY); onselect: new event for a time range
+   */
+  let { config, preferences, onclick, onselect } = $props();
+
+  const kiosk = config.calendar_kiosk_mode === true;
+  const readOnly = config.calendar_read_only === true;
+  const timeZone = preferences.timezone;
+  const locale = toLocale(preferences.language);
+  const timeFormat = String(preferences.time_format);
+
+  // Length of a time slot, also of the selection when clicking into the week view
+  const SLOT_MINUTES = 30;
+
+  // Preference value -> view
+  const VIEWS = { month: 'dayGridMonth', week: 'timeGridWeek', day: 'timeGridDay', list: 'listCustom' };
+
+  let ec = $state();
+  let datePicker = $state();
+  let container = $state();
+
+  // Events of the server per calendar and range: "url|start|end" -> events
+  const cache = new Map();
+
+  /**
+   * Events of all shown calendars for the range the calendar needs
+   */
+  async function fetchEvents(fetchInfo) {
+    const start = wallString(fetchInfo.start, false);
+    const end = wallString(fetchInfo.end, false);
+    // Only the current range stays cached
+    for (const key of cache.keys()) {
+      if (!key.endsWith('|' + start + '|' + end)) {
+        cache.delete(key);
+      }
+    }
+
+    const shown = calendarList.calendars.filter((calendar) => !calendarList.hidden.includes(calendar.calendar));
+    const lists = await Promise.all(shown.map(async (calendar) => {
+      const key = calendar.calendar + '|' + start + '|' + end;
+      // The cache holds the request itself, so a second load at the same
+      // time waits for it instead of sending another one
+      if (!cache.has(key)) {
+        cache.set(key, get('events', { calendar: calendar.calendar, is_subscribed: calendar.is_subscribed, timezone: timeZone, start, end }));
+      }
+      const request = cache.get(key);
+      try {
+        return (await request).map((event) => toCalendarEvent(event, calendar));
+      } catch (error) {
+        // Two loads at the same time wait for the same request: only the
+        // first one reports its error
+        if (cache.get(key) !== request) {
+          return [];
+        }
+        cache.delete(key);
+        if (!(error instanceof ApiError)) {
+          throw error;
+        }
+        // Readable calendar whose events are not: warning on the calendar
+        if (error.status === 403) {
+          markWarning(calendar.calendar, t('labels.calendar_not_readable'));
+        } else {
+          showMessage(t('messages.error_interfacefailure'), t('messages.error_loadevents', { cal: calendar.calendar }));
+        }
+        return [];
+      }
+    }));
+    return lists.flat();
+  }
+
+  /**
+   * Server event -> vkurko/calendar event, colored like its calendar
+   */
+  function toCalendarEvent(event, calendar) {
+    const color = event.color || calendar.color;
+    const statusClass = { CANCELLED: 'event-status-cancelled', TENTATIVE: 'event-status-tentative' }[event.status];
+    // Events of calendars shared read-only with the user can not be moved
+    const editable = !readOnly && !kiosk && !(calendar.is_shared === true && calendar.writable === false);
+    return {
+      id: event.id,
+      title: event.title,
+      // All-day events come as midnight UTC ("2026-12-09T00:00:00+00:00").
+      // Passed as dates only, so the user's time zone does not move their
+      // end into the next day
+      start: event.allDay ? event.start.slice(0, 10) : event.start,
+      end: event.allDay ? event.end.slice(0, 10) : event.end,
+      allDay: event.allDay,
+      backgroundColor: color,
+      textColor: textColorFor(color),
+      classNames: statusClass ? [statusClass] : [],
+      editable,
+      startEditable: editable,
+      durationEditable: editable,
+      extendedProps: event,
+    };
+  }
+
+  // Easter egg of the old calendar, kept on purpose
+  const LITTLE_PORTAL = {
+    events: () => [{ id: 'little-portal', title: 'Little portal', start: '1985-02-15', end: '1985-02-16', allDay: true, editable: false, backgroundColor: '#E78AEF' }],
+  };
+
+  function onEventClick(info) {
+    const event = info.event.extendedProps;
+    const calendar = findCalendar(event.calendar);
+    if (!calendar) {
+      showMessage(t('messages.error_interfacefailure'), t('messages.error_calendarnotfound', { calendar: event.calendar }));
+      return;
+    }
+    const allDay = info.event.allDay;
+    onclick({
+      ...event,
+      readable_dates: formatEventDates({ start: info.event.start, end: info.event.end, allDay }, { locale, timeFormat }),
+      calendar_name: calendar.displayname,
+      calendar_color: calendar.color,
+      reminders: event.reminders ?? [],
+      actions: !readOnly && calendar.writable !== false,
+      recurrent: event.rrule !== undefined,
+      // Wall clock times in the user's time zone, for the dialogs
+      start: wallString(info.event.start, allDay),
+      end: info.event.end ? wallString(info.event.end, allDay) : null,
+      allDay,
+    }, info.jsEvent.pageX, info.jsEvent.pageY);
+  }
+
+  // A selected time range opens the event dialog (like slots_drag_callback())
+  function onSelect(info) {
+    const view = info.view.type;
+    const lastDay = new Date(info.end.getFullYear(), info.end.getMonth(), info.end.getDate() - 1);
+    ec.unselect();
+    if (view === 'dayGridMonth') {
+      onselect({ start: wallString(info.start, true), end: wallString(lastDay, true), allDay: false, view: 'month' });
+    } else if (info.allDay) {
+      onselect({ start: wallString(info.start, true), end: wallString(lastDay, true), allDay: true, view });
+    } else {
+      onselect({ start: wallString(info.start, false), end: wallString(info.end, false), allDay: false, view });
+    }
+  }
+
+  // A click selects one slot (one day in the month view and the all-day row),
+  // like FullCalendar 3; vkurko/calendar only selects by dragging
+  function onDateClick(info) {
+    const date = info.date;
+    const end = info.allDay
+      ? new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)
+      : new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes() + SLOT_MINUTES);
+    onSelect({ start: date, end, allDay: info.allDay, view: info.view });
+  }
+
+  const minutes = (duration) => (duration.days ?? 0) * 24 * 60 + Math.round((duration.seconds ?? 0) / 60);
+
+  /**
+   * Moved or resized event: POST /events/drop or /events/resize, then load
+   * its calendar again (etag, exceptions). On errors the move is undone.
+   */
+  async function alterEvent(type, info, delta) {
+    const event = info.event.extendedProps;
+    const data = {
+      uid: event.uid,
+      calendar: event.calendar,
+      etag: event.etag,
+      delta: minutes(delta),
+      allday: info.event.allDay,
+      was_allday: info.oldEvent.allDay,
+      timezone: timeZone,
+    };
+    if (event.rrule !== undefined) {
+      data.recurrence_id = event.recurrence_id;
+    }
+    startLoading();
+    try {
+      await post('events/' + type, data);
+      reloadEvents([event.calendar]);
+    } catch (error) {
+      info.revert();
+      if (!(error instanceof ApiError)) {
+        throw error;
+      }
+      showApiError(error, t('messages.error_modfailed'), t('messages.error_oops'));
+    } finally {
+      stopLoading();
+    }
+  }
+
+  function onEventDidMount(info) {
+    const event = info.event.extendedProps;
+    info.el.title = eventTooltip({ title: info.event.title, start: info.event.start, end: info.event.end, allDay: info.event.allDay }, timeFormat);
+
+    // Icons for repeating events and events with reminders
+    const icons = [];
+    if (event.rrule !== undefined) {
+      icons.push('fa-repeat');
+    }
+    if (event.reminders?.length > 0) {
+      icons.push('fa-bell-o');
+    }
+    const title = info.el.querySelector('.ec-event-title');
+    if (icons.length > 0 && title) {
+      const span = document.createElement('span');
+      span.className = 'event-icons';
+      for (const icon of icons) {
+        const i = document.createElement('i');
+        i.className = 'fa ' + icon;
+        span.append(i);
+      }
+      title.append(span);
+    }
+  }
+
+  /**
+   * The days shown as columns of the current view, without hidden days
+   */
+  function shownDays() {
+    const view = ec.getView();
+    const hidden = options.hiddenDays;
+    const days = [];
+    for (let day = new Date(view.activeStart); day < view.activeEnd; day.setDate(day.getDate() + 1)) {
+      if (!hidden.includes(day.getDay())) {
+        days.push(wallString(day, true));
+      }
+    }
+    return days;
+  }
+
+  // The day header of a week view switches to that day (not in kiosk mode),
+  // like clicking a day header in the old calendar
+  function onContainerClick(event) {
+    const header = event.target.closest?.('.ec-col-head');
+    if (!header || kiosk || ec.getView().type !== 'timeGridWeek') {
+      return;
+    }
+    // The <time> of the header has the date, else count the columns
+    const time = header.querySelector('time[datetime]');
+    const headers = [...header.parentElement.querySelectorAll(':scope > .ec-col-head')];
+    const date = time ? time.getAttribute('datetime').slice(0, 10) : shownDays()[headers.indexOf(header)];
+    if (date) {
+      ec.setOption('view', 'timeGridDay');
+      ec.setOption('date', date);
+    }
+  }
+
+  /**
+   * "Refresh" and the auto-refresh: load the calendar list again, then the
+   * events of all calendars (once, like update_calendar_list() of the old
+   * app.js). If the list can not be loaded, the shown events stay.
+   * @param {boolean} [showLoading] - show the loading indicator for the list
+   */
+  export function refresh(showLoading = true) {
+    cache.clear();
+    loadCalendars(showLoading);
+  }
+
+  function jumpToDate() {
+    datePicker.value = wallString(ec.getOption('date'), true);
+    datePicker.showPicker?.();
+  }
+
+  // Height: the rest of the window, like calendar_height()
+  function height() {
+    const top = container ? container.getBoundingClientRect().top + window.scrollY : 0;
+    return Math.max(300, window.innerHeight - Math.ceil(top) - 30) + 'px';
+  }
+
+  const escapeHtml = (text) => text.replace(/[&<>"']/g, (char) => '&#' + char.charCodeAt(0) + ';');
+
+  const timeOptions = timeFormat === '12'
+    ? { hour: 'numeric', minute: '2-digit', hour12: true }
+    : { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' };
+
+  let options = $state({
+    view: VIEWS[preferences.default_view] ?? 'timeGridWeek',
+    views: {
+      listCustom: { type: 'listDay', duration: { days: parseInt(preferences.list_days, 10) || 7 } },
+    },
+    timeZone,
+    locale,
+    firstDay: Number(preferences.weekstart) || 0,
+    weekNumbers: preferences.show_week_nb === true,
+    nowIndicator: preferences.show_now_indicator === true,
+    hiddenDays: preferences.hide_weekends ? [0, 6] : [],
+    slotMinTime: preferences.working_hours_start || '00:00',
+    slotMaxTime: preferences.working_hours_end || '24:00',
+    scrollTime: preferences.working_hours_start || '06:00',
+    slotDuration: { minutes: SLOT_MINUTES },
+    dayMaxEvents: true,
+    eventTimeFormat: timeOptions,
+    slotLabelFormat: timeOptions,
+    height: '600px',
+    headerToolbar: kiosk
+      ? { start: '', center: 'title', end: '' }
+      : { start: 'today prev,next', center: 'title jumpToDate', end: 'dayGridMonth,timeGridWeek,timeGridDay listCustom refresh' },
+    buttonText: (text) => ({
+      ...text,
+      today: t('labels.today'),
+      dayGridMonth: t('labels.month'),
+      timeGridWeek: t('labels.week'),
+      timeGridDay: t('labels.day'),
+      listCustom: t('labels.list'),
+    }),
+    // With the Font Awesome icons of the old calendar; "choose a date" only
+    // shows its icon, the text is the tooltip and for screen readers
+    customButtons: {
+      refresh: { text: { html: '<i class="fa fa-refresh" aria-hidden="true"></i> ' + escapeHtml(t('labels.refresh')) }, click: () => refresh(true) },
+      jumpToDate: {
+        text: { html: '<i class="fa fa-calendar" aria-hidden="true" title="' + escapeHtml(t('labels.choose_date')) + '"></i><span class="sr-only">' + escapeHtml(t('labels.choose_date')) + '</span>' },
+        click: jumpToDate,
+      },
+    },
+    allDayContent: t('labels.allday'),
+    moreLinkContent: (arg) => t('messages.more_events', { count: arg.num }),
+    noEventsContent: t('messages.no_events'),
+    selectable: !readOnly && !kiosk,
+    editable: !readOnly && !kiosk,
+    eventSources: [{ events: fetchEvents }, LITTLE_PORTAL],
+    eventClick: kiosk ? undefined : onEventClick,
+    select: onSelect,
+    dateClick: readOnly || kiosk ? undefined : onDateClick,
+    eventDrop: (info) => alterEvent('drop', info, info.delta),
+    eventResize: (info) => alterEvent('resize', info, info.endDelta),
+    eventDidMount: onEventDidMount,
+    loading: (isLoading) => (isLoading ? startLoading() : stopLoading()),
+  });
+
+  // The list or the shown calendars changed: load the events again
+  $effect(() => {
+    calendarList.calendars;
+    calendarList.hidden.length;
+    untrack(() => ec?.refetchEvents());
+  });
+
+  // A dialog changed events of some calendars
+  $effect(() => {
+    if (eventsReload.count === 0) {
+      return;
+    }
+    const urls = eventsReload.urls;
+    untrack(() => {
+      for (const key of [...cache.keys()]) {
+        if (urls === null || urls.some((url) => key.startsWith(url + '|'))) {
+          cache.delete(key);
+        }
+      }
+      ec?.refetchEvents();
+    });
+  });
+
+  $effect(() => {
+    options.height = height();
+    const onResize = () => (options.height = height());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  });
+
+  /**
+   * The date shown in the calendar, for the "Create event" button
+   */
+  export function currentDate() {
+    return wallString(ec.getOption('date'), true);
+  }
+</script>
+
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div
+  bind:this={container}
+  class="calendar"
+  class:ec-dark={preferences.color_scheme === 'dark'}
+  class:ec-auto-dark={preferences.color_scheme === 'auto'}
+  class:kiosk
+  onclick={onContainerClick}
+>
+  <Calendar bind:this={ec} plugins={[DayGrid, TimeGrid, List, Interaction]} {options} />
+  <input
+    type="date"
+    class="jump-to-date"
+    tabindex="-1"
+    aria-hidden="true"
+    bind:this={datePicker}
+    onchange={() => datePicker.value && ec.setOption('date', datePicker.value)}
+  />
+</div>
+
+<style>
+  .calendar {
+    position: relative;
+  }
+
+  /* Native date picker of the "jump to date" button, not shown itself */
+  .jump-to-date {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border: 0;
+    padding: 0;
+    opacity: 0;
+  }
+
+  /* Day headers of the week view switch to that day */
+  .calendar:not(.kiosk) :global(.ec-time-grid .ec-col-head) {
+    cursor: pointer;
+  }
+
+  :global(.ec-event.event-status-cancelled .ec-event-title) {
+    text-decoration: line-through;
+  }
+
+  :global(.ec-event.event-status-tentative) {
+    opacity: 0.6;
+  }
+
+  :global(.ec-event .event-icons) {
+    margin-left: 3px;
+    font-size: 90%;
+  }
+
+  :global(.ec-event .event-icons i) {
+    margin-right: 2px;
+  }
+
+  /* Calendar colors are often pastel, dim them to fit the dark background */
+  .ec-dark :global(.ec-event) {
+    filter: brightness(0.8);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .ec-auto-dark :global(.ec-event) {
+      filter: brightness(0.8);
+    }
+  }
+</style>

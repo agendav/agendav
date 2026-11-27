@@ -1,8 +1,8 @@
 // Tests for datetime.js: run with "npm run test:app".
 //
 // Most cases compare the new functions with moment-timezone, which the old
-// frontend uses for the same job. Those comparisons go together with Moment.js;
-// the fixed cases at the top stay.
+// frontend used for the same job. moment and moment-timezone stay development
+// dependencies only for these comparisons; nothing loads them in the browser.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

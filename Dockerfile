@@ -20,7 +20,6 @@ COPY . /app
 
 RUN composer install --no-dev --prefer-dist --no-interaction --no-progress \
     && npm install --legacy-peer-deps --no-audit --no-fund \
-    && npm run build:templates \
     && npm run build:css \
     && npm run build:js \
     && npm run build:app \
