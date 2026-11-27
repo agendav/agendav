@@ -9,6 +9,8 @@
 <script>
   import { t } from '../lib/i18n.js';
   import { calendarList, toggleCalendar, setHidden, isHidden } from '../lib/calendars.svelte.js';
+  import { faEye, faEyeSlash, faGears, faLock, faPlus, faShare, faSquare, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
+  import Icon from './Icon.svelte';
 
   /** @type {{ config: object, preferences: object, oncreateevent: function, oncreatecalendar: function, onsubscribe: function, onmodify: function(object) }} */
   let { config, preferences, oncreateevent, oncreatecalendar, onsubscribe, onmodify } = $props();
@@ -46,22 +48,22 @@
     title={calendarList.warnings[calendar.calendar]}
     onclick={() => toggleCalendar(calendar.calendar)}
   >
-    <i class="calendar_color fa fa-lg fa-square fa-li" style:color={calendar.color}></i>
+    <span class="calendar_color" style:color={calendar.color}><Icon icon={faSquare} class="icon-lg" /></span>
     <span class="icons">
       {#if calendarList.warnings[calendar.calendar]}
-        <i class="calendar_warning fa fa-exclamation-triangle" title={calendarList.warnings[calendar.calendar]}></i>
+        <span class="calendar_warning" title={calendarList.warnings[calendar.calendar]}><Icon icon={faTriangleExclamation} /></span>
       {/if}
       {#if calendar.is_shared && !calendar.writable}
-        <i title={t('labels.readonly')} class="fa fa-lock"></i>
+        <span title={t('labels.readonly')}><Icon icon={faLock} /></span>
       {/if}
       {#if calendar.is_owned && calendar.shares?.length > 0}
-        <i title={t('labels.currentlysharing')} class="fa fa-share"></i>
+        <span title={t('labels.currentlysharing')}><Icon icon={faShare} /></span>
       {/if}
     </span>
     <span class="text" title={calendar.is_owned ? undefined : t('messages.info_sharedby', { user: calendar.owner })}>{calendar.displayname}</span>
     {#if !readOnly}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <i title={t('labels.modifycalendar')} class="cfg pseudobutton fa fa-cogs" onclick={(event) => modify(event, calendar)}></i>
+      <span title={t('labels.modifycalendar')} class="cfg pseudobutton" onclick={(event) => modify(event, calendar)}><Icon icon={faGears} /></span>
     {/if}
   </li>
 {/snippet}
@@ -69,7 +71,7 @@
 {#if !readOnly}
   <div id="shortcuts" class="block">
     <button id="shortcut_add_event" class="btn btn-default btn-block" disabled={calendarList.empty || !calendarList.loaded} onclick={oncreateevent}>
-      <i class="fa fa-plus"></i> {t('labels.createevent')}
+      <Icon icon={faPlus} /> {t('labels.createevent')}
     </button>
   </div>
 {/if}
@@ -79,13 +81,13 @@
     <h3 class="panel-title">{t('labels.calendars')}</h3>
   </div>
   <div class="panel-body">
-    <ul class="fa-ul">
+    <ul>
       {#each own as calendar (calendar.calendar)}{@render entry(calendar)}{/each}
     </ul>
     {#if !readOnly}
       <div class="buttons">
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <i title={t('labels.create_calendar')} id="calendar_add" class="pseudobutton fa fa-plus" onclick={oncreatecalendar}></i>
+        <span title={t('labels.create_calendar')} id="calendar_add" class="pseudobutton" onclick={oncreatecalendar}><Icon icon={faPlus} /></span>
       </div>
     {/if}
   </div>
@@ -97,13 +99,13 @@
       <h3 class="panel-title">{t('labels.shared_calendars')}</h3>
     </div>
     <div class="panel-body">
-      <ul class="fa-ul">
+      <ul>
         {#each shared as calendar (calendar.calendar)}{@render entry(calendar)}{/each}
       </ul>
       <div class="buttons">
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <span id="toggle_all_shared_calendars" class="pseudobutton" title={t('labels.toggleallcalendars')} onclick={toggleShared}>
-          <i class="fa fa-lg" class:fa-eye-slash={sharedShown} class:fa-eye={!sharedShown}></i>
+          <Icon icon={sharedShown ? faEyeSlash : faEye} class="icon-lg" />
         </span>
       </div>
     </div>
@@ -116,13 +118,13 @@
       <h3 class="panel-title">{t('labels.subscribed_calendars')}</h3>
     </div>
     <div class="panel-body">
-      <ul class="fa-ul">
+      <ul>
         {#each subscribed as calendar (calendar.calendar)}{@render entry(calendar)}{/each}
       </ul>
       {#if !readOnly}
         <div class="buttons">
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <i title={t('labels.subscribe_ical')} id="calendar_subscribe" class="pseudobutton fa fa-plus" onclick={onsubscribe}></i>
+          <span title={t('labels.subscribe_ical')} id="calendar_subscribe" class="pseudobutton" onclick={onsubscribe}><Icon icon={faPlus} /></span>
         </div>
       {/if}
     </div>

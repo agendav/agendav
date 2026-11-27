@@ -1,6 +1,5 @@
 @nodemodules: "../../../../node_modules";
 @bootstrap: "@{nodemodules}/bootstrap/less";
-@fontawesome: "@{nodemodules}/font-awesome/less";
 
 // Import Bootstrap
 @import "@{bootstrap}/variables.less";
@@ -43,26 +42,23 @@
 // Bootstrap theme
 @import "bootstrap.theme.less";
 
+.icon {
+  display: inline-block;
+  height: 1em;
+  width: auto;
+  overflow: visible;
+  vertical-align: -0.125em;
+}
 
-// Import Font Awesome
-@import "@{fontawesome}/variables.less";
-@import "fontawesome_variables.less";
-
-@import "@{fontawesome}/mixins.less";
-@import "@{fontawesome}/path.less";
-@import "@{fontawesome}/core.less";
-@import "@{fontawesome}/larger.less";
-@import "@{fontawesome}/fixed-width.less";
-@import "@{fontawesome}/list.less";
-@import "@{fontawesome}/bordered-pulled.less";
-@import "@{fontawesome}/animated.less";
-@import "@{fontawesome}/icons.less";
+.icon-lg {
+  height: 1.333em;
+  vertical-align: -0.25em;
+}
 
 .fontoverride(@size: 1.1em) {
   font-family: 'Trebuchet MS',Arial,sans-serif !important;
   font-size: @size;
 }
-
 
 body {
   background-color: @agendavbgColor;
@@ -140,12 +136,17 @@ div.panel-body .buttons {
 
 
 .calendar_list {
+  // List with the color square hanging left of each entry
   ul {
     cursor: default;
+    list-style: none;
+    margin-left: 2.14em;
+    padding-left: 0;
   }
 
   li {
     cursor: pointer;
+    position: relative;
 
     width: inherit;
     display: block;
@@ -153,7 +154,7 @@ div.panel-body .buttons {
     margin-top: 6px;
     margin-bottom: 6px;
 
-    i.cfg {
+    .cfg {
       display: none;
       position: absolute;
       right: 5px;
@@ -173,7 +174,7 @@ div.panel-body .buttons {
       background-color: #f0f0f0;
       padding-right: 20px;
 
-      > i.cfg {
+      > .cfg {
         display: inline;
       }
     }
@@ -182,11 +183,11 @@ div.panel-body .buttons {
       font-weight: bold;
     }
 
-    &.hidden_calendar, &.hidden_calendar i {
+    &.hidden_calendar, &.hidden_calendar span {
       color: #eaeaea !important;
     }
 
-    &.hidden_calendar i.calendar_warning {
+    &.hidden_calendar span.calendar_warning {
       color: #d9822b !important;
     }
   }
@@ -208,8 +209,11 @@ span.shared {
   display: none;
 }
 
-i.calendar_color {
-  margin-right: 6px;
+.calendar_color {
+  position: absolute;
+  left: -2.14em;
+  width: 2.14em;
+  text-align: center;
 }
 
 .pseudobutton {

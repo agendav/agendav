@@ -14,6 +14,9 @@
   import { startLoading, stopLoading } from '../lib/loading.js';
   import { calendarList, eventsReload, findCalendar, markWarning, loadCalendars, reloadEvents } from '../lib/calendars.svelte.js';
   import { toLocale, formatEventDates, eventTooltip, textColorFor, wallString } from '../lib/calendarText.js';
+  import { iconSvg } from '../lib/icons.js';
+  import { faArrowsRotate, faCalendarDays, faRotateRight } from '@fortawesome/free-solid-svg-icons';
+  import { faBell } from '@fortawesome/free-regular-svg-icons';
 
   /**
    * @type {{ config: object, preferences: object, onclick: function(object, number, number), onselect: function(object) }}
@@ -207,20 +210,16 @@
     // Icons for repeating events and events with reminders
     const icons = [];
     if (event.rrule !== undefined) {
-      icons.push('fa-repeat');
+      icons.push(faRotateRight);
     }
     if (event.reminders?.length > 0) {
-      icons.push('fa-bell-o');
+      icons.push(faBell);
     }
     const title = info.el.querySelector('.ec-event-title');
     if (icons.length > 0 && title) {
       const span = document.createElement('span');
       span.className = 'event-icons';
-      for (const icon of icons) {
-        const i = document.createElement('i');
-        i.className = 'fa ' + icon;
-        span.append(i);
-      }
+      span.innerHTML = icons.map((icon) => iconSvg(icon)).join('');
       title.append(span);
     }
   }
@@ -315,12 +314,12 @@
       timeGridDay: t('labels.day'),
       listCustom: t('labels.list'),
     }),
-    // With the Font Awesome icons of the old calendar; "choose a date" only
-    // shows its icon, the text is the tooltip and for screen readers
+    // With icons like the old calendar; "choose a date" only shows its icon,
+    // the text is the tooltip and for screen readers
     customButtons: {
-      refresh: { text: { html: '<i class="fa fa-refresh" aria-hidden="true"></i> ' + escapeHtml(t('labels.refresh')) }, click: () => refresh(true) },
+      refresh: { text: { html: iconSvg(faArrowsRotate) + ' ' + escapeHtml(t('labels.refresh')) }, click: () => refresh(true) },
       jumpToDate: {
-        text: { html: '<i class="fa fa-calendar" aria-hidden="true" title="' + escapeHtml(t('labels.choose_date')) + '"></i><span class="sr-only">' + escapeHtml(t('labels.choose_date')) + '</span>' },
+        text: { html: '<span title="' + escapeHtml(t('labels.choose_date')) + '">' + iconSvg(faCalendarDays) + '</span><span class="sr-only">' + escapeHtml(t('labels.choose_date')) + '</span>' },
         click: jumpToDate,
       },
     },
@@ -432,7 +431,7 @@
     font-size: 90%;
   }
 
-  :global(.ec-event .event-icons i) {
+  :global(.ec-event .event-icons .icon) {
     margin-right: 2px;
   }
 
