@@ -1,0 +1,313 @@
+/*
+ * Styles of all pages: login, preferences, error pages and the layout of
+ * the calendar page (navbar, sidebar). Built into dist/css/agendav.css after
+ * Blades CSS, which sits in the cascade layer "blades" (see package.json,
+ * build:css), so every rule here wins over Blades.
+ *
+ * Colors come from the Blades variables (--pico-*), so light and dark mode
+ * follow data-theme on <html> (layout.html; "auto" sets no data-theme, then
+ * Blades follows the operating system).
+ */
+
+/*
+ * The calendar (vkurko/calendar) renders article, nav, header, h2 and button
+ * elements with its own styles. Blades styles these elements as well (cards,
+ * big headings, filled buttons), so undo Blades inside the calendar: this
+ * layer comes after "blades", and the calendar's own styles are not in a
+ * layer, so they still win.
+ */
+@layer blades, calendar-reset;
+
+@layer calendar-reset {
+  .ec :is(article, section, header, footer, nav, aside, h2, h4, button, a, time) {
+    all: revert;
+  }
+
+  /* Like the old page: buttons in the font of the page, not of the browser */
+  .ec button {
+    font: inherit;
+  }
+}
+
+/* Icons: inline SVG of Font Awesome 7 Free, 1em high in the text color */
+.icon {
+  display: inline-block;
+  height: 1em;
+  width: auto;
+  overflow: visible;
+  vertical-align: -0.125em;
+}
+
+.icon-lg {
+  height: 1.333em;
+  vertical-align: -0.25em;
+}
+
+/* Text only for screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Error box (login, preferences, error pages) */
+.alert {
+  margin-bottom: var(--pico-spacing);
+  padding: var(--pico-spacing);
+  border: var(--pico-border-width) solid var(--pico-del-color);
+  border-radius: var(--pico-border-radius);
+  color: var(--pico-del-color);
+}
+
+.alert p {
+  color: inherit;
+}
+
+.alert p:last-child {
+  margin-bottom: 0;
+}
+
+/* Logo: the dark logo (if configured) replaces the light one in dark mode */
+#logo {
+  text-align: center;
+}
+
+#logo .logo-dark {
+  display: none;
+}
+
+[data-theme="dark"] #logo .logo-dark {
+  display: inline;
+}
+
+[data-theme="dark"] #logo .logo-light:has(~ .logo-dark) {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #logo .logo-dark {
+    display: inline;
+  }
+
+  :root:not([data-theme]) #logo .logo-light:has(~ .logo-dark) {
+    display: none;
+  }
+}
+
+/* Navbar */
+.navbar {
+  margin-bottom: var(--pico-spacing);
+  border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color);
+  background-color: var(--pico-card-sectioning-background-color);
+}
+
+.navbar a {
+  color: var(--pico-muted-color);
+}
+
+.navbar a:hover {
+  color: var(--pico-color);
+}
+
+.navbar .username {
+  color: var(--pico-muted-color);
+}
+
+#loading {
+  display: none;
+}
+
+/* Calendar page: sidebar on the left, calendar on the right */
+.wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pico-spacing);
+}
+
+#sidebar {
+  flex: 0 0 200px;
+  min-width: 0;
+}
+
+#content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Phones: the calendar first, the sidebar below it in full width */
+@media (max-width: 767px) {
+  .wrapper {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #content {
+    order: -1;
+  }
+
+  #sidebar {
+    flex: none;
+  }
+}
+
+/* Kiosk mode: only the calendar, with some space at the top (no navbar) */
+.kiosk-mode {
+  padding-top: var(--pico-spacing);
+}
+
+.kiosk-mode #sidebar {
+  display: none;
+}
+
+/* Sidebar */
+#sidebar .block {
+  margin-bottom: var(--pico-spacing);
+}
+
+#shortcut_add_event {
+  width: 100%;
+}
+
+#footer {
+  text-align: center;
+  color: var(--pico-muted-color);
+  font-size: 0.875em;
+}
+
+.calendar_list h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.calendar_list .buttons {
+  text-align: right;
+}
+
+/* List with the color square hanging left of each entry */
+.calendar_list ul {
+  cursor: default;
+  margin: 0 0 0 2.14em;
+  padding-left: 0;
+}
+
+.calendar_list li {
+  position: relative;
+  display: block;
+  margin: 6px 0;
+  list-style: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.calendar_list li:hover {
+  padding-right: 20px;
+  background-color: var(--pico-muted-border-color);
+}
+
+.calendar_list li .cfg {
+  display: none;
+  position: absolute;
+  right: 5px;
+}
+
+.calendar_list li:hover > .cfg {
+  display: inline;
+}
+
+.calendar_list li span.text {
+  font-size: 0.9em;
+  letter-spacing: -0.1em;
+}
+
+.calendar_list li span.icons {
+  margin-right: 4px;
+  color: var(--pico-muted-color);
+}
+
+.calendar_list li.default_calendar {
+  font-weight: bold;
+}
+
+.calendar_list li.hidden_calendar,
+.calendar_list li.hidden_calendar span {
+  color: var(--pico-muted-border-color) !important;
+}
+
+.calendar_list li.hidden_calendar span.calendar_warning {
+  color: #d9822b !important;
+}
+
+.calendar_color {
+  position: absolute;
+  left: -2.14em;
+  width: 2.14em;
+  text-align: center;
+}
+
+.pseudobutton {
+  display: inline-block;
+  padding: 2px;
+  color: var(--pico-muted-color);
+}
+
+.pseudobutton:hover {
+  cursor: pointer;
+  color: var(--pico-color);
+  background-color: var(--pico-muted-border-color);
+}
+
+/* Login */
+.loginform {
+  max-width: 430px;
+  margin: 5% auto;
+}
+
+/* Preferences */
+.preferences-container {
+  max-width: 700px;
+}
+
+/* Radio buttons side by side */
+.preferences-container fieldset label {
+  display: inline-block;
+  margin-right: var(--pico-spacing);
+}
+
+/* Several fields in one line (working hours, default reminder) */
+.inline-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.inline-fields :is(input, select) {
+  width: auto;
+  margin-bottom: 0;
+}
+
+.inline-fields + small {
+  display: block;
+  margin-top: 0.25rem;
+  margin-bottom: var(--pico-spacing);
+  color: var(--pico-muted-color);
+}
+
+#prefs_buttons {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--pico-spacing);
+  margin-bottom: var(--pico-spacing);
+}
+
+#prefs_buttons input {
+  width: auto;
+  margin-bottom: 0;
+}

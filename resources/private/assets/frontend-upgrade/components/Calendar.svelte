@@ -13,7 +13,7 @@
   import { showMessage, showApiError } from '../lib/messages.svelte.js';
   import { startLoading, stopLoading } from '../lib/loading.js';
   import { calendarList, eventsReload, findCalendar, markWarning, loadCalendars, reloadEvents } from '../lib/calendars.svelte.js';
-  import { toLocale, formatEventDates, eventTooltip, textColorFor, wallString } from '../lib/calendarText.js';
+  import { toLocale, formatEventDates, eventTooltip, textColorFor, wallString, weekNumber } from '../lib/calendarText.js';
   import { iconSvg } from '../lib/icons.js';
   import { faArrowsRotate, faCalendarDays, faRotateRight } from '@fortawesome/free-solid-svg-icons';
   import { faBell } from '@fortawesome/free-regular-svg-icons';
@@ -256,6 +256,19 @@
     }
   }
 
+  // vkurko/calendar shows week numbers only in the month view. The week view
+  // gets it in the empty corner above the time axis, like the old calendar.
+  function showWeekNumber() {
+    requestAnimationFrame(() => {
+      const view = ec?.getView();
+      const corner = container?.querySelector('.ec-time-grid .ec-header > .ec-sidebar');
+      if (!options.weekNumbers || view?.type !== 'timeGridWeek' || !corner) {
+        return;
+      }
+      corner.innerHTML = '<span class="week-number">' + weekNumber(view.currentStart, options.firstDay) + '</span>';
+    });
+  }
+
   /**
    * "Refresh" and the auto-refresh: load the calendar list again, then the
    * events of all calendars (once, like update_calendar_list() of the old
@@ -335,6 +348,8 @@
     eventDrop: (info) => alterEvent('drop', info, info.delta),
     eventResize: (info) => alterEvent('resize', info, info.endDelta),
     eventDidMount: onEventDidMount,
+    datesSet: showWeekNumber,
+    viewDidMount: showWeekNumber,
     loading: (isLoading) => (isLoading ? startLoading() : stopLoading()),
   });
 
@@ -436,6 +451,30 @@
   }
 
   /* Calendar colors are often pastel, dim them to fit the dark background */
+  /* Phones: the toolbar wraps into several lines */
+  @media (max-width: 767px) {
+    .calendar :global(.ec-toolbar) {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .calendar :global(.ec-title) {
+      font-size: 1.25rem;
+    }
+  }
+
+  /* Week number in the corner of the week view (showWeekNumber) */
+  :global(.ec-time-grid .ec-header > .ec-sidebar) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :global(.ec-time-grid .week-number) {
+    font-size: 0.85em;
+    color: var(--pico-muted-color);
+  }
+
   .ec-dark :global(.ec-event) {
     filter: brightness(0.8);
   }

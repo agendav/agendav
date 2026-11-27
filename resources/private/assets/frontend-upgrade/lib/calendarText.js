@@ -99,3 +99,24 @@ export function wallString(date, allDay) {
   const day = date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
   return allDay ? day : day + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':00';
 }
+
+/**
+ * Week number label like the month view of vkurko/calendar shows it ("W48"):
+ * ISO weeks, Western weeks if the week starts on Sunday
+ * @param {Date} date - a day of the week (wall clock)
+ * @param {number} firstDay - 0 Sunday, 1 Monday
+ * @returns {string}
+ */
+export function weekNumber(date, firstDay) {
+  const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  if (firstDay === 0) {
+    // Western: the Saturday of this week decides the year
+    day.setUTCDate(day.getUTCDate() + 6 - day.getUTCDay());
+  } else {
+    // ISO: the Thursday of this week decides the year
+    day.setUTCDate(day.getUTCDate() + 4 - (day.getUTCDay() || 7));
+  }
+  const yearStart = Date.UTC(day.getUTCFullYear(), 0, 1);
+  const week = Math.ceil(((day - yearStart) / 86400000 + 1) / 7);
+  return 'W' + String(week).padStart(2, '0');
+}

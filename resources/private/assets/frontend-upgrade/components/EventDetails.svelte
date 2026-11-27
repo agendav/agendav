@@ -8,7 +8,6 @@
   import { tick } from 'svelte';
   import { t } from '../lib/i18n.js';
   import { explain } from '../lib/rrule.js';
-  import { theme } from '../lib/theme.js';
 
   /** @type {{ ondelete: function(object), onmodify: function(object), onduplicate: function(object) }} */
   let { ondelete, onmodify, onduplicate } = $props();
@@ -77,7 +76,7 @@
 
 {#if event !== null}
   <div
-    class="pico event-details"
+    class="event-details"
     class:positioned
     style:top="{top}px"
     style:left="{left}px"
@@ -85,7 +84,7 @@
     role="dialog"
     aria-labelledby="event-details-title"
   >
-    <article data-theme={theme()}>
+    <article>
       <header>
         <strong id="event-details-title">{event.title}</strong>
         <button class="close" aria-label={t('labels.close')} onclick={close}>&times;</button>
@@ -149,8 +148,6 @@
 
   article {
     margin: 0;
-    /* data-theme sits on the article (see lib/theme.js), so it sets its own text color */
-    color: var(--pico-color);
   }
 
   header {

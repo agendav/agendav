@@ -1,6 +1,6 @@
 // Messages for the user in the top right corner (Messages.svelte), like the
 // old freeow plugin: errors stay 3 seconds, success messages 2 seconds,
-// hovering keeps a message, a click closes it.
+// hovering keeps a message, a click (or its close button) closes it.
 
 const DELAY = { error: 3000, success: 2000 };
 

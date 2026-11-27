@@ -235,4 +235,12 @@
   .date-time input {
     flex: 1;
   }
+
+  /* Phones: date and time below each other, the date does not fit otherwise */
+  @media (max-width: 575px) {
+    .date-time {
+      flex-direction: column;
+      gap: 0;
+    }
+  }
 </style>

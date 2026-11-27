@@ -1,8 +1,7 @@
 <!--
   Sidebar: "Create event" button and the lists of own, shared and subscribed
   calendars. Replaces the calendar list of the old app.js and
-  calendar_list_entry.dust. Same markup and CSS classes as before, so the
-  old styles apply until the style pass.
+  calendar_list_entry.dust. Styles in assets/css/agendav.css.
 
   A click on a calendar shows or hides its events, the gear opens the modify dialog.
 -->
@@ -70,63 +69,51 @@
 
 {#if !readOnly}
   <div id="shortcuts" class="block">
-    <button id="shortcut_add_event" class="btn btn-default btn-block" disabled={calendarList.empty || !calendarList.loaded} onclick={oncreateevent}>
+    <button id="shortcut_add_event" class="secondary" disabled={calendarList.empty || !calendarList.loaded} onclick={oncreateevent}>
       <Icon icon={faPlus} /> {t('labels.createevent')}
     </button>
   </div>
 {/if}
 
-<div class="block calendar_list panel panel-default" id="own_calendar_list">
-  <div class="panel-heading">
-    <h3 class="panel-title">{t('labels.calendars')}</h3>
-  </div>
-  <div class="panel-body">
+<article class="block calendar_list" id="own_calendar_list">
+  <header><h3>{t('labels.calendars')}</h3></header>
+  <ul>
+    {#each own as calendar (calendar.calendar)}{@render entry(calendar)}{/each}
+  </ul>
+  {#if !readOnly}
+    <div class="buttons">
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <span title={t('labels.create_calendar')} id="calendar_add" class="pseudobutton" onclick={oncreatecalendar}><Icon icon={faPlus} /></span>
+    </div>
+  {/if}
+</article>
+
+{#if shared.length > 0}
+  <article class="block calendar_list shared_calendars" id="shared_calendar_list">
+    <header><h3>{t('labels.shared_calendars')}</h3></header>
     <ul>
-      {#each own as calendar (calendar.calendar)}{@render entry(calendar)}{/each}
+      {#each shared as calendar (calendar.calendar)}{@render entry(calendar)}{/each}
+    </ul>
+    <div class="buttons">
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <span id="toggle_all_shared_calendars" class="pseudobutton" title={t('labels.toggleallcalendars')} onclick={toggleShared}>
+        <Icon icon={sharedShown ? faEyeSlash : faEye} class="icon-lg" />
+      </span>
+    </div>
+  </article>
+{/if}
+
+{#if config.enable_calendar_subscriptions}
+  <article class="block calendar_list subscribed_calendars" id="subscribed_calendar_list">
+    <header><h3>{t('labels.subscribed_calendars')}</h3></header>
+    <ul>
+      {#each subscribed as calendar (calendar.calendar)}{@render entry(calendar)}{/each}
     </ul>
     {#if !readOnly}
       <div class="buttons">
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <span title={t('labels.create_calendar')} id="calendar_add" class="pseudobutton" onclick={oncreatecalendar}><Icon icon={faPlus} /></span>
+        <span title={t('labels.subscribe_ical')} id="calendar_subscribe" class="pseudobutton" onclick={onsubscribe}><Icon icon={faPlus} /></span>
       </div>
     {/if}
-  </div>
-</div>
-
-{#if shared.length > 0}
-  <div class="block calendar_list panel panel-default shared_calendars" id="shared_calendar_list">
-    <div class="panel-heading">
-      <h3 class="panel-title">{t('labels.shared_calendars')}</h3>
-    </div>
-    <div class="panel-body">
-      <ul>
-        {#each shared as calendar (calendar.calendar)}{@render entry(calendar)}{/each}
-      </ul>
-      <div class="buttons">
-        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <span id="toggle_all_shared_calendars" class="pseudobutton" title={t('labels.toggleallcalendars')} onclick={toggleShared}>
-          <Icon icon={sharedShown ? faEyeSlash : faEye} class="icon-lg" />
-        </span>
-      </div>
-    </div>
-  </div>
-{/if}
-
-{#if config.enable_calendar_subscriptions}
-  <div class="block calendar_list panel panel-default subscribed_calendars" id="subscribed_calendar_list">
-    <div class="panel-heading">
-      <h3 class="panel-title">{t('labels.subscribed_calendars')}</h3>
-    </div>
-    <div class="panel-body">
-      <ul>
-        {#each subscribed as calendar (calendar.calendar)}{@render entry(calendar)}{/each}
-      </ul>
-      {#if !readOnly}
-        <div class="buttons">
-          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <span title={t('labels.subscribe_ical')} id="calendar_subscribe" class="pseudobutton" onclick={onsubscribe}><Icon icon={faPlus} /></span>
-        </div>
-      {/if}
-    </div>
-  </div>
+  </article>
 {/if}

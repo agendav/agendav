@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toLocale, formatTime, formatDate, formatEventDates, eventTooltip, textColorFor, wallString } from './calendarText.js';
+import { toLocale, formatTime, formatDate, formatEventDates, eventTooltip, textColorFor, wallString, weekNumber } from './calendarText.js';
 
 // Wall clock dates, like vkurko/calendar passes them
 const at = (y, m, d, h = 0, min = 0) => new Date(y, m - 1, d, h, min);
@@ -62,4 +62,16 @@ test('textColorFor: like fg_for_bg()', () => {
 test('wallString', () => {
   assert.equal(wallString(at(2026, 11, 25, 9, 30), false), '2026-11-25T09:30:00');
   assert.equal(wallString(at(2026, 11, 25), true), '2026-11-25');
+});
+
+test('weekNumber: ISO, Western if the week starts on Sunday', () => {
+  assert.equal(weekNumber(at(2026, 11, 23), 1), 'W48');
+  assert.equal(weekNumber(at(2026, 11, 29), 1), 'W48');
+  // 1 Jan 2027 is a Friday: still week 53 of 2026 (ISO)
+  assert.equal(weekNumber(at(2026, 12, 28), 1), 'W53');
+  assert.equal(weekNumber(at(2027, 1, 1), 1), 'W53');
+  assert.equal(weekNumber(at(2027, 1, 4), 1), 'W01');
+  // Western: the week with 1 January is week 1
+  assert.equal(weekNumber(at(2026, 11, 22), 0), 'W48');
+  assert.equal(weekNumber(at(2026, 12, 27), 0), 'W01');
 });
