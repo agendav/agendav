@@ -141,31 +141,22 @@ Run the following command to rebuild them::
 
    $ npm run build:css
 
-Templates
-*********
+Preferences page script
+***********************
 
-Stylesheets are built using the dustjs templating engine.  They can be found inside the
-``resources/private/assets/templates`` directory.
-
-Run the following command to rebuild them::
-
-   $ npm run build:templates
-
-JavaScript
-**********
-
-Run the following command to rebuild them::
+The preferences page uses a small plain script, ``resources/private/assets/js/preferences.js``.
+Run the following command to copy it to the public directory::
 
    $ npm run build:js
 
-New frontend (Svelte)
-*********************
+Frontend (Svelte)
+*****************
 
-The frontend is being moved to `Svelte <https://svelte.dev/>`_ step by step. The new code
-lives in ``resources/private/assets/frontend-upgrade`` and is built with
-`Vite <https://vite.dev/>`_ into ``resources/public/assets/dist/frontend-upgrade``. It is
-loaded on the calendar page next to the old bundle. The ``frontend-upgrade`` folders are
-temporary and will be renamed once the old frontend is gone.
+The calendar page is built with `Svelte <https://svelte.dev/>`_ and the calendar
+`vkurko/calendar <https://github.com/vkurko/calendar>`_. The code lives in
+``resources/private/assets/frontend-upgrade`` and is built with `Vite <https://vite.dev/>`_
+into ``resources/public/assets/dist/frontend-upgrade``. The ``frontend-upgrade`` folders are
+temporary names from the migration and will be renamed.
 
 Run the following command to rebuild it::
 
@@ -175,7 +166,7 @@ To rebuild on every change, run::
 
    $ npm run dev:app
 
-``npm run build:assets`` builds everything, old and new.
+``npm run build:assets`` builds everything.
 
 Tests for the shared modules (``*.test.js`` next to the module) run with Node's built-in
 test runner::
@@ -189,7 +180,7 @@ Shared modules in ``frontend-upgrade/lib`` for all components:
 - ``api.js`` - ``get()`` for read endpoints, ``post()`` for write endpoints (JSON body with
   CSRF token, returns ``data`` of the envelope). Errors throw an ``ApiError`` with the
   message from the server and ``result`` (``EXCEPTION`` or ``ERROR``). An expired session
-  fires the DOM event ``agendav:session-expired``
+  is handled by ``session.js``
 - ``i18n.js`` - ``loadTranslations()`` once before rendering, then ``t('labels.username')``
   or ``t('messages.info_sharedby', { user: 'Jane' })`` for ``%user`` placeholders
 - ``theme.js`` - ``theme()`` returns the Blades theme for the user's color scheme. Blades
@@ -206,11 +197,15 @@ Shared modules in ``frontend-upgrade/lib`` for all components:
   the top right corner (``Messages.svelte``)
 - ``session.js`` - expired session: closes the dialogs, shows a message and goes to the
   login page
-- ``bridge.js`` - temporary DOM events between the components and the old ``app.js``,
-  which still owns the calendar. Removed together with ``app.js``
+- ``calendars.svelte.js`` - the calendar list of the sidebar, which calendars are shown,
+  ``loadCalendars()`` and ``reloadEvents(urls)`` for dialogs that changed something
+- ``calendarText.js`` - dates of events as text (event popup, tooltip), time formats and
+  text colors
+- ``loading.js`` - loading indicator in the navbar
 
-Components live in ``frontend-upgrade/components`` and are mounted in ``main.js``. Dialogs
-use ``Dialog.svelte`` (native ``<dialog>``). ``transition.css`` holds the fixes needed while
+Components live in ``frontend-upgrade/components`` and are mounted in ``main.js``: the
+calendar (``Calendar.svelte``), the calendar list (``Sidebar.svelte``), the event popup and
+the dialogs. Dialogs use ``Dialog.svelte`` (native ``<dialog>``). ``transition.css`` holds the fixes needed while
 Blades runs next to Bootstrap 3, it goes together with Bootstrap.
 
 HTTP API

@@ -6,7 +6,8 @@ return [
     // Assets
     'stylesheets' => ['agendav.css'],
     'print.stylesheets' => ['agendav.print.css'],
-    'scripts' => ['agendav.min.js'],
+    // Scripts of pages using parts/bottom.html; the calendar page loads its own
+    'scripts' => [],
 
     // Session parameters
     'session.storage.options' => [

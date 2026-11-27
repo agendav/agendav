@@ -6,7 +6,7 @@
   import Dialog from './Dialog.svelte';
   import { t } from '../lib/i18n.js';
   import { post, ApiError } from '../lib/api.js';
-  import { fire, CALENDAR_DELETED } from '../lib/bridge.js';
+  import { loadCalendars } from '../lib/calendars.svelte.js';
   import { showApiError } from '../lib/messages.svelte.js';
 
   let open = $state(false);
@@ -25,11 +25,11 @@
   async function remove() {
     busy = true;
     try {
-      const result = await post('calendars/delete', {
+      await post('calendars/delete', {
         calendar: calendar.calendar,
         is_subscribed: calendar.is_subscribed === true,
       });
-      fire(CALENDAR_DELETED, { calendar: result.calendar });
+      loadCalendars();
       open = false;
     } catch (error) {
       if (!(error instanceof ApiError)) {

@@ -11,7 +11,7 @@
   import { t } from '../lib/i18n.js';
   import { loadConfig } from '../lib/config.js';
   import { get, post, ApiError } from '../lib/api.js';
-  import { fire, EVENTS_CHANGED } from '../lib/bridge.js';
+  import { reloadEvents } from '../lib/calendars.svelte.js';
   import { showApiError } from '../lib/messages.svelte.js';
   import { prepareEvent, eventPayload } from '../lib/eventForm.js';
   import { addMinutes, minutesBetween } from '../lib/datetime.js';
@@ -75,7 +75,7 @@
     try {
       const result = await post('events/save', eventPayload(form, rrule, timeZone));
       // Reload only the calendars that changed
-      fire(EVENTS_CHANGED, { calendars: result.calendars });
+      reloadEvents(result.calendars);
       open = false;
     } catch (error) {
       if (!(error instanceof ApiError)) {

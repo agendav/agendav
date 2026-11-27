@@ -1,9 +1,8 @@
 <!--
   Event details popup, shown when an event in the calendar is clicked.
 
-  app.js prepares the data (the dates as text and the whole event) and calls
-  show() through the bridge. Delete, duplicate and modify open the dialogs of
-  the new frontend (main.js).
+  Opened by a click on an event in the calendar (Calendar.svelte). Delete,
+  duplicate and modify open the dialogs (main.js).
 -->
 <script>
   import { tick } from 'svelte';

@@ -1,6 +1,6 @@
 <!--
   Modifies a calendar: name, color and, for own calendars, the shares.
-  Opened by the gear icon of a calendar in the sidebar (app.js, through the bridge).
+  Opened by the gear icon of a calendar in the sidebar.
 -->
 <script>
   import { tick } from 'svelte';
@@ -10,7 +10,7 @@
   import { t } from '../lib/i18n.js';
   import { loadConfig } from '../lib/config.js';
   import { post, ApiError } from '../lib/api.js';
-  import { fire, CALENDARS_CHANGED } from '../lib/bridge.js';
+  import { loadCalendars } from '../lib/calendars.svelte.js';
   import { showApiError } from '../lib/messages.svelte.js';
 
   /** @type {{ ondelete: function(object) }} Opens the delete dialog for the calendar */
@@ -81,7 +81,7 @@
         data.shares = { with: shares.map((share) => share.with), rw: shares.map((share) => share.rw === '1') };
       }
       await post('calendars/save', data);
-      fire(CALENDARS_CHANGED);
+      loadCalendars();
       open = false;
     } catch (error) {
       if (!(error instanceof ApiError)) {
