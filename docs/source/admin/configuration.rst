@@ -27,12 +27,17 @@ overwritten on upgrades.
    Image filename which will be used as a logo. Has to be a valid filename
    placed inside ``public/img/`` directory.
 
+   The logo is shown 20 pixels high, so an SVG or a PNG of at least twice that
+   height looks sharp. Defaults to ``agendav_logo.svg``. The PNG logos of earlier versions
+   (``agendav_100transp.png``, ``agendav_100transp_dark.png``) are still
+   shipped, so configurations naming them keep working.
+
 .. confval:: site.logo_dark
 
    Image filename which will be used as a logo in the dark color scheme. Has to be a
    valid filename placed inside ``public/img/`` directory.
 
-   Defaults to ``agendav_100transp_dark.png``, a dark variant of the default
+   Defaults to ``agendav_logo_dark.svg``, a dark variant of the default
    logo. When using a custom :confval:`site.logo`, set a matching dark logo
    here, or set it to an empty string to use :confval:`site.logo` in the dark
    color scheme as well.
