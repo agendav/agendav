@@ -78,6 +78,13 @@
   text-align: center;
 }
 
+#logo img {
+  height: 1.25rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
 #logo .logo-dark {
   display: none;
 }

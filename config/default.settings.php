@@ -11,12 +11,12 @@ return [
     'site.title' => 'Our calendar',
 
     // Site logo (stored in public/img)
-    'site.logo' => 'agendav_100transp.png',
+    'site.logo' => 'agendav_logo.svg',
 
     // Site logo for the dark color scheme (stored in public/img)
     // When using a custom site.logo, set a matching dark logo here, or leave
     // it empty to use the regular logo in the dark color scheme as well
-    'site.logo_dark' => 'agendav_100transp_dark.png',
+    'site.logo_dark' => 'agendav_logo_dark.svg',
 
     // Site favicon (stored public/img)
     'site.favicon' => 'favicon.ico',
