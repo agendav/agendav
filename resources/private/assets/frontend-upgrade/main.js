@@ -1,9 +1,6 @@
 // Entry point of the frontend on the calendar page.
 
-// Blades CSS - Use conditional build to not clash with Bootstrap 3 for now
-import '@anyblades/blades/css/pico.conditional.min.css';
-import './transition.css';
-
+// Blades CSS comes with dist/css/agendav.css (all pages)
 import { mount } from 'svelte';
 import { loadConfig } from './lib/config.js';
 import { loadTranslations } from './lib/i18n.js';

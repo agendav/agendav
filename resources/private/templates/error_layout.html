@@ -1,11 +1,9 @@
 {% extends 'layout.html' %}
 
 {% block content %}
-<div class="container">
-<div class="page-header">
+<main class="container">
   <h1>{{ title }}</h1>
-</div>
 
-{% block message %}{% endblock %}
-</div>
+  {% block message %}{% endblock %}
+</main>
 {% endblock %}

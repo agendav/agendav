@@ -134,10 +134,14 @@ command to download all required dependencies::
 Stylesheets
 ***********
 
-Stylesheets are built using the Less pre-processor. They are written as ``.less`` files and
-can be found inside the ``resources/private/assets/less`` directory.
+All pages use `Blades CSS <https://blades.dev/>`_ (a fork of Pico CSS) plus plain CSS in
+``resources/private/assets/css/agendav.css`` (page layout, navbar, sidebar, login and
+preferences). Colors come from the Blades variables (``--pico-*``), so light and dark mode
+follow ``data-theme`` on ``<html>``. Blades sits in the cascade layer ``blades``, so the own
+rules always win, and a second layer undoes Blades inside the calendar.
+The pages use Blades' compact variant (``data-compact`` on ``<html>``, fixed 16px font size).
 
-Run the following command to rebuild them::
+Run the following command to rebuild ``dist/css/agendav.css`` and the print styles::
 
    $ npm run build:css
 
@@ -208,8 +212,8 @@ Shared modules in ``frontend-upgrade/lib`` for all components:
 
 Components live in ``frontend-upgrade/components`` and are mounted in ``main.js``: the
 calendar (``Calendar.svelte``), the calendar list (``Sidebar.svelte``), the event popup and
-the dialogs. Dialogs use ``Dialog.svelte`` (native ``<dialog>``). ``transition.css`` holds the fixes needed while
-Blades runs next to Bootstrap 3, it goes together with Bootstrap.
+the dialogs. Dialogs use ``Dialog.svelte`` (native ``<dialog>``). Their styles are in the
+components; Blades comes with ``agendav.css``.
 
 HTTP API
 --------

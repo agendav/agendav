@@ -9,7 +9,6 @@
 -->
 <script>
   import { t } from '../lib/i18n.js';
-  import { theme } from '../lib/theme.js';
 
   let { open = $bindable(false), title, children, footer } = $props();
 
@@ -25,29 +24,22 @@
   });
 </script>
 
-<div class="pico">
-  <dialog bind:this={dialog} onclose={() => (open = false)}>
-    {#if open}
-      <article data-theme={theme()}>
-        <header>
-          <button rel="prev" aria-label={t('labels.close')} onclick={() => (open = false)}></button>
-          <h2>{title}</h2>
-        </header>
-        {@render children()}
-        {#if footer}
-          <footer>{@render footer()}</footer>
-        {/if}
-      </article>
-    {/if}
-  </dialog>
-</div>
+<dialog bind:this={dialog} onclose={() => (open = false)}>
+  {#if open}
+    <article>
+      <header>
+        <button rel="prev" aria-label={t('labels.close')} onclick={() => (open = false)}></button>
+        <h2>{title}</h2>
+      </header>
+      {@render children()}
+      {#if footer}
+        <footer>{@render footer()}</footer>
+      {/if}
+    </article>
+  {/if}
+</dialog>
 
 <style>
-  article {
-    /* data-theme sits on the article (see lib/theme.js), so it sets its own text color */
-    color: var(--pico-color);
-  }
-
   h2 {
     font-size: 1.25rem;
   }

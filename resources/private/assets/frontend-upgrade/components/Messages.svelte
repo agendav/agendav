@@ -1,21 +1,32 @@
 <!--
   Messages for the user in the top right corner (lib/messages.svelte.js).
-  Replaces the freeow plugin.
+  Replaces the freeow plugin. Errors are announced right away (role alert),
+  success messages politely (role status).
 -->
 <script>
+  import { fly, fade } from 'svelte/transition';
+  import { flip } from 'svelte/animate';
+  import { t } from '../lib/i18n.js';
   import { messages, closeMessage, keepMessage } from '../lib/messages.svelte.js';
 </script>
 
-<div class="messages" role="status" aria-live="polite">
+<div class="messages">
   {#each messages as message (message.id)}
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
       class="message {message.type}"
+      role={message.type === 'error' ? 'alert' : 'status'}
       onclick={() => closeMessage(message.id)}
       onmouseenter={() => keepMessage(message.id)}
+      in:fly={{ x: 40, duration: 200 }}
+      out:fade={{ duration: 150 }}
+      animate:flip={{ duration: 200 }}
     >
-      <strong>{message.title}</strong>
-      {#if message.message}<p>{message.message}</p>{/if}
+      <div class="text">
+        <strong>{message.title}</strong>
+        {#if message.message}<p>{message.message}</p>{/if}
+      </div>
+      <button class="close" aria-label={t('labels.close')} onclick={() => closeMessage(message.id)}>&times;</button>
     </div>
   {/each}
 </div>
@@ -23,45 +34,61 @@
 <style>
   .messages {
     position: fixed;
-    top: 40px;
-    right: 10px;
+    top: 4rem;
+    right: 1rem;
     z-index: 9999;
-    width: 300px;
-    max-width: calc(100vw - 20px);
+    width: 20rem;
+    max-width: calc(100vw - 2rem);
   }
 
   .message {
-    margin-bottom: 5px;
-    padding: 8px 12px;
-    border: 3px solid;
-    border-radius: 12px;
-    box-shadow: 2px 2px 3px #888;
-    color: white;
+    display: flex;
+    align-items: start;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-left: 0.25rem solid;
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-card-background-color);
+    box-shadow: var(--pico-card-box-shadow);
+    color: var(--pico-color);
     cursor: pointer;
-    opacity: 0.9;
     overflow-wrap: anywhere;
   }
 
-  .message p {
-    margin: 4px 0 0;
-    font-size: 0.85em;
-  }
-
   .error {
-    border-color: #e27782;
-    background: #9a1120;
+    border-left-color: var(--pico-del-color);
   }
 
-  .error:hover {
-    border-color: #77121d;
+  .error strong {
+    color: var(--pico-del-color);
   }
 
   .success {
-    border-color: #33ac00;
-    background: #2f7013;
+    border-left-color: var(--pico-ins-color);
   }
 
-  .success:hover {
-    border-color: #1a390d;
+  .success strong {
+    color: var(--pico-ins-color);
+  }
+
+  .text {
+    flex: 1;
+  }
+
+  .text p {
+    margin: 0.25rem 0 0;
+    font-size: 0.875em;
+  }
+
+  .close {
+    width: auto;
+    margin: 0;
+    padding: 0 0.25rem;
+    border: none;
+    background: none;
+    color: var(--pico-muted-color);
+    font-size: 1.25rem;
+    line-height: 1;
   }
 </style>
