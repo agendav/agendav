@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Created with Inkscape (http://www.inkscape.org/) -->
-
 <svg
    xmlns:dc="http://purl.org/dc/elements/1.1/"
    xmlns:cc="http://creativecommons.org/ns#"
@@ -64,36 +62,18 @@
          x="25.506361"
          style="font-size:30px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;font-family:PT Sans Caption;-inkscape-font-specification:PT Sans Caption"
          xml:space="preserve"><tspan
-           dy="0 0 0 0 2.8571432"
-           dx="0 0.25253814 -0.50507629 -0.75761443 0.50507629 -0.25253814 -0.50507629"
-           style="letter-spacing:-2.45322752"
+           dy="0 0 0 0 0"
+           dx="0 0 0 0 0 0 0"
+           style="letter-spacing:-0.8"
            y="130.06177"
            x="25.506361"
            id="tspan3844-7"
            sodipodi:role="line">Agen<tspan
    id="tspan3011-7"
    style="font-weight:bold;-inkscape-font-specification:PT Sans Caption Bold">DAV</tspan></tspan></text>
-      <rect
-         y="115.02753"
-         x="148.0443"
-         height="3.3912008"
-         width="19.391201"
-         id="rect3025-4"
-         style="opacity:0.9;fill:#3b8bda;fill-opacity:1;stroke:#0063ff;stroke-width:0.6087994;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
-      <rect
-         y="129.65854"
-         x="148.0443"
-         height="3.3912008"
-         width="19.391201"
-         id="rect3025-1-8"
-         style="opacity:0.9;fill:#84d67d;fill-opacity:1;stroke:#07ab00;stroke-width:0.6087994;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
-      <rect
-         y="122.34301"
-         x="148.0443"
-         height="3.3912008"
-         width="19.391201"
-         id="rect3025-1-5-1"
-         style="opacity:0.9;fill:#eb7c74;fill-opacity:1;stroke:#ff0a00;stroke-width:0.6087994;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
+      <rect id="rect3025-4" x="157.12" y="108.760" width="14.27" height="4.44" rx="0.8" style="fill:#3b8bda" />
+      <rect id="rect3025-1-8" x="160.63" y="125.620" width="14.27" height="4.44" rx="0.8" style="fill:#84d67d" />
+      <rect id="rect3025-1-5-1" x="164.15" y="117.190" width="14.27" height="4.44" rx="0.8" style="fill:#eb7c74" />
     </g>
   </g>
 </svg>
