@@ -176,9 +176,9 @@ return [
                 $basePath . '/assets/dist/js',
                 new \Symfony\Component\Asset\VersionStrategy\StaticVersionStrategy(\AgenDAV\Version::V)
             ),
-            // New Svelte frontend, built by Vite (resources/private/assets/frontend-upgrade), renamed when the upgrade is done
-            'frontend-upgrade' => new \Symfony\Component\Asset\PathPackage(
-                $basePath . '/assets/dist/frontend-upgrade',
+            // Svelte frontend of the calendar page, built by Vite (resources/private/assets/js)
+            'app' => new \Symfony\Component\Asset\PathPackage(
+                $basePath . '/assets/dist/app',
                 new \Symfony\Component\Asset\VersionStrategy\StaticVersionStrategy(\AgenDAV\Version::V)
             ),
             'img' => new \Symfony\Component\Asset\PathPackage(

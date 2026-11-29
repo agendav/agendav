@@ -3,7 +3,7 @@ set -euo pipefail
 
 CSS=/app/resources/public/assets/dist/css/agendav.css
 JS=/app/resources/public/assets/dist/js/preferences.js
-APP=/app/resources/public/assets/dist/frontend-upgrade/main.js
+APP=/app/resources/public/assets/dist/app/main.js
 VENDOR=/app/vendor/autoload.php
 
 if [[ -f "$CSS" && -f "$JS" && -f "$APP" && -f "$VENDOR" && -z "${FORCE:-}" ]]; then
