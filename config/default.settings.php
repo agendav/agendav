@@ -89,7 +89,7 @@ return [
     // Logging level
     'log.level' => 'INFO',
 
-    // Base URL
+    // Internal URL used by AgenDAV to talk to the CalDAV server
     'caldav.baseurl' => 'http://localhost:81/',
 
     // Authentication method required by CalDAV server (basic or digest)
@@ -98,7 +98,8 @@ return [
     // Whether to show public CalDAV urls
     'caldav.publicurls' => true,
 
-    // Public CalDAV URL shown to users
+    // If public CalDAV urls are enabled, this is the base URL shown to users.
+    // The calendar path sent by the CalDAV server is added to it
     'caldav.baseurl.public' => 'https://caldav.server.com',
 
     // Connection timeout for CalDAV requests (default: wait forever)

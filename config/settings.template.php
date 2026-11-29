@@ -56,7 +56,7 @@ return [
     // ------------------------------------------------------------------
 
     // Internal URL used by AgenDAV to talk to the CalDAV server
-    'caldav.baseurl' => 'http://localhost:5232/',
+    'caldav.baseurl' => 'http://localhost:5232/dav.php',
 
     // Authentication method: 'basic' or 'digest'
     'caldav.authmethod' => 'basic',
@@ -64,8 +64,10 @@ return [
     // Whether to show CalDAV URLs to users
     'caldav.publicurls' => true,
 
-    // Public URL shown to users (may differ from the internal one)
-    'caldav.baseurl.public' => 'https://caldav.example.com/',
+    // If public CalDAV urls are enabled, this is the base URL shown to users.
+    // The calendar path sent by the CalDAV server
+    // (for example ``/dav.php/calendars/user/default/``) is added to it.
+    'caldav.baseurl.public' => 'https://caldav.example.com',
 
     // ------------------------------------------------------------------
     // Locale defaults (users can override these in their preferences)

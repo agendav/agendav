@@ -12,7 +12,7 @@ return [
     ],
 
     'caldav.baseurl'        => 'http://baikal/dav.php/',
-    'caldav.baseurl.public' => 'http://localhost:8081/dav.php/',
+    'caldav.baseurl.public' => 'http://localhost:8081',
     'caldav.publicurls'     => true,
     'caldav.authmethod'     => 'basic',
 

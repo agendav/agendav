@@ -121,22 +121,21 @@ overwritten on upgrades.
    Examples::
 
     // SabreDAV
-    $app['caldav.baseurl'] = 'http://caldav.server/cal.php';
+    $app['caldav.baseurl'] = 'https://caldav.server/cal.php';
 
     // DAViCal
-    $app['caldav.baseurl'] = 'http://caldav.server/caldav.php';
+    $app['caldav.baseurl'] = 'https://caldav.server/caldav.php';
 
     // Radicale
-    $app['caldav.baseurl'] = 'http://caldav.server/%u';
+    $app['caldav.baseurl'] = 'https://caldav.server/%u';
 
+    // A local Baikal host
+    $app['caldav.baseurl'] = 'http://localhost:81/dav.php';
 
    .. note::
       If you are configuring AgenDAV to connect to a CalDAV server using HTTPS,
       certificate validation will be performed. Both CA and hostname will be verified. If you are
       having trouble with your certificate, make sure you have your CA recognized by your system.
-      See `OpenSSL changes in PHP 5.6.x <http://php.net/manual/en/migration56.openssl.php>`_ for
-      more details.
-
 
 .. confval:: caldav.authmethod
 
@@ -162,7 +161,8 @@ overwritten on upgrades.
    The base URL that will be shown to users if :confval:`caldav.publicurls` is
    enabled. It's not used for internal connections.
 
-   Do not add a trailing slash.
+   Do not add a trailing slash. The calendar path sent by the CalDAV server
+   (for example ``/dav.php/calendars/user/default/``) is added to it.
 
    Example::
 
