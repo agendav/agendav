@@ -56,6 +56,11 @@ everyday events in "Default calendar" that fill the month view and yearly birthd
 "Birthdays". The events are placed around today. This removes any existing events and
 calendars of the test user in the container.
 
+To place the events around another day, for example to take the README screenshot again
+with the same data, set ``SEED_DATE``::
+
+   $ SEED_DATE=2026-12-02 bash docker/reset-events.sh
+
 Validation
 ----------
 

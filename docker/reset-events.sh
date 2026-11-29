@@ -2,7 +2,8 @@
 # Resets example calendar events in the local development stack.
 #
 # Usage:
-#   bash docker/reset-events.sh
+#   bash docker/reset-events.sh                      # seed events around today
+#   SEED_DATE=2026-12-02 bash docker/reset-events.sh # seed events around the given day
 #
 # Requires the docker-compose stack to be running (docker compose up -d).
 # Deletes all events and extra calendars of the test user, then creates:
@@ -106,10 +107,12 @@ docker compose exec -T baikal sqlite3 /var/www/baikal/Specific/db/db.sqlite \
 echo "==> seeding events"
 
 python3 << 'PY'
-import urllib.request, urllib.error, base64, sys
+import urllib.request, urllib.error, base64, sys, os
 from datetime import date, timedelta, datetime, timezone
 
-today = date.today()
+# Events are placed around today, or around SEED_DATE (YYYY-MM-DD), for
+# example to take the same screenshot again
+today = date.fromisoformat(os.environ['SEED_DATE']) if os.environ.get('SEED_DATE') else date.today()
 tom   = today + timedelta(1)
 two_ago     = today - timedelta(2)
 four_ahead  = today + timedelta(5)
