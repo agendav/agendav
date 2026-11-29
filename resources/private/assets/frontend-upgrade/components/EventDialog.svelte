@@ -8,6 +8,7 @@
   import ColorPicker from './ColorPicker.svelte';
   import RepeatRule from './RepeatRule.svelte';
   import Reminders from './Reminders.svelte';
+  import DateTimeField from './DateTimeField.svelte';
   import { t } from '../lib/i18n.js';
   import { loadConfig } from '../lib/config.js';
   import { get, post, ApiError } from '../lib/api.js';
@@ -24,6 +25,9 @@
   let calendars = $state([]);
   let colors = $state([]);
   let timeZone = $state('UTC');
+  // Formats of the date and time fields (preferences)
+  let dateFormat = $state('ymd');
+  let timeFormat = $state('24');
   // Opening counter: the tabs are created new for every event
   let opened = $state(0);
   // Duration in minutes, kept when the start time changes
@@ -37,6 +41,8 @@
   export async function show(event) {
     const { config, preferences } = await loadConfig();
     timeZone = preferences.timezone;
+    dateFormat = preferences.date_format;
+    timeFormat = String(preferences.time_format);
     colors = config.calendar_colors;
 
     // Writable calendars of the calendar list (not the ones hidden in the preferences)
@@ -62,6 +68,14 @@
     const end = addMinutes(form.startDate, form.startTime, duration, timeZone);
     form.endDate = end.date;
     form.endTime = end.time;
+  }
+
+  // The end date can not be before the start date: it moves along, like the
+  // minDate of the old date picker
+  function onStartDateChange() {
+    if (form.endDate < form.startDate) {
+      form.endDate = form.startDate;
+    }
   }
 
   function onEndTimeChange() {
@@ -130,17 +144,17 @@
 
           <label for="event-start-date">{t('labels.startdate')}</label>
           <div class="date-time">
-            <input id="event-start-date" type="date" required bind:value={form.startDate} />
+            <DateTimeField type="date" id="event-start-date" required bind:value={form.startDate} format={dateFormat} onchange={onStartDateChange} />
             {#if !form.allDay}
-              <input type="time" required bind:value={form.startTime} onchange={onStartTimeChange} aria-label={t('labels.startdate')} />
+              <DateTimeField type="time" required bind:value={form.startTime} format={timeFormat} onchange={onStartTimeChange} label={t('labels.starttime')} />
             {/if}
           </div>
 
           <label for="event-end-date">{t('labels.enddate')}</label>
           <div class="date-time">
-            <input id="event-end-date" type="date" required min={form.startDate} bind:value={form.endDate} />
+            <DateTimeField type="date" id="event-end-date" required min={form.startDate} bind:value={form.endDate} format={dateFormat} />
             {#if !form.allDay}
-              <input type="time" required bind:value={form.endTime} onchange={onEndTimeChange} aria-label={t('labels.enddate')} />
+              <DateTimeField type="time" required bind:value={form.endTime} format={timeFormat} onchange={onEndTimeChange} label={t('labels.endtime')} />
             {/if}
           </div>
 
@@ -166,6 +180,7 @@
             allDay={form.allDay}
             startTime={form.startTime}
             startDate={form.startDate}
+            {dateFormat}
             {timeZone}
           />
         </div>
@@ -230,10 +245,6 @@
   .date-time {
     display: flex;
     gap: 0.5rem;
-  }
-
-  .date-time input {
-    flex: 1;
   }
 
   /* Phones: date and time below each other, the date does not fit otherwise */

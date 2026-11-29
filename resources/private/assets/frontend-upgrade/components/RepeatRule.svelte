@@ -2,13 +2,14 @@
   "Repeat" tab of the event dialog. Replaces repeat_rule_form.dust and
   repeat-form.js; the rules themselves are in lib/rrule.js.
 
-  <RepeatRule bind:rrule original={event.rrule} fixed={…} allDay startTime startDate timeZone />
+  <RepeatRule bind:rrule original={event.rrule} fixed={…} allDay startTime startDate dateFormat timeZone />
 
   rrule is the result: "RRULE:…", "" for no repetition, or the original rule
   if it can not be shown in the form and the user keeps it.
 -->
 <script>
   import { t } from '../lib/i18n.js';
+  import DateTimeField from './DateTimeField.svelte';
   import { parseRule, buildRule, emptyRule, explain, fieldsFor } from '../lib/rrule.js';
 
   let {
@@ -18,6 +19,7 @@
     allDay = false,
     startTime = '00:00',
     startDate = '',
+    dateFormat = 'ymd',
     timeZone,
   } = $props();
 
@@ -32,6 +34,14 @@
   let frequency = $state(canKeep ? 'keep-original' : initial.frequency);
 
   let fields = $derived(fieldsFor(frequency));
+
+  // "Repeat until" can not be before the start date: it moves along, like the
+  // minDate of the old date picker
+  $effect(() => {
+    if (rule.untilDate !== '' && startDate !== '' && rule.untilDate < startDate) {
+      rule.untilDate = startDate;
+    }
+  });
 
   // The rule follows start time and "all day", like the old form
   $effect(() => {
@@ -116,7 +126,7 @@
         <span>{t('labels.occurrences')}</span>
       {/if}
       {#if rule.ends === 'date'}
-        <input type="date" bind:value={rule.untilDate} min={startDate} aria-label={t('labels.choose_date')} />
+        <DateTimeField type="date" bind:value={rule.untilDate} min={startDate} format={dateFormat} label={t('labels.choose_date')} />
       {/if}
     </div>
   {/if}
