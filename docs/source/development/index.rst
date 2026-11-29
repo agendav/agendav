@@ -141,7 +141,8 @@ follow ``data-theme`` on ``<html>``. Blades sits in the cascade layer ``blades``
 rules always win, and a second layer undoes Blades inside the calendar.
 The pages use Blades' compact variant (``data-compact`` on ``<html>``, fixed 16px font size).
 
-Run the following command to rebuild ``dist/css/agendav.css`` and the print styles::
+The print styles are in ``resources/private/assets/css/print.css``. Run the following
+command to rebuild ``dist/css/agendav.css`` and ``dist/css/agendav.print.css``::
 
    $ npm run build:css
 
@@ -158,9 +159,8 @@ Frontend (Svelte)
 
 The calendar page is built with `Svelte <https://svelte.dev/>`_ and the calendar
 `vkurko/calendar <https://github.com/vkurko/calendar>`_. The code lives in
-``resources/private/assets/frontend-upgrade`` and is built with `Vite <https://vite.dev/>`_
-into ``resources/public/assets/dist/frontend-upgrade``. The ``frontend-upgrade`` folders are
-temporary names from the migration and will be renamed.
+``resources/private/assets/js`` (``main.js``, ``components/``, ``lib/``) and is built with
+`Vite <https://vite.dev/>`_ into ``resources/public/assets/dist/app``.
 
 Run the following command to rebuild it::
 
@@ -177,7 +177,7 @@ test runner::
 
    $ npm run test:app
 
-Shared modules in ``frontend-upgrade/lib`` for all components:
+Shared modules in ``js/lib`` for all components:
 
 - ``config.js`` - ``loadConfig()`` returns settings, preferences and CSRF token from
   ``GET /config``, loaded once on first use
@@ -187,12 +187,9 @@ Shared modules in ``frontend-upgrade/lib`` for all components:
   is handled by ``session.js``
 - ``i18n.js`` - ``loadTranslations()`` once before rendering, then ``t('labels.username')``
   or ``t('messages.info_sharedby', { user: 'Jane' })`` for ``%user`` placeholders
-- ``theme.js`` - ``theme()`` returns the Blades theme for the user's color scheme. Blades
-  is scoped to ``.pico`` with CSS ``@scope``, so ``data-theme`` only works on an element
-  inside the ``.pico`` container: ``<div class="pico"><article data-theme={theme()}>``
 - ``datetime.js`` - dates and times in the user's time zone (which can differ from the
-  browser's), converted to and from the UTC strings the server expects. Values match native
-  ``<input type="date">`` and ``<input type="time">``
+  browser's), converted to and from the UTC strings the server expects. Dates and times
+  inside the forms are ISO strings (``2026-11-27``, ``14:05``)
 - ``rrule.js`` - repeat rules (iCalendar RRULE) for the event dialog: form state to rule and
   back, and the text for the user
 - ``eventForm.js`` - defaults of the event dialog (next quarter hour, default calendar and
@@ -212,7 +209,7 @@ Shared modules in ``frontend-upgrade/lib`` for all components:
   ``Icon.svelte``. Icons come from Font Awesome 7 Free (``@fortawesome/free-*-svg-icons``),
   only the imported ones end up in the bundle
 
-Components live in ``frontend-upgrade/components`` and are mounted in ``main.js``: the
+Components live in ``js/components`` and are mounted in ``main.js``: the
 calendar (``Calendar.svelte``), the calendar list (``Sidebar.svelte``), the event popup and
 the dialogs. Dialogs use ``Dialog.svelte`` (native ``<dialog>``). Their styles are in the
 components; Blades comes with ``agendav.css``.

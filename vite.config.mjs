@@ -9,10 +9,10 @@ export default defineConfig({
   // public/ is the PHP web root, not a folder of static files to copy
   publicDir: false,
   build: {
-    outDir: 'resources/public/assets/dist/frontend-upgrade',
+    outDir: 'resources/public/assets/dist/app',
     emptyOutDir: true,
     rollupOptions: {
-      input: 'resources/private/assets/frontend-upgrade/main.js',
+      input: 'resources/private/assets/js/main.js',
       output: {
         entryFileNames: 'main.js',
         chunkFileNames: '[name].js',
