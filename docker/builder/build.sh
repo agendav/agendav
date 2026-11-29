@@ -13,13 +13,12 @@ fi
 
 cd /app
 echo "[builder] npm ci"
-npm ci --legacy-peer-deps --no-audit --no-fund
+npm ci --no-audit --no-fund
 
 echo "[builder] composer install"
 composer install --prefer-dist --no-interaction --no-progress
 
 echo "[builder] build assets"
-npm run build:copy
 npm run build:css
 npm run build:js
 npm run build:app

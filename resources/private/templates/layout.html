@@ -18,9 +18,6 @@
             {% endfor %}
         {% endif %}
         {% block head %}{% endblock %}
-<!--[if lt IE 9]>
-<script src="{{ asset('dist/js/es5-shim.js') }}"></script>
-<![endif]-->
     </head>
     <body{% if calendar_kiosk_mode %} class="kiosk-mode"{% endif %}>
         {% block content %}{% endblock %}
