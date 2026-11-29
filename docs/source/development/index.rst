@@ -46,12 +46,15 @@ Stop and tear down::
 Example data
 ************
 
-To seed the calendar with representative events (1-hour, 4-hour, concurrent, all-day,
-overnight, multi-day) run::
+To seed the test user with example calendars and events run::
 
    $ bash docker/reset-events.sh
 
-This removes any existing events in the container.
+It creates the calendar "Work" with the test cases (1-hour, 4-hour, concurrent, all-day,
+overnight, multi-day, recurring, reminder, zero duration, cancelled and tentative events),
+everyday events in "Default calendar" that fill the month view and yearly birthdays in
+"Birthdays". The events are placed around today. This removes any existing events and
+calendars of the test user in the container.
 
 Validation
 ----------
