@@ -105,7 +105,7 @@ docker compose exec -T baikal sqlite3 /var/www/baikal/Specific/db/db.sqlite \
   DELETE FROM calendarinstances WHERE principaluri='principals/test' AND uri != 'default';
   DELETE FROM calendars WHERE id NOT IN (SELECT calendarid FROM calendarinstances);"
 
-# ----- PUT events via Python -----
+# ----- create calendars and events (CalDAV requests from Python) -----
 echo "==> seeding events"
 
 python3 << 'PY'
@@ -115,29 +115,32 @@ from datetime import date, timedelta, datetime, timezone
 # Events are placed around today, or around SEED_DATE (YYYY-MM-DD), for
 # example to take the same screenshot again
 today = date.fromisoformat(os.environ['SEED_DATE']) if os.environ.get('SEED_DATE') else date.today()
-tom   = today + timedelta(1)
-two_ago     = today - timedelta(2)
-four_ahead  = today + timedelta(5)
-this_mon    = today - timedelta(days=today.weekday())  # Monday of the current week
-next_mon    = today + timedelta(days=(7 - today.weekday()) % 7 or 7)
-next_sat    = today + timedelta(days=(5 - today.weekday()) % 7 or 7)
-next_sun    = next_sat + timedelta(1)
+tomorrow        = today + timedelta(1)
+two_days_ago    = today - timedelta(2)
+five_days_ahead = today + timedelta(5)
+this_monday     = today - timedelta(days=today.weekday())
+next_monday     = today + timedelta(days=(7 - today.weekday()) % 7 or 7)
+next_saturday   = today + timedelta(days=(5 - today.weekday()) % 7 or 7)
+next_sunday     = next_saturday + timedelta(1)
 
 dtstamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
 crlf    = '\r\n'
 
-def fmt(d):
+CAL_HOME = 'http://127.0.0.1:8081/dav.php/calendars/test'
+XML      = 'application/xml; charset=utf-8'
+
+# Date and time values of DTSTART/DTEND, with the separator after the
+# property name: ':20260601T100000Z' (UTC) or ';VALUE=DATE:20260601'
+def ymd(d):
   return d.strftime('%Y%m%d')
 
-def fmtt(d, h, m=0):
-  return f':{fmt(d)}T{h:02d}{m:02d}00Z'
+def at(d, hour, minute=0):
+  return f':{ymd(d)}T{hour:02d}{minute:02d}00Z'
 
-def fmtd(d):
-  return f';VALUE=DATE:{fmt(d)}'
+def all_day(d):
+  return f';VALUE=DATE:{ymd(d)}'
 
 def make_ics(uid, summary, dtstart, dtend, extra=None, alarm_minutes=None):
-  # dtstart/dtend are full property suffixes, e.g. ':20260601T100000Z'
-  # or ';VALUE=DATE:20260601' for all-day events.
   lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -178,185 +181,151 @@ def mkcalendar(uri, name, color=None):
   </D:prop></D:set>
 </C:mkcalendar>"""
   try:
-    request('MKCALENDAR', f'http://127.0.0.1:8081/dav.php/calendars/test/{uri}/', body.encode('utf-8'), 'application/xml; charset=utf-8')
+    request('MKCALENDAR', f'{CAL_HOME}/{uri}/', body.encode('utf-8'), XML)
     print(f'  MKCALENDAR {uri}')
   except urllib.error.HTTPError as e:
     # 405: the calendar exists already
     if e.code != 405:
       print(f'  FAIL calendar {uri} [HTTP {e.code}]', file=sys.stderr)
+    elif color:
+      set_color(uri, color)
 
-def put(uid, content, calendar):
-  url = f'http://127.0.0.1:8081/dav.php/calendars/test/{calendar}/{uid}.ics'
+def set_color(uri, color):
+  body = f"""<?xml version="1.0" encoding="utf-8"?>
+<D:propertyupdate xmlns:D="DAV:" xmlns:A="http://apple.com/ns/ical/">
+  <D:set><D:prop><A:calendar-color>{color}</A:calendar-color></D:prop></D:set>
+</D:propertyupdate>"""
   try:
-    request('PUT', url, content, 'text/calendar; charset=utf-8')
+    request('PROPPATCH', f'{CAL_HOME}/{uri}/', body.encode('utf-8'), XML)
+    print(f'  PROPPATCH {uri} color')
+  except urllib.error.HTTPError as e:
+    print(f'  FAIL color {uri} [HTTP {e.code}]', file=sys.stderr)
+
+# Creates (or overwrites) an event in a calendar of the test user
+def event(calendar, uid, summary, dtstart, dtend, extra=None, alarm_minutes=None):
+  content = make_ics(uid, summary, dtstart, dtend, extra, alarm_minutes)
+  try:
+    request('PUT', f'{CAL_HOME}/{calendar}/{uid}.ics', content, 'text/calendar; charset=utf-8')
     print(f'  PUT {calendar}/{uid}')
   except urllib.error.HTTPError as e:
     print(f'  FAIL {calendar}/{uid} [HTTP {e.code}]', file=sys.stderr)
 
-# "Default calendar" stays when the events are cleared, create it if it was
-# deleted (without a color, like the one of a new Baikal user)
-mkcalendar('default', 'Default calendar')
-
-# Calendars next to "Default calendar", each in its own color
-mkcalendar('work', 'Work', '#3F51B5')
-mkcalendar('birthdays', 'Birthdays', '#9C27B0')
+# Calendars in the colors of the AgenDAV logo. "Default calendar" stays when
+# the events are cleared: create it if it was deleted, else set its color.
+mkcalendar('default', 'Default calendar', '#3B8BDA')
+mkcalendar('work', 'Work', '#EB7C74')
+mkcalendar('birthdays', 'Birthdays', '#84D67D')
 
 # ----- Work: test cases -----
 
 # 1-hour meeting
-put('seed-1h', make_ics(
-  'seed-1h', '1-hour team standup',
-  fmtt(today, 10), fmtt(today, 11),
-), 'work')
+event('work', 'seed-1h', '1-hour team standup',
+  at(today, 10), at(today, 11))
 
 # 4-hour workshop
-put('seed-4h', make_ics(
-  'seed-4h', '4-hour workshop',
-  fmtt(today, 14), fmtt(today, 18),
-), 'work')
+event('work', 'seed-4h', '4-hour workshop',
+  at(today, 14), at(today, 18))
 
 # Concurrent event (overlaps the 1-hour meeting) - red to mark urgency
-put('seed-concurrent', make_ics(
-  'seed-concurrent', 'Client call (concurrent)',
-  fmtt(today, 10, 30), fmtt(today, 11, 30),
-  extra=['COLOR:#FFCDD2'],
-), 'work')
+event('work', 'seed-concurrent', 'Client call (concurrent)',
+  at(today, 10, 30), at(today, 11, 30),
+  extra=['COLOR:#FFCDD2'])
 
 # All-day single event
-put('seed-allday', make_ics(
-  'seed-allday', 'All-day: team offsite',
-  fmtd(today), fmtd(tom),
-), 'work')
+event('work', 'seed-allday', 'All-day: team offsite',
+  all_day(today), all_day(tomorrow))
 
 # Overnight event (today 20:00 - tomorrow 09:00)
-put('seed-overnight', make_ics(
-  'seed-overnight', 'Overnight server maintenance',
-  fmtt(today, 20), fmtt(tom, 9),
-  extra=['COLOR:#D7CCC8'],
-), 'work')
+event('work', 'seed-overnight', 'Overnight server maintenance',
+  at(today, 20), at(tomorrow, 9),
+  extra=['COLOR:#D7CCC8'])
 
 # Multi-day all-day event
-put('seed-multiday', make_ics(
-  'seed-multiday', 'Multi-day conference',
-  fmtd(two_ago), fmtd(four_ahead),
-  extra=['COLOR:#C5CAE9'],
-), 'work')
+event('work', 'seed-multiday', 'Multi-day conference',
+  all_day(two_days_ago), all_day(five_days_ahead),
+  extra=['COLOR:#C5CAE9'])
 
 # Recurring weekly meeting (starts this week's Monday, repeating)
-put('seed-recurring', make_ics(
-  'seed-recurring', 'Weekly sync (recurring)',
-  fmtt(this_mon, 9), fmtt(this_mon, 9, 30),
-  extra=['RRULE:FREQ=WEEKLY;BYDAY=MO'],
-), 'work')
+event('work', 'seed-recurring', 'Weekly sync (recurring)',
+  at(this_monday, 9), at(this_monday, 9, 30),
+  extra=['RRULE:FREQ=WEEKLY;BYDAY=MO'])
 
 # Event with location (tomorrow)
-put('seed-location', make_ics(
-  'seed-location', 'Sprint review',
-  fmtt(tom, 9), fmtt(tom, 10),
-  extra=['LOCATION:Conference Room A'],
-), 'work')
+event('work', 'seed-location', 'Sprint review',
+  at(tomorrow, 9), at(tomorrow, 10),
+  extra=['LOCATION:Conference Room A'])
 
 # Weekend all-day event
-put('seed-weekend', make_ics(
-  'seed-weekend', 'Weekend getaway',
-  fmtd(next_sat), fmtd(next_sun + timedelta(1)),
-), 'work')
+event('work', 'seed-weekend', 'Weekend getaway',
+  all_day(next_saturday), all_day(next_sunday + timedelta(1)))
 
 # Event with reminder (30-minute alarm)
-put('seed-reminder', make_ics(
-  'seed-reminder', 'Doctor appointment',
-  fmtt(tom, 15), fmtt(tom, 16),
-  alarm_minutes=30,
-), 'work')
+event('work', 'seed-reminder', 'Doctor appointment',
+  at(tomorrow, 15), at(tomorrow, 16),
+  alarm_minutes=30)
 
 # Zero-duration event (DTSTART == DTEND)
-put('seed-zero-duration', make_ics(
-  'seed-zero-duration', 'Deadline: submit report',
-  fmtt(next_mon, 17), fmtt(next_mon, 17),
-), 'work')
+event('work', 'seed-zero-duration', 'Deadline: submit report',
+  at(next_monday, 17), at(next_monday, 17))
 
 # Cancelled event (STATUS = CANCELLED)
-put('seed-status-cancelled', make_ics(
-  'seed-status-cancelled', 'Cancelled: budget meeting',
-  fmtt(next_mon + timedelta(1), 11), fmtt(next_mon + timedelta(1), 12),
-  extra=['STATUS:CANCELLED'],
-), 'work')
+event('work', 'seed-status-cancelled', 'Cancelled: budget meeting',
+  at(next_monday + timedelta(1), 11), at(next_monday + timedelta(1), 12),
+  extra=['STATUS:CANCELLED'])
 
 # Tentative event (STATUS = TENTATIVE)
-put('seed-status-tentative', make_ics(
-  'seed-status-tentative', 'Tentative: lunch with partner',
-  fmtt(next_mon + timedelta(2), 12), fmtt(next_mon + timedelta(2), 13),
-  extra=['STATUS:TENTATIVE'],
-), 'work')
+event('work', 'seed-status-tentative', 'Tentative: lunch with partner',
+  at(next_monday + timedelta(2), 12), at(next_monday + timedelta(2), 13),
+  extra=['STATUS:TENTATIVE'])
 
 # ----- Default calendar: everyday events, they fill the month view -----
 
 # Weekly on Tuesday and Thursday, from three weeks ago on
-put('seed-gym', make_ics(
-  'seed-gym', 'Gym',
-  fmtt(this_mon - timedelta(20), 17), fmtt(this_mon - timedelta(20), 18),
-  extra=['RRULE:FREQ=WEEKLY;BYDAY=TU,TH'],
-), 'default')
+event('default', 'seed-gym', 'Gym',
+  at(this_monday - timedelta(20), 17), at(this_monday - timedelta(20), 18),
+  extra=['RRULE:FREQ=WEEKLY;BYDAY=TU,TH'])
 
 # Weekly on Saturday morning
-put('seed-groceries', make_ics(
-  'seed-groceries', 'Grocery shopping',
-  fmtt(this_mon - timedelta(16), 9), fmtt(this_mon - timedelta(16), 10),
-  extra=['RRULE:FREQ=WEEKLY;BYDAY=SA'],
-), 'default')
+event('default', 'seed-groceries', 'Grocery shopping',
+  at(this_monday - timedelta(16), 9), at(this_monday - timedelta(16), 10),
+  extra=['RRULE:FREQ=WEEKLY;BYDAY=SA'])
 
 # Every second Sunday
-put('seed-call', make_ics(
-  'seed-call', 'Call parents',
-  fmtt(this_mon - timedelta(15), 16), fmtt(this_mon - timedelta(15), 17),
-  extra=['RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=SU'],
-), 'default')
+event('default', 'seed-call', 'Call parents',
+  at(this_monday - timedelta(15), 16), at(this_monday - timedelta(15), 17),
+  extra=['RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=SU'])
 
 # Monthly on the first Wednesday
-put('seed-bookclub', make_ics(
-  'seed-bookclub', 'Book club',
-  fmtt(today - timedelta(40), 18, 30), fmtt(today - timedelta(40), 20),
-  extra=['RRULE:FREQ=MONTHLY;BYDAY=1WE', 'LOCATION:City library'],
-), 'default')
+event('default', 'seed-bookclub', 'Book club',
+  at(today - timedelta(40), 18, 30), at(today - timedelta(40), 20),
+  extra=['RRULE:FREQ=MONTHLY;BYDAY=1WE', 'LOCATION:City library'])
 
 # Monthly all-day on the first day of the month
-put('seed-rent', make_ics(
-  'seed-rent', 'Pay rent',
-  fmtd(today.replace(day=1) - timedelta(31)), fmtd(today.replace(day=1) - timedelta(30)),
-  extra=['RRULE:FREQ=MONTHLY;BYMONTHDAY=1'],
-), 'default')
+event('default', 'seed-rent', 'Pay rent',
+  all_day(today.replace(day=1) - timedelta(31)), all_day(today.replace(day=1) - timedelta(30)),
+  extra=['RRULE:FREQ=MONTHLY;BYMONTHDAY=1'])
 
 # Single appointments before and after today
-put('seed-haircut', make_ics(
-  'seed-haircut', 'Haircut',
-  fmtt(today - timedelta(9), 15), fmtt(today - timedelta(9), 16),
-), 'default')
+event('default', 'seed-haircut', 'Haircut',
+  at(today - timedelta(9), 15), at(today - timedelta(9), 16))
 
-put('seed-dinner', make_ics(
-  'seed-dinner', 'Dinner with friends',
-  fmtt(today + timedelta(6), 18), fmtt(today + timedelta(6), 21),
-  extra=['LOCATION:Trattoria'],
-), 'default')
+event('default', 'seed-dinner', 'Dinner with friends',
+  at(today + timedelta(6), 18), at(today + timedelta(6), 21),
+  extra=['LOCATION:Trattoria'])
 
-put('seed-concert', make_ics(
-  'seed-concert', 'Concert',
-  fmtt(today + timedelta(12), 19), fmtt(today + timedelta(12), 22),
-), 'default')
+event('default', 'seed-concert', 'Concert',
+  at(today + timedelta(12), 19), at(today + timedelta(12), 22))
 
 # ----- Birthdays: yearly all-day events, one with a reminder -----
 
-put('seed-birthday-1', make_ics(
-  'seed-birthday-1', 'Birthday: Anna',
-  fmtd(tom), fmtd(tom + timedelta(1)),
+event('birthdays', 'seed-birthday-1', 'Birthday: Anna',
+  all_day(tomorrow), all_day(tomorrow + timedelta(1)),
   extra=['RRULE:FREQ=YEARLY'],
-  alarm_minutes=0,
-), 'birthdays')
+  alarm_minutes=0)
 
-put('seed-birthday-2', make_ics(
-  'seed-birthday-2', 'Birthday: Ben',
-  fmtd(today - timedelta(13)), fmtd(today - timedelta(12)),
-  extra=['RRULE:FREQ=YEARLY'],
-), 'birthdays')
+event('birthdays', 'seed-birthday-2', 'Birthday: Ben',
+  all_day(today - timedelta(13)), all_day(today - timedelta(12)),
+  extra=['RRULE:FREQ=YEARLY'])
 
 PY
 
@@ -370,7 +339,7 @@ DELETE FROM subscriptions WHERE calendar='http://localhost/test-calendar.ics';
 INSERT INTO subscriptions (owner, calendar, options) VALUES (
   '/dav.php/principals/test/',
   'http://localhost/test-calendar.ics',
-  '{"{DAV:}displayname":"Public test calendar","{http://apple.com/ns/ical/}calendar-color":"#4CAF50"}'
+  '{"{DAV:}displayname":"Public test calendar","{http://apple.com/ns/ical/}calendar-color":"#F0B44C"}'
 );
 SQL
 
