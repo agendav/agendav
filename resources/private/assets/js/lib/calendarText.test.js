@@ -50,13 +50,19 @@ test('eventTooltip', () => {
   assert.equal(eventTooltip({ title: 'Holiday', start: at(2026, 11, 25), end: at(2026, 11, 26), allDay: true }, '24'), 'Holiday');
 });
 
-test('textColorFor: like fg_for_bg()', () => {
+test('textColorFor: black or white by the higher contrast', () => {
   assert.equal(textColorFor('#000000'), '#ffffff');
-  assert.equal(textColorFor('#3a89c9'), '#ffffff');
   assert.equal(textColorFor('#ffffff'), '#000000');
   assert.equal(textColorFor('#FFF9C4'), '#000000');
+  // Dark colors keep white text
+  assert.equal(textColorFor('#3F51B5'), '#ffffff');
+  assert.equal(textColorFor('#9C27B0'), '#ffffff');
+  // Medium and light colors get black text (white was 1.8:1 on this green)
+  assert.equal(textColorFor('#84D67D'), '#000000');
+  assert.equal(textColorFor('#EB7C74'), '#000000');
+  assert.equal(textColorFor('#3a89c9'), '#000000');
   // With alpha channel: only the color counts
-  assert.equal(textColorFor('#3a89c9ff'), '#ffffff');
+  assert.equal(textColorFor('#3F51B5ff'), '#ffffff');
 });
 
 test('wallString', () => {

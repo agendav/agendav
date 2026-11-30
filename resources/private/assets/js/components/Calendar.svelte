@@ -260,6 +260,21 @@
 
   // vkurko/calendar shows week numbers only in the month view. The week view
   // gets it in the empty corner above the time axis, like the old calendar.
+  const VIEW_BUTTONS = ['dayGridMonth', 'timeGridWeek', 'timeGridDay', 'listCustom'];
+
+  // The active view is only marked by color: tell screen readers as well
+  function markActiveView(type) {
+    for (const name of VIEW_BUTTONS) {
+      container?.querySelector('.ec-' + name)?.setAttribute('aria-pressed', String(name === type));
+    }
+  }
+
+  function onDatesSet(info) {
+    showWeekNumber();
+    // On the first load the toolbar is rendered after this callback
+    setTimeout(() => markActiveView(info.view.type));
+  }
+
   function showWeekNumber() {
     requestAnimationFrame(() => {
       const view = ec?.getView();
@@ -360,7 +375,7 @@
     eventDrop: (info) => alterEvent('drop', info, info.delta),
     eventResize: (info) => alterEvent('resize', info, info.endDelta),
     eventDidMount: onEventDidMount,
-    datesSet: showWeekNumber,
+    datesSet: onDatesSet,
     viewDidMount: showWeekNumber,
     loading: (isLoading) => (isLoading ? startLoading() : stopLoading()),
   });
@@ -486,6 +501,12 @@
     cursor: pointer;
   }
 
+  /* Date of today in bold: the background color alone is hard to see and
+     not enough without seeing colors (WCAG 1.4.1) */
+  .calendar :global(:is(.ec-col-head.ec-today, .ec-day.ec-today .ec-day-head) time) {
+    font-weight: 600;
+  }
+
   :global(.ec-event.event-status-cancelled .ec-event-title) {
     text-decoration: line-through;
   }
@@ -503,7 +524,6 @@
     margin-right: 2px;
   }
 
-  /* Calendar colors are often pastel, dim them to fit the dark background */
   /* Phones: the toolbar wraps into several lines */
   @media (max-width: 767px) {
     .calendar :global(.ec-toolbar) {
@@ -528,6 +548,7 @@
     color: var(--pico-muted-color);
   }
 
+  /* Calendar colors are often pastel, dim them to fit the dark background */
   .ec-dark :global(.ec-event) {
     filter: brightness(0.8);
   }

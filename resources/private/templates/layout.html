@@ -2,7 +2,8 @@
 {# Blades CSS: compact sizes; color scheme "light" or "dark", none for "auto" (follows the operating system) #}
 <html lang="{{ lang }}" data-compact{% if color_scheme in ['light', 'dark'] %} data-theme="{{ color_scheme }}"{% endif %}>
     <head>
-        <title>{{ title }}</title>
+        {# Pages can put their own name in front: "Preferences - AgenDAV" #}
+        <title>{% block title %}{{ title }}{% endblock %}</title>
         <link rel="shortcut icon" href="{{ asset(favicon, 'img') }}" />
         <meta http-equiv="content-type" content="text/html; charset=utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
