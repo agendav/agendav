@@ -108,6 +108,7 @@ $translations = [
     'labels.add' => 'Afegir',
     'labels.close' => 'Tancar',
     'labels.save' => 'Desar',
+    'labels.more_details' => 'Més detalls',
     'labels.create' => 'Crear',
     'labels.login' => 'Accedir',
     'labels.logout' => 'Sortir',

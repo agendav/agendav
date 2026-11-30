@@ -20,8 +20,8 @@
   import { faBell } from '@fortawesome/free-regular-svg-icons';
 
   /**
-   * @type {{ config: object, preferences: object, onclick: function(object, number, number), onselect: function(object), oncreatecalendar: function }}
-   *   onclick: event popup (event details, pageX, pageY); onselect: new event for a time range;
+   * @type {{ config: object, preferences: object, onclick: function(object, number, number), onselect: function(object, number, number), oncreatecalendar: function }}
+   *   onclick: event popup (event details, pageX, pageY); onselect: new event for a time range (event, pageX, pageY);
    *   oncreatecalendar: button of the hint shown without any calendar
    */
   let { config, preferences, onclick, onselect, oncreatecalendar } = $props();
@@ -172,17 +172,19 @@
     }, info.jsEvent.pageX, info.jsEvent.pageY);
   }
 
-  // A selected time range opens the event dialog (like slots_drag_callback())
+  // A selected time range creates an event (like slots_drag_callback()),
+  // the quick create popup opens at the pointer
   function onSelect(info) {
     const view = info.view.type;
     const lastDay = new Date(info.end.getFullYear(), info.end.getMonth(), info.end.getDate() - 1);
+    const { pageX, pageY } = info.jsEvent;
     ec.unselect();
     if (view === 'dayGridMonth') {
-      onselect({ start: wallString(info.start, true), end: wallString(lastDay, true), allDay: false, view: 'month' });
+      onselect({ start: wallString(info.start, true), end: wallString(lastDay, true), allDay: false, view: 'month' }, pageX, pageY);
     } else if (info.allDay) {
-      onselect({ start: wallString(info.start, true), end: wallString(lastDay, true), allDay: true, view });
+      onselect({ start: wallString(info.start, true), end: wallString(lastDay, true), allDay: true, view }, pageX, pageY);
     } else {
-      onselect({ start: wallString(info.start, false), end: wallString(info.end, false), allDay: false, view });
+      onselect({ start: wallString(info.start, false), end: wallString(info.end, false), allDay: false, view }, pageX, pageY);
     }
   }
 
@@ -193,7 +195,7 @@
     const end = info.allDay
       ? new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)
       : new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes() + SLOT_MINUTES);
-    onSelect({ start: date, end, allDay: info.allDay, view: info.view });
+    onSelect({ start: date, end, allDay: info.allDay, view: info.view, jsEvent: info.jsEvent });
   }
 
   const minutes = (duration) => (duration.days ?? 0) * 24 * 60 + Math.round((duration.seconds ?? 0) / 60);

@@ -108,6 +108,7 @@ $translations = [
     'labels.add' => 'Pridať',
     'labels.close' => 'Zatvoriť',
     'labels.save' => 'Uložiť',
+    'labels.more_details' => 'Ďalšie podrobnosti',
     'labels.create' => 'Založiť',
     'labels.login' => 'Prihlásiť Sa',
     'labels.logout' => 'Odhlásiť Sa',

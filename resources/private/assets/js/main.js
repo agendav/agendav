@@ -17,6 +17,7 @@ import EventDetails from './components/EventDetails.svelte';
 import EventDelete from './components/EventDelete.svelte';
 import EventDialog from './components/EventDialog.svelte';
 import EventEditChoice from './components/EventEditChoice.svelte';
+import QuickCreate from './components/QuickCreate.svelte';
 import CalendarCreateDialog from './components/CalendarCreateDialog.svelte';
 import CalendarDeleteDialog from './components/CalendarDeleteDialog.svelte';
 import CalendarModifyDialog from './components/CalendarModifyDialog.svelte';
@@ -62,6 +63,9 @@ async function start() {
     },
   });
 
+  // Quick create for a clicked or selected time range, "More details" opens the dialog
+  const quickCreate = mount(QuickCreate, { target: document.body, props: { onmore: (event) => eventDialog.show(event) } });
+
   // Calendar view
   const calendar = mount(Calendar, {
     target: document.getElementById('calendar_view'),
@@ -69,7 +73,7 @@ async function start() {
       config,
       preferences,
       onclick: (event, pageX, pageY) => eventDetails.show(event, pageX, pageY),
-      onselect: (event) => eventDialog.show(event),
+      onselect: (event, pageX, pageY) => quickCreate.show(event, pageX, pageY),
       oncreatecalendar: () => calendarCreate.show(false),
     },
   });

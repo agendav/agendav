@@ -108,6 +108,7 @@ $translations = [
     'labels.add' => 'Lisa',
     'labels.close' => 'Sule',
     'labels.save' => 'Salvesta',
+    'labels.more_details' => 'Rohkem üksikasju',
     'labels.create' => 'Lisa',
     'labels.login' => 'Logi sisse',
     'labels.logout' => 'Logi välja',

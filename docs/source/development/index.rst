@@ -203,6 +203,8 @@ Shared modules in ``js/lib`` for all components:
 - ``calendarText.js`` - dates of events as text (event popup, tooltip), time formats and
   text colors
 - ``loading.js`` - loading indicator in the navbar
+- ``popup.js`` - position of the small popups at a click point in the calendar (event
+  popup, quick create)
 - ``sidebarToggle.js`` - folds the sidebar to its button on wide screens (button in
   ``Sidebar.svelte``), remembered in the browser
 - ``dateFields.js`` - date and time fields of the event dialog in the format of the user's
@@ -212,8 +214,8 @@ Shared modules in ``js/lib`` for all components:
   only the imported ones end up in the bundle
 
 Components live in ``js/components`` and are mounted in ``main.js``: the
-calendar (``Calendar.svelte``), the calendar list (``Sidebar.svelte``), the event popup and
-the dialogs. Dialogs use ``Dialog.svelte`` (native ``<dialog>``). Their styles are in the
+calendar (``Calendar.svelte``), the calendar list (``Sidebar.svelte``), the event popup, the
+quick create popup (``QuickCreate.svelte``) and the dialogs. Dialogs use ``Dialog.svelte`` (native ``<dialog>``). Their styles are in the
 components; Blades comes with ``agendav.css``.
 
 HTTP API
