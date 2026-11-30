@@ -8,6 +8,9 @@
   import { tick } from 'svelte';
   import { t } from '../lib/i18n.js';
   import { explain } from '../lib/rrule.js';
+  import { faCalendar, faCopy, faPenToSquare, faTrashCan, faBell } from '@fortawesome/free-regular-svg-icons';
+  import { faAlignLeft, faLocationDot, faRotateRight } from '@fortawesome/free-solid-svg-icons';
+  import Icon from './Icon.svelte';
 
   /** @type {{ ondelete: function(object), onmodify: function(object), onduplicate: function(object) }} */
   let { ondelete, onmodify, onduplicate } = $props();
@@ -74,6 +77,13 @@
 
 <svelte:window onmousedown={onMousedown} onkeydown={onKeydown} />
 
+{#snippet detail(icon, label, text)}
+  <div class="detail">
+    <dt title={label}><Icon {icon} /><span class="sr-only">{label}</span></dt>
+    <dd>{text}</dd>
+  </div>
+{/snippet}
+
 {#if event !== null}
   <div
     class="event-details"
@@ -84,47 +94,46 @@
     role="dialog"
     aria-labelledby="event-details-title"
   >
-    <article>
+    <!-- Card with a bar in the color of the event at the top -->
+    <article style:border-top-color={event.color || event.calendar_color}>
       <header>
-        <strong id="event-details-title">{event.title}</strong>
+        <div>
+          <strong id="event-details-title">{event.title}</strong>
+          <p class="dates">{event.readable_dates}</p>
+        </div>
         <button class="close" aria-label={t('labels.close')} onclick={close}>&times;</button>
       </header>
 
-      <p class="dates">{event.readable_dates}</p>
-
+      <!-- One row per detail, an icon instead of the label (the label stays for
+           screen readers and shows on mouse hover) -->
       <dl>
-        <dt>{t('labels.calendar')}</dt>
-        <dd>
-          <span class="calendar-color" style:background-color={event.calendar_color}></span>
-          {event.calendar_name}
-        </dd>
+        <div class="detail">
+          <dt title={t('labels.calendar')}><Icon icon={faCalendar} /><span class="sr-only">{t('labels.calendar')}</span></dt>
+          <dd><span class="calendar-color" style:background-color={event.calendar_color}></span> {event.calendar_name}</dd>
+        </div>
 
         {#if event.location}
-          <dt>{t('labels.location')}</dt>
-          <dd>{event.location}</dd>
+          {@render detail(faLocationDot, t('labels.location'), event.location)}
         {/if}
 
         {#if event.description}
-          <dt>{t('labels.description')}</dt>
-          <dd>{event.description}</dd>
+          {@render detail(faAlignLeft, t('labels.description'), event.description)}
         {/if}
 
         {#if event.rrule}
-          <dt>{t('labels.repeat')}</dt>
-          <dd>{explain(event.rrule)}</dd>
+          {@render detail(faRotateRight, t('labels.repeat'), explain(event.rrule))}
         {/if}
 
         {#each event.reminders as reminder}
-          <dt>{t('labels.reminder')}</dt>
-          <dd>{reminder.count} {t('labels.' + reminder.unit)} {t('labels.before_start')}</dd>
+          {@render detail(faBell, t('labels.reminder'), reminder.count + ' ' + t('labels.' + reminder.unit) + ' ' + t('labels.before_start'))}
         {/each}
       </dl>
 
       {#if event.actions}
         <footer>
-          <button class="secondary outline" onclick={() => act(ondelete)}>{t('labels.delete')}</button>
-          <button class="secondary outline" onclick={() => act(onduplicate)}>{t('labels.duplicate')}</button>
-          <button onclick={() => act(onmodify)}>{t('labels.modify')}</button>
+          <button class="secondary outline" onclick={() => act(ondelete)}><Icon icon={faTrashCan} /> {t('labels.delete')}</button>
+          <button class="secondary outline" onclick={() => act(onduplicate)}><Icon icon={faCopy} /> {t('labels.duplicate')}</button>
+          <button onclick={() => act(onmodify)}><Icon icon={faPenToSquare} /> {t('labels.modify')}</button>
         </footer>
       {/if}
     </article>
@@ -146,8 +155,10 @@
     visibility: visible;
   }
 
+  /* Bar in the color of the event at the top of the card */
   article {
     margin: 0;
+    border-top: 0.375rem solid;
   }
 
   header {
@@ -155,6 +166,16 @@
     justify-content: space-between;
     align-items: start;
     gap: 1rem;
+  }
+
+  header strong {
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .dates {
+    margin: 0.25rem 0 0;
+    color: var(--pico-muted-color);
   }
 
   .close {
@@ -167,19 +188,22 @@
     font-size: 1.5rem;
   }
 
-  .dates {
-    font-style: italic;
-  }
-
   dl {
     display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.25rem 1rem;
+    gap: 0.5rem;
     margin: 0;
   }
 
+  .detail {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+
   dt {
-    font-weight: bold;
+    color: var(--pico-muted-color);
+    text-align: center;
   }
 
   dd {
@@ -189,19 +213,24 @@
 
   .calendar-color {
     display: inline-block;
-    width: 0.9em;
-    height: 0.9em;
-    border-radius: 2px;
-    vertical-align: -0.1em;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    vertical-align: -0.05em;
   }
 
+  /* Actions: delete on the left, duplicate in the middle, modify on the right */
   footer {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem;
   }
 
+  /* Compact, so all three fit in one row */
   footer button {
     margin: 0;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.9375rem;
   }
 </style>
