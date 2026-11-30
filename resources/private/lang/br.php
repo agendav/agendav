@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Default view',
 
     'labels.toggleallcalendars' => 'Diskouez/kuzhat an holl',
+    'labels.toggle_sidebar' => 'Diskouez/kuzhat ar varrenn gostez',
 
     'labels.minutes' => 'munutenn',
     'labels.hours' => 'eur',

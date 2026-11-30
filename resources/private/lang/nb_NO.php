@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Default view',
 
     'labels.toggleallcalendars' => 'Vis/skjul alt',
+    'labels.toggle_sidebar' => 'Vis/skjul sidepanel',
 
     'labels.minutes' => 'minutter',
     'labels.hours' => 'timer',

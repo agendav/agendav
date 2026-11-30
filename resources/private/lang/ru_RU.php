@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Default view',
 
     'labels.toggleallcalendars' => 'Скрыть/показать все',
+    'labels.toggle_sidebar' => 'Показать/скрыть боковую панель',
 
     'labels.minutes' => 'минут',
     'labels.hours' => 'часов',

@@ -154,6 +154,7 @@ $translations = [
     'labels.default_reminder' => 'Rappel par défaut',
 
     'labels.toggleallcalendars' => 'Tout afficher/masquer',
+    'labels.toggle_sidebar' => 'Afficher/masquer la barre latérale',
 
     'labels.minutes' => 'minutes',
     'labels.hours' => 'heures',

@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Default view',
 
     'labels.toggleallcalendars' => 'Göster/Gizle',
+    'labels.toggle_sidebar' => 'Kenar çubuğunu göster/gizle',
 
     'labels.minutes' => 'dakikalar',
     'labels.hours' => 'saatler',

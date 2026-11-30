@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Default view',
 
     'labels.toggleallcalendars' => 'Toon/verberg alles',
+    'labels.toggle_sidebar' => 'Zijbalk tonen/verbergen',
 
     'labels.minutes' => 'minuten',
     'labels.hours' => 'uren',

@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Default view',
 
     'labels.toggleallcalendars' => 'Exibir/Ocultar todos',
+    'labels.toggle_sidebar' => 'Mostrar/ocultar barra lateral',
 
     'labels.minutes' => 'minutos',
     'labels.hours' => 'horas',

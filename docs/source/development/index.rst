@@ -203,6 +203,8 @@ Shared modules in ``js/lib`` for all components:
 - ``calendarText.js`` - dates of events as text (event popup, tooltip), time formats and
   text colors
 - ``loading.js`` - loading indicator in the navbar
+- ``sidebarToggle.js`` - folds the sidebar to its button on wide screens (button in
+  ``Sidebar.svelte``), remembered in the browser
 - ``dateFields.js`` - date and time fields of the event dialog in the format of the user's
   preferences (``date_format``, ``time_format``); ``DateTimeField.svelte`` uses it
 - ``icons.js`` - ``iconSvg()``: an icon as SVG markup for HTML strings; components use

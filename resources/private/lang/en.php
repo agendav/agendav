@@ -160,6 +160,7 @@ $translations = [
     'labels.default_reminder' => 'Default reminder',
 
     'labels.toggleallcalendars' => 'Show/hide all',
+    'labels.toggle_sidebar' => 'Show/hide sidebar',
 
     'labels.minutes' => 'minutes',
     'labels.hours' => 'hours',

@@ -5,7 +5,8 @@
 <script>
   import { t } from '../lib/i18n.js';
   import { calendarList, toggleCalendar, setHidden, isHidden } from '../lib/calendars.svelte.js';
-  import { faEye, faEyeSlash, faGears, faLock, faPlus, faShare, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
+  import { isSidebarHidden, setSidebarHidden } from '../lib/sidebarToggle.js';
+  import { faEye, faEyeSlash, faGears, faLock, faPlus, faShare, faTableColumns, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
   import Icon from './Icon.svelte';
 
   /** @type {{ config: object, preferences: object, oncreateevent: function, oncreatecalendar: function, onsubscribe: function, onmodify: function(object) }} */
@@ -16,6 +17,14 @@
   let own = $derived(calendarList.calendars.filter((calendar) => calendar.is_shared !== true && calendar.is_subscribed !== true));
   let shared = $derived(calendarList.calendars.filter((calendar) => calendar.is_shared === true));
   let subscribed = $derived(calendarList.calendars.filter((calendar) => calendar.is_shared !== true && calendar.is_subscribed === true));
+
+  // Folded sidebar (wide screens only, see lib/sidebarToggle.js)
+  let sidebarHidden = $state(isSidebarHidden());
+
+  function toggleSidebar() {
+    sidebarHidden = !sidebarHidden;
+    setSidebarHidden(sidebarHidden);
+  }
 
   // "Show/hide all shared calendars" toggles between both states
   let sharedShown = $state(true);
@@ -64,13 +73,24 @@
   </li>
 {/snippet}
 
-{#if !readOnly}
-  <div id="shortcuts" class="block">
+<div id="shortcuts" class="block">
+  <button
+    type="button"
+    id="sidebar_toggle"
+    aria-controls="sidebar"
+    aria-expanded={!sidebarHidden}
+    aria-label={t('labels.toggle_sidebar')}
+    title={t('labels.toggle_sidebar')}
+    onclick={toggleSidebar}
+  >
+    <Icon icon={faTableColumns} />
+  </button>
+  {#if !readOnly}
     <button id="shortcut_add_event" class="secondary" disabled={calendarList.empty || !calendarList.loaded} onclick={oncreateevent}>
       <Icon icon={faPlus} /> {t('labels.createevent')}
     </button>
-  </div>
-{/if}
+  {/if}
+</div>
 
 <section class="block calendar_list" id="own_calendar_list" aria-labelledby="own_calendar_list_title">
   <header>

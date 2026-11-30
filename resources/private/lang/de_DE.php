@@ -160,6 +160,7 @@ $translations = [
     'labels.default_reminder' => 'Standard-Erinnerung',
 
     'labels.toggleallcalendars' => 'Alle anzeigen/verstecken',
+    'labels.toggle_sidebar' => 'Seitenleiste ein-/ausblenden',
 
     'labels.minutes' => 'Minuten',
     'labels.hours' => 'Stunden',

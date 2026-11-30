@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Default view',
 
     'labels.toggleallcalendars' => 'Prikaži/sakrij sve',
+    'labels.toggle_sidebar' => 'Prikaži/sakrij bočnu traku',
 
     'labels.minutes' => 'minute',
     'labels.hours' => 'sati',
