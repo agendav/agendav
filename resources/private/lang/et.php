@@ -133,6 +133,9 @@ $translations = [
     'labels.readandwrite' => 'Loetav ja kirjutatav',
 
     'labels.preferences' => 'Eelistused',
+    'labels.preferences_display' => 'Kuvamine',
+    'labels.preferences_new_events' => 'Uued sündmused',
+    'labels.preferences_language_and_region' => 'Keel ja piirkond',
     'labels.return' => 'Tagasi',
 
     'labels.defaultcalendar' => 'Vaikimisi kalender',

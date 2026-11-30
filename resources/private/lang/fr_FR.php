@@ -140,6 +140,9 @@ $translations = [
     'labels.readandwrite' => 'Lecture et écriture',
 
     'labels.preferences' => 'Préférences',
+    'labels.preferences_display' => 'Affichage',
+    'labels.preferences_new_events' => 'Nouveaux événements',
+    'labels.preferences_language_and_region' => 'Langue et région',
     'labels.return' => 'Retour',
     'labels.save_and_return' => 'Sauvegarder et retourner au calendrier',
     'labels.discard_changes' => 'Annuler',

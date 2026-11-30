@@ -133,6 +133,9 @@ $translations = [
     'labels.readandwrite' => 'Luku ja kirjoitus',
 
     'labels.preferences' => 'Asetukset',
+    'labels.preferences_display' => 'Näkymä',
+    'labels.preferences_new_events' => 'Uudet tapahtumat',
+    'labels.preferences_language_and_region' => 'Kieli ja alue',
     'labels.return' => 'Palaa',
 
     'labels.defaultcalendar' => 'Oletuskalenteri',

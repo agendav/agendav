@@ -133,6 +133,9 @@ $translations = [
     'labels.readandwrite' => 'Read and write',
 
     'labels.preferences' => 'Preferences',
+    'labels.preferences_display' => 'Megjelenítés',
+    'labels.preferences_new_events' => 'Új események',
+    'labels.preferences_language_and_region' => 'Nyelv és régió',
     'labels.return' => 'Return',
 
     'labels.defaultcalendar' => 'Default calendar',

@@ -142,6 +142,9 @@ $translations = [
     'labels.calendar_not_readable' => 'This calendar could not be read - access might have been revoked',
 
     'labels.preferences' => 'Preferences',
+    'labels.preferences_display' => 'Display',
+    'labels.preferences_new_events' => 'New events',
+    'labels.preferences_language_and_region' => 'Language and region',
     'labels.return' => 'Return',
     'labels.save_and_return' => 'Save and return to calendar',
     'labels.discard_changes' => 'Discard changes',

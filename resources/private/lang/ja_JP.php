@@ -133,6 +133,9 @@ $translations = [
     'labels.readandwrite' => '読み書き可',
 
     'labels.preferences' => '環境設定',
+    'labels.preferences_display' => '表示',
+    'labels.preferences_new_events' => '新しい予定',
+    'labels.preferences_language_and_region' => '言語と地域',
     'labels.return' => '戻る',
 
     'labels.defaultcalendar' => 'メインカレンダー',

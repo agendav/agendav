@@ -133,6 +133,9 @@ $translations = [
     'labels.readandwrite' => 'Oku ve Yaz',
 
     'labels.preferences' => 'Tercihler',
+    'labels.preferences_display' => 'Görünüm',
+    'labels.preferences_new_events' => 'Yeni etkinlikler',
+    'labels.preferences_language_and_region' => 'Dil ve bölge',
     'labels.return' => 'Geri Dön',
 
     'labels.defaultcalendar' => 'Varsayılan Takvim',

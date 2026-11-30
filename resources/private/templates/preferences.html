@@ -11,168 +11,180 @@
 
     <div id="prefs_error" class="alert" role="alert" hidden></div>
 
-    <label for="language">{% trans %}labels.language{% endtrans %}</label>
-    <select name="language" id="language">
-        {% for language_id, language_name in available_languages %}
-        <option value="{{ language_id }}"{% if language == language_id %} selected="selected"{% endif %}>
-            {{ language_name }}
-        </option>
-        {% endfor %}
-    </select>
+    <section>
+      <h2>{% trans %}labels.preferences_display{% endtrans %}</h2>
 
-    <fieldset>
-        <legend>{% trans %}labels.date_format{% endtrans %}</legend>
-        <label>
-          <input type="radio" name="date_format" {% if date_format == "ymd" %} checked="checked" {% endif %} value="ymd"> {{ "now" | date('Y-m-d') }}
-        </label>
-        <label>
-          <input type="radio" name="date_format" {% if date_format == "dmy" %} checked="checked" {% endif %} value="dmy"> {{ "now" | date('d/m/Y') }}
-        </label>
-        <label>
-          <input type="radio" name="date_format" {% if date_format == "dmy_dot" %} checked="checked" {% endif %} value="dmy_dot"> {{ "now" | date('d.m.Y') }}
-        </label>
-        <label>
-          <input type="radio" name="date_format" {% if date_format == "mdy" %} checked="checked" {% endif %} value="mdy"> {{ "now" | date('m/d/Y') }}
-        </label>
-    </fieldset>
+      <fieldset>
+          <legend>{% trans %}labels.color_scheme{% endtrans %}</legend>
+          <label>
+            <input type="radio" name="color_scheme" {% if color_scheme == "light" %} checked="checked" {% endif %} value="light"> {% trans %}labels.color_scheme_light{% endtrans %}
+          </label>
+          <label>
+            <input type="radio" name="color_scheme" {% if color_scheme == "dark" %} checked="checked" {% endif %} value="dark"> {% trans %}labels.color_scheme_dark{% endtrans %}
+          </label>
+          <label>
+            <input type="radio" name="color_scheme" {% if color_scheme == "auto" %} checked="checked" {% endif %} value="auto"> {% trans %}labels.color_scheme_auto{% endtrans %}
+          </label>
+      </fieldset>
 
-    <fieldset>
-        <legend>{% trans %}labels.time_format{% endtrans %}</legend>
-        <label>
-          <input type="radio" name="time_format" {% if time_format == "24" %} checked="checked" {% endif %} value="24"> {{ "now" | date('H:i') }}
-        </label>
-        <label>
-          <input type="radio" name="time_format" {% if time_format == "12" %} checked="checked" {% endif %} value="12"> {{ "now" | date('h:i a') }}
-        </label>
-    </fieldset>
+      <label for="default_view">{% trans %}labels.default_view{% endtrans %}</label>
+      <select name="default_view" id="default_view">
+          {% for view in available_views %}
+          <option value="{{ view }}"{% if default_view == view %} selected="selected"{% endif %}>
+              {{ ('labels.view_' ~ view) |trans }}
+          </option>
+          {% endfor %}
+      </select>
+      <small>{% trans %}messages.help_default_view{% endtrans %}</small>
 
-    <fieldset>
-        <legend>{% trans %}labels.weekstart{% endtrans %}</legend>
-        <label>
-          <input type="radio" name="weekstart" {% if weekstart == "0" %} checked="checked" {% endif %} value="0"> {% trans %}labels.sunday{% endtrans %}
-        </label>
-        <label>
-          <input type="radio" name="weekstart" {% if weekstart == "1" %} checked="checked" {% endif %} value="1"> {% trans %}labels.monday{% endtrans %}
-        </label>
-    </fieldset>
+      <label for="list_days">{% trans %}labels.list_days{% endtrans %}</label>
+      <select name="list_days" id="list_days">
+          {% for days in available_list_days %}
+          <option value="{{ days }}"{% if list_days == days %} selected="selected"{% endif %}>
+            {{ days }} {% trans %} labels.days {% endtrans %}
+          </option>
+          {% endfor %}
+      </select>
+      <small>{% trans %}messages.help_list_days{% endtrans %}</small>
 
-    <label for="timezone">{% trans %}labels.timezone{% endtrans %}</label>
-    <select name="timezone" id="timezone">
-        {% for timezone_name in available_timezones %}
-        <option value="{{ timezone_name }}"{% if timezone == timezone_name %} selected="selected"{% endif %}>
-            {{ timezone_name }}
-        </option>
-        {% endfor %}
-    </select>
-    <small>{% trans %}messages.help_timezone{% endtrans %}</small>
+      <label for="working_hours_start">{% trans %}labels.working_hours{% endtrans %}</label>
+      <div class="inline-fields">
+          <select name="working_hours_start" id="working_hours_start">
+              <option value="">-</option>
+              {% for h in range(0, 23) %}
+              {% set hh = '%02d'|format(h) ~ ':00' %}
+              <option value="{{ hh }}"{% if working_hours_start == hh %} selected="selected"{% endif %}>{{ hh }}</option>
+              {% endfor %}
+          </select>
+          <span>-</span>
+          <select name="working_hours_end" aria-label="{% trans %}labels.working_hours{% endtrans %}">
+              <option value="">-</option>
+              {% for h in range(1, 24) %}
+              {% set hh = '%02d'|format(h) ~ ':00' %}
+              <option value="{{ hh }}"{% if working_hours_end == hh %} selected="selected"{% endif %}>{{ hh }}</option>
+              {% endfor %}
+          </select>
+      </div>
+      <small>{% trans %}messages.help_working_hours{% endtrans %}</small>
 
-    <label for="default_calendar">{% trans %}labels.defaultcalendar{% endtrans %}</label>
-    <select name="default_calendar" id="default_calendar">
-        {% for calendar_id, name in calendars %}
-        <option value="{{ calendar_id }}"{% if default_calendar == calendar_id %} selected="selected"{% endif %}>
-            {{ name }}
-        </option>
-        {% endfor %}
-    </select>
-    <small>{% trans %}messages.help_defaultcalendar{% endtrans %}</small>
+      <fieldset>
+          <legend>{% trans %}labels.hide_weekends{% endtrans %}</legend>
+          <label>
+            <input type="radio" name="hide_weekends" {% if hide_weekends == true %} checked="checked" {% endif %} value="true"> {% trans %}labels.yes{% endtrans %}
+          </label>
+          <label>
+            <input type="radio" name="hide_weekends" {% if hide_weekends == false %} checked="checked" {% endif %} value="false"> {% trans %}labels.no{% endtrans %}
+          </label>
+      </fieldset>
 
-    <label for="default_view">{% trans %}labels.default_view{% endtrans %}</label>
-    <select name="default_view" id="default_view">
-        {% for view in available_views %}
-        <option value="{{ view }}"{% if default_view == view %} selected="selected"{% endif %}>
-            {{ ('labels.view_' ~ view) |trans }}
-        </option>
-        {% endfor %}
-    </select>
-    <small>{% trans %}messages.help_default_view{% endtrans %}</small>
+      <fieldset>
+          <legend>{% trans %}labels.show_week_nb{% endtrans %}</legend>
+          <label>
+            <input type="radio" name="show_week_nb" {% if show_week_nb == true %} checked="checked" {% endif %} value="true"> {% trans %}labels.yes{% endtrans %}
+          </label>
+          <label>
+            <input type="radio" name="show_week_nb" {% if show_week_nb == false %} checked="checked" {% endif %} value="false"> {% trans %}labels.no{% endtrans %}
+          </label>
+      </fieldset>
 
-    <fieldset>
-        <legend>{% trans %}labels.show_week_nb{% endtrans %}</legend>
-        <label>
-          <input type="radio" name="show_week_nb" {% if show_week_nb == true %} checked="checked" {% endif %} value="true"> {% trans %}labels.yes{% endtrans %}
-        </label>
-        <label>
-          <input type="radio" name="show_week_nb" {% if show_week_nb == false %} checked="checked" {% endif %} value="false"> {% trans %}labels.no{% endtrans %}
-        </label>
-    </fieldset>
+      <fieldset>
+          <legend>{% trans %}labels.show_now_indicator{% endtrans %}</legend>
+          <label>
+            <input type="radio" name="show_now_indicator" {% if show_now_indicator == true %} checked="checked" {% endif %} value="true"> {% trans %}labels.yes{% endtrans %}
+          </label>
+          <label>
+            <input type="radio" name="show_now_indicator" {% if show_now_indicator == false %} checked="checked" {% endif %} value="false"> {% trans %}labels.no{% endtrans %}
+          </label>
+      </fieldset>
+    </section>
 
-    <fieldset>
-        <legend>{% trans %}labels.show_now_indicator{% endtrans %}</legend>
-        <label>
-          <input type="radio" name="show_now_indicator" {% if show_now_indicator == true %} checked="checked" {% endif %} value="true"> {% trans %}labels.yes{% endtrans %}
-        </label>
-        <label>
-          <input type="radio" name="show_now_indicator" {% if show_now_indicator == false %} checked="checked" {% endif %} value="false"> {% trans %}labels.no{% endtrans %}
-        </label>
-    </fieldset>
+    <section>
+      <h2>{% trans %}labels.preferences_new_events{% endtrans %}</h2>
 
-    <label for="list_days">{% trans %}labels.list_days{% endtrans %}</label>
-    <select name="list_days" id="list_days">
-        {% for days in available_list_days %}
-        <option value="{{ days }}"{% if list_days == days %} selected="selected"{% endif %}>
-          {{ days }} {% trans %} labels.days {% endtrans %}
-        </option>
-        {% endfor %}
-    </select>
-    <small>{% trans %}messages.help_list_days{% endtrans %}</small>
+      <label for="default_calendar">{% trans %}labels.defaultcalendar{% endtrans %}</label>
+      <select name="default_calendar" id="default_calendar">
+          {% for calendar_id, name in calendars %}
+          <option value="{{ calendar_id }}"{% if default_calendar == calendar_id %} selected="selected"{% endif %}>
+              {{ name }}
+          </option>
+          {% endfor %}
+      </select>
+      <small>{% trans %}messages.help_defaultcalendar{% endtrans %}</small>
 
-    <fieldset>
-        <legend>{% trans %}labels.hide_weekends{% endtrans %}</legend>
-        <label>
-          <input type="radio" name="hide_weekends" {% if hide_weekends == true %} checked="checked" {% endif %} value="true"> {% trans %}labels.yes{% endtrans %}
-        </label>
-        <label>
-          <input type="radio" name="hide_weekends" {% if hide_weekends == false %} checked="checked" {% endif %} value="false"> {% trans %}labels.no{% endtrans %}
-        </label>
-    </fieldset>
+      <label for="default_reminder_count">{% trans %}labels.default_reminder{% endtrans %}</label>
+      <div class="inline-fields">
+          <input type="number" min="0" name="default_reminder_count" id="default_reminder_count"
+              value="{{ default_reminder ? default_reminder.count : '' }}">
+          <select name="default_reminder_unit" aria-label="{% trans %}labels.default_reminder{% endtrans %}">
+              {% for unit in available_reminder_units %}
+              <option value="{{ unit }}"{% if default_reminder and default_reminder.unit == unit %} selected="selected"{% endif %}>
+                  {{ ('labels.' ~ unit) | trans }}
+              </option>
+              {% endfor %}
+          </select>
+          <span>{% trans %}labels.before_start{% endtrans %}</span>
+      </div>
+      <small>{% trans %}messages.help_default_reminder{% endtrans %}</small>
+    </section>
 
-    <fieldset>
-        <legend>{% trans %}labels.color_scheme{% endtrans %}</legend>
-        <label>
-          <input type="radio" name="color_scheme" {% if color_scheme == "light" %} checked="checked" {% endif %} value="light"> {% trans %}labels.color_scheme_light{% endtrans %}
-        </label>
-        <label>
-          <input type="radio" name="color_scheme" {% if color_scheme == "dark" %} checked="checked" {% endif %} value="dark"> {% trans %}labels.color_scheme_dark{% endtrans %}
-        </label>
-        <label>
-          <input type="radio" name="color_scheme" {% if color_scheme == "auto" %} checked="checked" {% endif %} value="auto"> {% trans %}labels.color_scheme_auto{% endtrans %}
-        </label>
-    </fieldset>
+    <section>
+      <h2>{% trans %}labels.preferences_language_and_region{% endtrans %}</h2>
 
-    <label for="working_hours_start">{% trans %}labels.working_hours{% endtrans %}</label>
-    <div class="inline-fields">
-        <select name="working_hours_start" id="working_hours_start">
-            <option value="">-</option>
-            {% for h in range(0, 23) %}
-            {% set hh = '%02d'|format(h) ~ ':00' %}
-            <option value="{{ hh }}"{% if working_hours_start == hh %} selected="selected"{% endif %}>{{ hh }}</option>
-            {% endfor %}
-        </select>
-        <span>-</span>
-        <select name="working_hours_end" aria-label="{% trans %}labels.working_hours{% endtrans %}">
-            <option value="">-</option>
-            {% for h in range(1, 24) %}
-            {% set hh = '%02d'|format(h) ~ ':00' %}
-            <option value="{{ hh }}"{% if working_hours_end == hh %} selected="selected"{% endif %}>{{ hh }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <small>{% trans %}messages.help_working_hours{% endtrans %}</small>
+      <label for="language">{% trans %}labels.language{% endtrans %}</label>
+      <select name="language" id="language">
+          {% for language_id, language_name in available_languages %}
+          <option value="{{ language_id }}"{% if language == language_id %} selected="selected"{% endif %}>
+              {{ language_name }}
+          </option>
+          {% endfor %}
+      </select>
 
-    <label for="default_reminder_count">{% trans %}labels.default_reminder{% endtrans %}</label>
-    <div class="inline-fields">
-        <input type="number" min="0" name="default_reminder_count" id="default_reminder_count"
-            value="{{ default_reminder ? default_reminder.count : '' }}">
-        <select name="default_reminder_unit" aria-label="{% trans %}labels.default_reminder{% endtrans %}">
-            {% for unit in available_reminder_units %}
-            <option value="{{ unit }}"{% if default_reminder and default_reminder.unit == unit %} selected="selected"{% endif %}>
-                {{ ('labels.' ~ unit) | trans }}
-            </option>
-            {% endfor %}
-        </select>
-        <span>{% trans %}labels.before_start{% endtrans %}</span>
-    </div>
-    <small>{% trans %}messages.help_default_reminder{% endtrans %}</small>
+      <label for="timezone">{% trans %}labels.timezone{% endtrans %}</label>
+      <select name="timezone" id="timezone">
+          {% for timezone_name in available_timezones %}
+          <option value="{{ timezone_name }}"{% if timezone == timezone_name %} selected="selected"{% endif %}>
+              {{ timezone_name }}
+          </option>
+          {% endfor %}
+      </select>
+      <small>{% trans %}messages.help_timezone{% endtrans %}</small>
+
+      <fieldset>
+          <legend>{% trans %}labels.date_format{% endtrans %}</legend>
+          <label>
+            <input type="radio" name="date_format" {% if date_format == "ymd" %} checked="checked" {% endif %} value="ymd"> {{ "now" | date('Y-m-d') }}
+          </label>
+          <label>
+            <input type="radio" name="date_format" {% if date_format == "dmy" %} checked="checked" {% endif %} value="dmy"> {{ "now" | date('d/m/Y') }}
+          </label>
+          <label>
+            <input type="radio" name="date_format" {% if date_format == "dmy_dot" %} checked="checked" {% endif %} value="dmy_dot"> {{ "now" | date('d.m.Y') }}
+          </label>
+          <label>
+            <input type="radio" name="date_format" {% if date_format == "mdy" %} checked="checked" {% endif %} value="mdy"> {{ "now" | date('m/d/Y') }}
+          </label>
+      </fieldset>
+
+      <fieldset>
+          <legend>{% trans %}labels.time_format{% endtrans %}</legend>
+          <label>
+            <input type="radio" name="time_format" {% if time_format == "24" %} checked="checked" {% endif %} value="24"> {{ "now" | date('H:i') }}
+          </label>
+          <label>
+            <input type="radio" name="time_format" {% if time_format == "12" %} checked="checked" {% endif %} value="12"> {{ "now" | date('h:i a') }}
+          </label>
+      </fieldset>
+
+      <fieldset>
+          <legend>{% trans %}labels.weekstart{% endtrans %}</legend>
+          <label>
+            <input type="radio" name="weekstart" {% if weekstart == "0" %} checked="checked" {% endif %} value="0"> {% trans %}labels.sunday{% endtrans %}
+          </label>
+          <label>
+            <input type="radio" name="weekstart" {% if weekstart == "1" %} checked="checked" {% endif %} value="1"> {% trans %}labels.monday{% endtrans %}
+          </label>
+      </fieldset>
+    </section>
 
     <div id="prefs_buttons">
       <input type="submit" value="{% trans %}labels.save_and_return{% endtrans %}">

@@ -133,6 +133,9 @@ $translations = [
     'labels.readandwrite' => 'Na Čítanie I Písanie',
 
     'labels.preferences' => 'Nastavenia',
+    'labels.preferences_display' => 'Zobrazenie',
+    'labels.preferences_new_events' => 'Nové udalosti',
+    'labels.preferences_language_and_region' => 'Jazyk a región',
     'labels.return' => 'Vrátiť Sa',
 
     'labels.defaultcalendar' => 'Default calendar',
