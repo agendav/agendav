@@ -15,14 +15,16 @@
   import { calendarList, eventsReload, findCalendar, markWarning, loadCalendars, reloadEvents } from '../lib/calendars.svelte.js';
   import { toLocale, formatEventDates, eventTooltip, textColorFor, wallString, weekNumber } from '../lib/calendarText.js';
   import { iconSvg } from '../lib/icons.js';
-  import { faArrowsRotate, faCalendarDays, faRotateRight } from '@fortawesome/free-solid-svg-icons';
+  import { faArrowsRotate, faCalendarDays, faPlus, faRotateRight } from '@fortawesome/free-solid-svg-icons';
+  import Icon from './Icon.svelte';
   import { faBell } from '@fortawesome/free-regular-svg-icons';
 
   /**
-   * @type {{ config: object, preferences: object, onclick: function(object, number, number), onselect: function(object) }}
-   *   onclick: event popup (event details, pageX, pageY); onselect: new event for a time range
+   * @type {{ config: object, preferences: object, onclick: function(object, number, number), onselect: function(object), oncreatecalendar: function }}
+   *   onclick: event popup (event details, pageX, pageY); onselect: new event for a time range;
+   *   oncreatecalendar: button of the hint shown without any calendar
    */
-  let { config, preferences, onclick, onselect } = $props();
+  let { config, preferences, onclick, onselect, oncreatecalendar } = $props();
 
   const kiosk = config.calendar_kiosk_mode === true;
   const readOnly = config.calendar_read_only === true;
@@ -411,6 +413,17 @@
   onclick={onContainerClick}
 >
   <Calendar bind:this={ec} plugins={[DayGrid, TimeGrid, List, Interaction]} {options} />
+  {#if calendarList.empty}
+    <!-- No calendar at all: a hint over the calendar instead of an empty grid -->
+    <div class="empty-state">
+      <article>
+        <p>{t('messages.notice_no_calendars')}</p>
+        {#if !readOnly}
+          <button type="button" onclick={oncreatecalendar}><Icon icon={faPlus} /> {t('labels.create_calendar')}</button>
+        {/if}
+      </article>
+    </div>
+  {/if}
   <input
     type="date"
     class="jump-to-date"
@@ -439,6 +452,33 @@
     padding: 0;
     opacity: 0;
     pointer-events: none;
+  }
+
+  /* Hint without any calendar: a card in the middle, the grid stays visible
+     behind it but can not be clicked, the toolbar can */
+  .empty-state {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--pico-spacing);
+  }
+
+  .empty-state article {
+    margin: 0;
+    text-align: center;
+  }
+
+  .empty-state button {
+    margin: 0;
+  }
+
+  /* The toolbar stays usable above the hint (views, "Refresh") */
+  .calendar :global(.ec-toolbar) {
+    position: relative;
+    z-index: 11;
   }
 
   /* Day headers of the week view switch to that day */

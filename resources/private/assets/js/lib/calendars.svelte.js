@@ -15,7 +15,8 @@ export const calendarList = $state({
   hidden: [],
   // URL -> warning text (calendar whose events can not be read)
   warnings: {},
-  // No calendars at all, even after asking twice: "Create event" is disabled
+  // No calendars at all, even after asking twice: "Create event" is disabled,
+  // the calendar shows a hint with "Create new calendar" (Calendar.svelte)
   empty: false,
   loaded: false,
 });
@@ -76,7 +77,8 @@ export async function loadCalendars(showLoading = false) {
       setTimeout(() => loadCalendars(false), 1);
       return;
     }
-    showMessage(t('messages.notice_no_calendars'), '');
+    calendarList.calendars = [];
+    calendarList.hidden = [];
     calendarList.empty = true;
     return;
   }
