@@ -70,6 +70,7 @@ async function start() {
       preferences,
       onclick: (event, pageX, pageY) => eventDetails.show(event, pageX, pageY),
       onselect: (event) => eventDialog.show(event),
+      oncreatecalendar: () => calendarCreate.show(false),
     },
   });
 
