@@ -86,7 +86,7 @@
     <Icon icon={faTableColumns} />
   </button>
   {#if !readOnly}
-    <button id="shortcut_add_event" class="secondary" disabled={calendarList.empty || !calendarList.loaded} onclick={oncreateevent}>
+    <button id="shortcut_add_event" disabled={calendarList.empty || !calendarList.loaded} onclick={oncreateevent}>
       <Icon icon={faPlus} /> {t('labels.createevent')}
     </button>
   {/if}
