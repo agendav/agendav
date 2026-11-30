@@ -133,6 +133,9 @@ $translations = [
     'labels.readandwrite' => 'Lezen en schrijven',
 
     'labels.preferences' => 'Voorkeuren',
+    'labels.preferences_display' => 'Weergave',
+    'labels.preferences_new_events' => 'Nieuwe afspraken',
+    'labels.preferences_language_and_region' => 'Taal en regio',
     'labels.return' => 'Terug',
 
     'labels.defaultcalendar' => 'Standaard agenda',

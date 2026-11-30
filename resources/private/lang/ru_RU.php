@@ -133,6 +133,9 @@ $translations = [
     'labels.readandwrite' => 'Просмотр и изменение',
 
     'labels.preferences' => 'Настройки',
+    'labels.preferences_display' => 'Отображение',
+    'labels.preferences_new_events' => 'Новые события',
+    'labels.preferences_language_and_region' => 'Язык и регион',
     'labels.return' => 'Назад',
 
     'labels.defaultcalendar' => 'Основной календарь',

@@ -133,6 +133,9 @@ $translations = [
     'labels.readandwrite' => '读写',
 
     'labels.preferences' => '偏好设置',
+    'labels.preferences_display' => '显示',
+    'labels.preferences_new_events' => '新事件',
+    'labels.preferences_language_and_region' => '语言和地区',
     'labels.return' => '返回',
 
     'labels.defaultcalendar' => '默认日历',

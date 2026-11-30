@@ -142,6 +142,9 @@ $translations = [
     'labels.calendar_not_readable' => 'Dieser Kalender konnte nicht gelesen werden - der Zugriff wurde möglicherweise entzogen',
 
     'labels.preferences' => 'Einstellungen',
+    'labels.preferences_display' => 'Anzeige',
+    'labels.preferences_new_events' => 'Neue Termine',
+    'labels.preferences_language_and_region' => 'Sprache und Region',
     'labels.return' => 'Zurück',
     'labels.save_and_return' => 'Speichern und zum Kalender zurück',
     'labels.discard_changes' => 'Anderungen verwerfen',

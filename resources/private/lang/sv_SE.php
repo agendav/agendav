@@ -133,6 +133,9 @@ $translations = [
     'labels.readandwrite' => 'Läs och skriv',
 
     'labels.preferences' => 'Inställningar',
+    'labels.preferences_display' => 'Visning',
+    'labels.preferences_new_events' => 'Nya händelser',
+    'labels.preferences_language_and_region' => 'Språk och region',
     'labels.return' => 'Återgå',
 
     'labels.defaultcalendar' => 'Förvald kalender',

@@ -133,6 +133,9 @@ $translations = [
     'labels.readandwrite' => 'Lenn ha skrivañ',
 
     'labels.preferences' => 'Gwellvezioù',
+    'labels.preferences_display' => 'Diskwel',
+    'labels.preferences_new_events' => 'Darvoudoù nevez',
+    'labels.preferences_language_and_region' => 'Yezh ha rannvro',
     'labels.return' => 'Distreiñ',
 
     'labels.defaultcalendar' => 'Deiziataer dre ziouer',

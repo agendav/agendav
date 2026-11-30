@@ -133,6 +133,9 @@ $translations = [
     'labels.readandwrite' => 'Čitanje i pisanje',
 
     'labels.preferences' => 'Postavke',
+    'labels.preferences_display' => 'Prikaz',
+    'labels.preferences_new_events' => 'Novi događaji',
+    'labels.preferences_language_and_region' => 'Jezik i regija',
     'labels.return' => 'Povratak',
 
     'labels.defaultcalendar' => 'Predefinirani kalendar',

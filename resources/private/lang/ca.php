@@ -133,6 +133,9 @@ $translations = [
     'labels.readandwrite' => 'Lectura i escriptura',
 
     'labels.preferences' => 'Preferències',
+    'labels.preferences_display' => 'Pantalla',
+    'labels.preferences_new_events' => 'Esdeveniments nous',
+    'labels.preferences_language_and_region' => 'Idioma i regió',
     'labels.return' => 'Tornar',
 
     'labels.defaultcalendar' => 'Calendari per defecte',
