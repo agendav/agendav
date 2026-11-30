@@ -112,6 +112,7 @@ $translations = [
     'labels.add' => 'Add',
     'labels.close' => 'Close',
     'labels.save' => 'Save',
+    'labels.more_details' => 'More details',
     'labels.create' => 'Create',
     'labels.create_calendar' => 'Create new calendar',
     'labels.subscribe' => 'Subscribe',

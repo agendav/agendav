@@ -11,12 +11,10 @@
   import { faCalendar, faCopy, faPenToSquare, faTrashCan, faBell } from '@fortawesome/free-regular-svg-icons';
   import { faAlignLeft, faLocationDot, faRotateRight } from '@fortawesome/free-solid-svg-icons';
   import Icon from './Icon.svelte';
+  import { popupPosition } from '../lib/popup.js';
 
   /** @type {{ ondelete: function(object), onmodify: function(object), onduplicate: function(object) }} */
   let { ondelete, onmodify, onduplicate } = $props();
-
-  // Space between the click point and the popup, in pixels
-  const GAP = 10;
 
   // Shown event, null while the popup is closed
   let event = $state(null);
@@ -34,19 +32,7 @@
     event = data;
     positioned = false;
     await tick();
-
-    // Centered above the click point and kept inside the calendar area,
-    // below the click point if there is not enough space above
-    const area = document.getElementById('calendar_view').getBoundingClientRect();
-    const areaLeft = area.left + window.scrollX;
-    const areaRight = area.right + window.scrollX;
-    const areaTop = area.top + window.scrollY;
-
-    left = Math.max(areaLeft, Math.min(pageX - popup.offsetWidth / 2, areaRight - popup.offsetWidth));
-    top = pageY - popup.offsetHeight - GAP;
-    if (top < areaTop) {
-      top = pageY + GAP;
-    }
+    ({ top, left } = popupPosition(popup, pageX, pageY));
     positioned = true;
   }
 

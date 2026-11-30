@@ -108,6 +108,7 @@ $translations = [
     'labels.add' => 'Ouzhpennañ',
     'labels.close' => 'Serriñ',
     'labels.save' => 'Saveteiñ',
+    'labels.more_details' => 'Muioc\'h a vunudoù',
     'labels.create' => 'Krouiñ',
     'labels.login' => 'Kennaskañ',
     'labels.logout' => 'Digennaskañ',

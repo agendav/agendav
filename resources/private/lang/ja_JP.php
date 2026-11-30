@@ -108,6 +108,7 @@ $translations = [
     'labels.add' => '追加',
     'labels.close' => '閉じる',
     'labels.save' => '保存',
+    'labels.more_details' => '詳細',
     'labels.create' => '作成',
     'labels.login' => 'ログイン',
     'labels.logout' => 'ログアウト',

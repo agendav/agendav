@@ -108,6 +108,7 @@ $translations = [
     'labels.add' => 'Lägg till',
     'labels.close' => 'Stäng',
     'labels.save' => 'Spara',
+    'labels.more_details' => 'Fler detaljer',
     'labels.create' => 'Skapa',
     'labels.login' => 'Logga in',
     'labels.logout' => 'Logga ut',

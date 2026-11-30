@@ -108,6 +108,7 @@ $translations = [
     'labels.add' => 'Ekle',
     'labels.close' => 'Kapat',
     'labels.save' => 'Kaydet',
+    'labels.more_details' => 'Daha fazla ayrıntı',
     'labels.create' => 'Oluştur',
     'labels.login' => 'Giriş Yap',
     'labels.logout' => 'Çıkış',
