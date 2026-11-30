@@ -147,16 +147,18 @@
     color: var(--pico-color);
   }
 
-  /* Only for showPicker(): rendered, but invisible */
+  /* Only for showPicker(): invisible, over the button, so the browser opens
+     the picker next to it (a 0x0 field gets it in the corner of the window) */
   .native {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 0;
+    top: 0;
+    right: 0;
+    width: 2.5rem;
+    height: calc(1rem * var(--pico-line-height) + var(--pico-form-element-spacing-vertical) * 2 + var(--pico-border-width) * 2);
     margin: 0;
     padding: 0;
     border: 0;
     opacity: 0;
+    pointer-events: none;
   }
 </style>
