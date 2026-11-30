@@ -38,11 +38,6 @@
   vertical-align: -0.125em;
 }
 
-.icon-lg {
-  height: 1.333em;
-  vertical-align: -0.25em;
-}
-
 /* Text only for screen readers */
 .sr-only {
   position: absolute;
@@ -114,16 +109,11 @@
   background-color: var(--pico-card-sectioning-background-color);
 }
 
-.navbar a {
-  color: var(--pico-muted-color);
-}
-
-.navbar a:hover {
-  color: var(--pico-color);
-}
-
-.navbar .username {
-  color: var(--pico-muted-color);
+.navbar #logo {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
 }
 
 #loading {
@@ -174,11 +164,49 @@
 
 /* Sidebar */
 #sidebar .block {
-  margin-bottom: var(--pico-spacing);
+  margin-bottom: calc(var(--pico-spacing) * 1.5);
 }
 
 #shortcut_add_event {
   width: 100%;
+}
+
+/* User name, preferences and log out at the bottom of the sidebar */
+#usermenu {
+  padding-top: var(--pico-spacing);
+  border-top: var(--pico-border-width) solid var(--pico-muted-border-color);
+  font-size: 0.9em;
+}
+
+#usermenu .username {
+  margin-bottom: 0.25rem;
+  padding: 0 0.25rem;
+  overflow: hidden;
+  color: var(--pico-muted-color);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#usermenu ul {
+  margin: 0;
+  padding: 0;
+}
+
+#usermenu li {
+  list-style: none;
+}
+
+#usermenu a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+#usermenu a:hover {
+  background-color: var(--pico-muted-border-color);
 }
 
 #footer {
@@ -187,86 +215,125 @@
   font-size: 0.875em;
 }
 
+/* Calendar lists */
+.calendar_list header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
 .calendar_list h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.875rem;
+  color: var(--pico-muted-color);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-.calendar_list .buttons {
-  text-align: right;
-}
-
-/* List with the color square hanging left of each entry */
 .calendar_list ul {
-  cursor: default;
-  margin: 0 0 0 2.14em;
-  padding-left: 0;
+  margin: 0;
+  padding: 0;
 }
 
 .calendar_list li {
-  position: relative;
-  display: block;
-  margin: 6px 0;
+  display: flex;
+  align-items: center;
+  margin: 0;
   list-style: none;
-  cursor: pointer;
-  text-overflow: ellipsis;
+  border-radius: var(--pico-border-radius);
 }
 
-.calendar_list li:hover {
-  padding-right: 20px;
+.calendar_list li:hover,
+.calendar_list li:focus-within {
   background-color: var(--pico-muted-border-color);
 }
 
-.calendar_list li .cfg {
-  display: none;
-  position: absolute;
-  right: 5px;
+.calendar_list button {
+  margin: 0;
+  padding: 0.25rem;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  box-shadow: none;
 }
 
-.calendar_list li:hover > .cfg {
-  display: inline;
+.calendar_list button:focus-visible {
+  outline: var(--pico-outline-width) solid var(--pico-primary-focus);
+  outline-offset: -2px;
 }
 
-.calendar_list li span.text {
-  font-size: 0.9em;
-  letter-spacing: -0.1em;
-}
-
-.calendar_list li span.icons {
-  margin-right: 4px;
+.calendar_list .icon-button {
   color: var(--pico-muted-color);
 }
 
-.calendar_list li.default_calendar {
+.calendar_list .icon-button:hover {
+  color: var(--pico-color);
+}
+
+.calendar_toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  text-align: left;
+}
+
+.calendar_toggle .text {
+  flex: 1;
+  overflow: hidden;
+  font-size: 0.9em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar_toggle .icons {
+  color: var(--pico-muted-color);
+  font-size: 0.8em;
+}
+
+/* Color dot, only the outline while the calendar is hidden */
+.calendar_color {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--calendar-color);
+  border-radius: 50%;
+  background-color: var(--calendar-color);
+}
+
+.hidden_calendar .calendar_color {
+  background-color: transparent;
+}
+
+.hidden_calendar .calendar_toggle .text {
+  color: var(--pico-muted-color);
+}
+
+.default_calendar .calendar_toggle .text {
   font-weight: bold;
 }
 
-.calendar_list li.hidden_calendar,
-.calendar_list li.hidden_calendar span {
-  color: var(--pico-muted-border-color) !important;
+.calendar_warning {
+  color: #d9822b;
 }
 
-.calendar_list li.hidden_calendar span.calendar_warning {
-  color: #d9822b !important;
-}
-
-.calendar_color {
-  position: absolute;
-  left: -2.14em;
-  width: 2.14em;
-  text-align: center;
-}
-
-.pseudobutton {
-  display: inline-block;
-  padding: 2px;
+/* Gear of the modify dialog */
+.calendar_list .cfg {
+  visibility: hidden;
   color: var(--pico-muted-color);
 }
 
-.pseudobutton:hover {
-  cursor: pointer;
+.calendar_list li:hover .cfg,
+.calendar_list li:focus-within .cfg {
+  visibility: visible;
+}
+
+.calendar_list .cfg:hover {
   color: var(--pico-color);
-  background-color: var(--pico-muted-border-color);
 }
 
 /* Login */

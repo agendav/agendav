@@ -1,14 +1,11 @@
 <!--
-  Sidebar: "Create event" button and the lists of own, shared and subscribed
-  calendars. Replaces the calendar list of the old app.js and
-  calendar_list_entry.dust. Styles in assets/css/agendav.css.
-
-  A click on a calendar shows or hides its events, the gear opens the modify dialog.
+  Sidebar: "Create event" button and the lists of own, shared and subscribed calendars.
+  A click on a calendar shows/hides its events, the gear opens the modify dialog.
 -->
 <script>
   import { t } from '../lib/i18n.js';
   import { calendarList, toggleCalendar, setHidden, isHidden } from '../lib/calendars.svelte.js';
-  import { faEye, faEyeSlash, faGears, faLock, faPlus, faShare, faSquare, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
+  import { faEye, faEyeSlash, faGears, faLock, faPlus, faShare, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
   import Icon from './Icon.svelte';
 
   /** @type {{ config: object, preferences: object, oncreateevent: function, oncreatecalendar: function, onsubscribe: function, onmodify: function(object) }} */
@@ -29,40 +26,40 @@
       setHidden(calendar.calendar, !sharedShown);
     }
   }
-
-  function modify(event, calendar) {
-    // Not a click on the calendar itself (show/hide)
-    event.stopPropagation();
-    onmodify(calendar);
-  }
 </script>
 
 {#snippet entry(calendar)}
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
   <li
     data-calendar-url={calendar.url}
     class="available_calendar"
     class:default_calendar={calendar.calendar === preferences.default_calendar}
     class:hidden_calendar={isHidden(calendar.calendar)}
-    title={calendarList.warnings[calendar.calendar]}
-    onclick={() => toggleCalendar(calendar.calendar)}
   >
-    <span class="calendar_color" style:color={calendar.color}><Icon icon={faSquare} class="icon-lg" /></span>
-    <span class="icons">
-      {#if calendarList.warnings[calendar.calendar]}
-        <span class="calendar_warning" title={calendarList.warnings[calendar.calendar]}><Icon icon={faTriangleExclamation} /></span>
-      {/if}
-      {#if calendar.is_shared && !calendar.writable}
-        <span title={t('labels.readonly')}><Icon icon={faLock} /></span>
-      {/if}
-      {#if calendar.is_owned && calendar.shares?.length > 0}
-        <span title={t('labels.currentlysharing')}><Icon icon={faShare} /></span>
-      {/if}
-    </span>
-    <span class="text" title={calendar.is_owned ? undefined : t('messages.info_sharedby', { user: calendar.owner })}>{calendar.displayname}</span>
+    <button
+      type="button"
+      class="calendar_toggle"
+      aria-pressed={!isHidden(calendar.calendar)}
+      title={calendarList.warnings[calendar.calendar] ?? (calendar.is_owned ? undefined : t('messages.info_sharedby', { user: calendar.owner }))}
+      onclick={() => toggleCalendar(calendar.calendar)}
+    >
+      <span class="calendar_color" style:--calendar-color={calendar.color}></span>
+      <span class="text">{calendar.displayname}</span>
+      <span class="icons">
+        {#if calendarList.warnings[calendar.calendar]}
+          <span class="calendar_warning" title={calendarList.warnings[calendar.calendar]}><Icon icon={faTriangleExclamation} /></span>
+        {/if}
+        {#if calendar.is_shared && !calendar.writable}
+          <span title={t('labels.readonly')}><Icon icon={faLock} /></span>
+        {/if}
+        {#if calendar.is_owned && calendar.shares?.length > 0}
+          <span title={t('labels.currentlysharing')}><Icon icon={faShare} /></span>
+        {/if}
+      </span>
+    </button>
     {#if !readOnly}
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <span title={t('labels.modifycalendar')} class="cfg pseudobutton" onclick={(event) => modify(event, calendar)}><Icon icon={faGears} /></span>
+      <button type="button" class="cfg" title={t('labels.modifycalendar')} aria-label={t('labels.modifycalendar')} onclick={() => onmodify(calendar)}>
+        <Icon icon={faGears} />
+      </button>
     {/if}
   </li>
 {/snippet}
@@ -75,45 +72,46 @@
   </div>
 {/if}
 
-<article class="block calendar_list" id="own_calendar_list">
-  <header><h3>{t('labels.calendars')}</h3></header>
+<section class="block calendar_list" id="own_calendar_list" aria-labelledby="own_calendar_list_title">
+  <header>
+    <h3 id="own_calendar_list_title">{t('labels.calendars')}</h3>
+    {#if !readOnly}
+      <button type="button" id="calendar_add" class="icon-button" title={t('labels.create_calendar')} aria-label={t('labels.create_calendar')} onclick={oncreatecalendar}>
+        <Icon icon={faPlus} />
+      </button>
+    {/if}
+  </header>
   <ul>
     {#each own as calendar (calendar.calendar)}{@render entry(calendar)}{/each}
   </ul>
-  {#if !readOnly}
-    <div class="buttons">
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <span title={t('labels.create_calendar')} id="calendar_add" class="pseudobutton" onclick={oncreatecalendar}><Icon icon={faPlus} /></span>
-    </div>
-  {/if}
-</article>
+</section>
 
 {#if shared.length > 0}
-  <article class="block calendar_list shared_calendars" id="shared_calendar_list">
-    <header><h3>{t('labels.shared_calendars')}</h3></header>
+  <section class="block calendar_list shared_calendars" id="shared_calendar_list" aria-labelledby="shared_calendar_list_title">
+    <header>
+      <h3 id="shared_calendar_list_title">{t('labels.shared_calendars')}</h3>
+      <button type="button" id="toggle_all_shared_calendars" class="icon-button" title={t('labels.toggleallcalendars')} aria-label={t('labels.toggleallcalendars')} onclick={toggleShared}>
+        <Icon icon={sharedShown ? faEyeSlash : faEye} />
+      </button>
+    </header>
     <ul>
       {#each shared as calendar (calendar.calendar)}{@render entry(calendar)}{/each}
     </ul>
-    <div class="buttons">
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <span id="toggle_all_shared_calendars" class="pseudobutton" title={t('labels.toggleallcalendars')} onclick={toggleShared}>
-        <Icon icon={sharedShown ? faEyeSlash : faEye} class="icon-lg" />
-      </span>
-    </div>
-  </article>
+  </section>
 {/if}
 
 {#if config.enable_calendar_subscriptions}
-  <article class="block calendar_list subscribed_calendars" id="subscribed_calendar_list">
-    <header><h3>{t('labels.subscribed_calendars')}</h3></header>
+  <section class="block calendar_list subscribed_calendars" id="subscribed_calendar_list" aria-labelledby="subscribed_calendar_list_title">
+    <header>
+      <h3 id="subscribed_calendar_list_title">{t('labels.subscribed_calendars')}</h3>
+      {#if !readOnly}
+        <button type="button" id="calendar_subscribe" class="icon-button" title={t('labels.subscribe_ical')} aria-label={t('labels.subscribe_ical')} onclick={onsubscribe}>
+          <Icon icon={faPlus} />
+        </button>
+      {/if}
+    </header>
     <ul>
       {#each subscribed as calendar (calendar.calendar)}{@render entry(calendar)}{/each}
     </ul>
-    {#if !readOnly}
-      <div class="buttons">
-        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <span title={t('labels.subscribe_ical')} id="calendar_subscribe" class="pseudobutton" onclick={onsubscribe}><Icon icon={faPlus} /></span>
-      </div>
-    {/if}
-  </article>
+  </section>
 {/if}
