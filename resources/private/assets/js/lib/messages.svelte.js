@@ -1,8 +1,22 @@
-// Messages for the user in the top right corner (Messages.svelte), like the
-// old freeow plugin: errors stay 3 seconds, success messages 2 seconds,
-// hovering keeps a message, a click (or its close button) closes it.
+// Messages for the user in the top right corner (Messages.svelte). Success
+// messages close after 5 seconds, hovering keeps them. Errors stay until they
+// are clicked (or their close button), so they are not missed. In kiosk mode
+// nobody closes them, so they close after 15 seconds there. An error that is
+// already shown is not added again (for example when the auto-refresh fails
+// every 5 minutes).
 
-const DELAY = { error: 3000, success: 2000 };
+const SUCCESS_DELAY = 5000;
+const KIOSK_ERROR_DELAY = 15000;
+
+let kioskMode = false;
+
+/**
+ * Kiosk mode changes how long errors are shown (see showMessage())
+ * @param {boolean} kiosk
+ */
+export function setKioskMode(kiosk) {
+  kioskMode = kiosk;
+}
 
 let nextId = 1;
 
@@ -14,15 +28,26 @@ export const messages = $state([]);
  * @param {string} type "error" or "success"
  */
 export function showMessage(title, message, type = 'error') {
+  if (type === 'error' && messages.some((item) => item.type === 'error' && item.title === title && item.message === message)) {
+    return;
+  }
+
   const entry = { id: nextId++, title, message, type, keep: false };
   // Newest on top
   messages.unshift(entry);
+  // Errors stay until closed, in kiosk mode nobody closes them
+  if (type === 'error' && !kioskMode) {
+    return;
+  }
+
+  const delay = type === 'error' ? KIOSK_ERROR_DELAY : SUCCESS_DELAY;
+
   setTimeout(() => {
     const current = messages.find((item) => item.id === entry.id);
     if (current && !current.keep) {
       closeMessage(entry.id);
     }
-  }, DELAY[type] ?? DELAY.error);
+  }, delay);
 }
 
 export function closeMessage(id) {

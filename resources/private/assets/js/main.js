@@ -6,6 +6,7 @@ import { loadConfig } from './lib/config.js';
 import { loadTranslations } from './lib/i18n.js';
 import { loadCalendars } from './lib/calendars.svelte.js';
 import { isLoading } from './lib/loading.js';
+import { setKioskMode } from './lib/messages.svelte.js';
 import { sessionExpired } from './lib/session.js';
 import { duplicateEvent } from './lib/eventForm.js';
 import { restoreSidebarState } from './lib/sidebarToggle.js';
@@ -40,6 +41,7 @@ async function start() {
     return;
   }
 
+  setKioskMode(config.calendar_kiosk_mode === true);
   mount(Messages, { target: document.body });
 
   // Dialogs
