@@ -282,6 +282,16 @@
 
   function jumpToDate() {
     datePicker.value = wallString(ec.getOption('date'), true);
+    // Over the button, so the browser opens the picker next to it
+    const button = container.querySelector('.ec-jumpToDate');
+    if (button) {
+      const box = button.getBoundingClientRect();
+      const origin = container.getBoundingClientRect();
+      datePicker.style.top = box.top - origin.top + 'px';
+      datePicker.style.left = box.left - origin.left + 'px';
+      datePicker.style.width = box.width + 'px';
+      datePicker.style.height = box.height + 'px';
+    }
     datePicker.showPicker?.();
   }
 
@@ -416,16 +426,19 @@
     position: relative;
   }
 
-  /* Native date picker of the "jump to date" button, not shown itself */
+  /* Native date picker of the "jump to date" button, not shown itself.
+     jumpToDate() puts it over the button. */
   .jump-to-date {
     position: absolute;
     top: 0;
-    left: 50%;
+    left: 0;
     width: 0;
     height: 0;
+    margin: 0;
     border: 0;
     padding: 0;
     opacity: 0;
+    pointer-events: none;
   }
 
   /* Day headers of the week view switch to that day */
