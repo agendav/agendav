@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Default view',
 
     'labels.toggleallcalendars' => 'Show/hide all',
+    'labels.toggle_sidebar' => 'Zobraziť/skryť bočný panel',
 
     'labels.minutes' => 'Minúty',
     'labels.hours' => 'Hodiny',

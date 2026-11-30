@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => '默认视图',
 
     'labels.toggleallcalendars' => '显示/隐藏所有日历',
+    'labels.toggle_sidebar' => '显示/隐藏侧边栏',
 
     'labels.minutes' => '分钟',
     'labels.hours' => '小时',

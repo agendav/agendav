@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Default view',
 
     'labels.toggleallcalendars' => '全て 表示/非表示',
+    'labels.toggle_sidebar' => 'サイドバーの表示/非表示',
 
     'labels.minutes' => '分',
     'labels.hours' => '時間',

@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Default view',
 
     'labels.toggleallcalendars' => 'Show/hide all',
+    'labels.toggle_sidebar' => 'Oldalsáv megjelenítése/elrejtése',
 
     'labels.minutes' => 'minutes',
     'labels.hours' => 'hours',

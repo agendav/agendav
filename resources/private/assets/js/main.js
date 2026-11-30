@@ -8,6 +8,7 @@ import { loadCalendars } from './lib/calendars.svelte.js';
 import { isLoading } from './lib/loading.js';
 import { sessionExpired } from './lib/session.js';
 import { duplicateEvent } from './lib/eventForm.js';
+import { restoreSidebarState } from './lib/sidebarToggle.js';
 import Messages from './components/Messages.svelte';
 import Sidebar from './components/Sidebar.svelte';
 import Calendar from './components/Calendar.svelte';
@@ -26,6 +27,8 @@ const KEEPALIVE_INTERVAL = 60 * 1000;
 const AUTO_REFRESH_INTERVAL = 5 * 60 * 1000;
 
 async function start() {
+  restoreSidebarState();
+
   let config;
   let preferences;
   try {

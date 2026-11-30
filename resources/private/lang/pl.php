@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Default view',
 
     'labels.toggleallcalendars' => 'Pokaż/ukryj wszystkie',
+    'labels.toggle_sidebar' => 'Pokaż/ukryj pasek boczny',
 
     'labels.minutes' => 'minuty',
     'labels.hours' => 'godziny',

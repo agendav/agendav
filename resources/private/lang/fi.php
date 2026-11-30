@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Oletusnäkymä',
 
     'labels.toggleallcalendars' => 'Näytä/piilota kaikki',
+    'labels.toggle_sidebar' => 'Näytä/piilota sivupalkki',
 
     'labels.minutes' => 'minuuttia',
     'labels.hours' => 'tuntia',

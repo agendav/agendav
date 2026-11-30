@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Default view',
 
     'labels.toggleallcalendars' => 'Visa/dölj alla',
+    'labels.toggle_sidebar' => 'Visa/dölj sidofält',
 
     'labels.minutes' => 'minuter',
     'labels.hours' => 'timmar',

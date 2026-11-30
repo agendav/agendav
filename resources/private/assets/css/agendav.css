@@ -132,6 +132,41 @@
   min-width: 0;
 }
 
+/*
+ * Wide screens: the sidebar can be folded
+ */
+@media (min-width: 768px) {
+  #sidebar {
+    overflow: hidden;
+    transition: flex-basis 0.25s ease;
+  }
+
+  #sidebar > * {
+    width: 200px;
+  }
+
+  .sidebar-hidden #sidebar {
+    flex-basis: 2.5rem;
+  }
+
+  #sidebar :is(#shortcut_add_event, .calendar_list, #usermenu, #footer) {
+    transition: opacity 0.25s ease;
+  }
+
+  .sidebar-hidden #sidebar :is(#shortcut_add_event, .calendar_list, #usermenu, #footer) {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0s 0.25s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #sidebar,
+  #sidebar * {
+    transition: none !important;
+  }
+}
+
 #content {
   flex: 1;
   min-width: 0;
@@ -151,6 +186,10 @@
   #sidebar {
     flex: none;
   }
+
+  #sidebar_toggle {
+    display: none;
+  }
 }
 
 /* Kiosk mode: only the calendar, with some space at the top (no navbar) */
@@ -167,8 +206,70 @@
   margin-bottom: calc(var(--pico-spacing) * 1.5);
 }
 
+/* Fold button and "Create event" in one row */
+#shortcuts {
+  display: flex;
+  gap: 0.5rem;
+}
+
+#shortcuts button {
+  margin: 0;
+}
+
+#sidebar_toggle {
+  --toggle-bg: #fff;
+  --toggle-border: oklch(87% 0 0);
+  --toggle-active-bg: oklch(92.2% 0 0);
+  --toggle-active-border: oklch(70.8% 0 0);
+  flex: none;
+  width: 2.5rem;
+  padding-right: 0;
+  padding-left: 0;
+  border: 1px solid var(--toggle-border);
+  border-radius: 0.25rem;
+  background-color: var(--toggle-bg);
+  /* Normal text color (Blades sets --pico-color to the button text color) */
+  color: inherit;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+[data-theme="dark"] #sidebar_toggle {
+  --toggle-bg: oklch(20.5% 0 0);
+  --toggle-border: oklch(37.1% 0 0);
+  --toggle-active-bg: oklch(26.9% 0 0);
+  --toggle-active-border: oklch(43.9% 0 0);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #sidebar_toggle {
+    --toggle-bg: oklch(20.5% 0 0);
+    --toggle-border: oklch(37.1% 0 0);
+    --toggle-active-bg: oklch(26.9% 0 0);
+    --toggle-active-border: oklch(43.9% 0 0);
+  }
+}
+
+#sidebar_toggle:hover,
+#sidebar_toggle:active,
+#sidebar_toggle[aria-expanded="false"] {
+  border-color: var(--toggle-active-border);
+  background-color: var(--toggle-active-bg);
+  color: inherit;
+}
+
+#sidebar_toggle:focus {
+  box-shadow: none;
+}
+
+#sidebar_toggle:focus-visible {
+  outline: var(--pico-outline-width) solid var(--pico-primary-focus);
+  outline-offset: -2px;
+}
+
 #shortcut_add_event {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 /* User name, preferences and log out at the bottom of the sidebar */

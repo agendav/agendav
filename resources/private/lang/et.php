@@ -142,6 +142,7 @@ $translations = [
     'labels.default_view' => 'Default view',
 
     'labels.toggleallcalendars' => 'Näita/peida kõiki',
+    'labels.toggle_sidebar' => 'Näita/peida külgriba',
 
     'labels.minutes' => 'minutit',
     'labels.hours' => 'tundi',
