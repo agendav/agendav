@@ -139,6 +139,9 @@
   #sidebar {
     overflow: hidden;
     transition: flex-basis 0.25s ease;
+    flex-basis: calc(200px + 2 * var(--pico-outline-width));
+    margin: calc(-1 * var(--pico-outline-width));
+    padding: var(--pico-outline-width);
   }
 
   #sidebar > * {
@@ -146,7 +149,7 @@
   }
 
   .sidebar-hidden #sidebar {
-    flex-basis: 2.5rem;
+    flex-basis: calc(2.5rem + 2 * var(--pico-outline-width));
   }
 
   #sidebar :is(#shortcut_add_event, .calendar_list, #usermenu, #footer) {
@@ -257,13 +260,8 @@
   color: inherit;
 }
 
-#sidebar_toggle:focus {
+#shortcuts button:focus:not(:focus-visible) {
   box-shadow: none;
-}
-
-#sidebar_toggle:focus-visible {
-  outline: var(--pico-outline-width) solid var(--pico-primary-focus);
-  outline-offset: -2px;
 }
 
 #shortcut_add_event {

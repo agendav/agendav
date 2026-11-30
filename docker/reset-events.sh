@@ -210,9 +210,8 @@ def event(calendar, uid, summary, dtstart, dtend, extra=None, alarm_minutes=None
   except urllib.error.HTTPError as e:
     print(f'  FAIL {calendar}/{uid} [HTTP {e.code}]', file=sys.stderr)
 
-# Calendars in the colors of the AgenDAV logo. "Default calendar" stays when
-# the events are cleared: create it if it was deleted, else set its color.
-mkcalendar('default', 'Default calendar', '#3B8BDA')
+# Recreate calendars in WCAG compliant colors of the AgenDAV logo
+mkcalendar('default', 'Default calendar', '#2A75BD')
 mkcalendar('work', 'Work', '#EB7C74')
 mkcalendar('birthdays', 'Birthdays', '#84D67D')
 

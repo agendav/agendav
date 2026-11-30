@@ -25,10 +25,10 @@
   <form method="post" action="{{ url_for('login') }}">
     <input type="hidden" name="_token" value="{{ csrf_token.getValue() }}">
     <label for="user">{% trans %}labels.username{% endtrans %}</label>
-    <input name="user" id="user" type="text" autofocus="autofocus" required>
+    <input name="user" id="user" type="text" autocomplete="username" autofocus="autofocus" required>
 
     <label for="password">{% trans %}labels.password{% endtrans %}</label>
-    <input name="password" id="password" type="password" required>
+    <input name="password" id="password" type="password" autocomplete="current-password" required>
 
     <input name="login" value="{% trans %}labels.login{% endtrans %}" type="submit">
   </form>
