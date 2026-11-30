@@ -270,9 +270,25 @@
 }
 
 /* Login */
+.login {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+}
+
 .loginform {
-  max-width: 430px;
-  margin: 5% auto;
+  width: 100%;
+  max-width: 400px;
+}
+
+.loginform h1 {
+  margin-bottom: 0;
+  text-align: center;
+}
+
+.loginform #logo img {
+  height: 2.5rem;
 }
 
 /* Preferences */
