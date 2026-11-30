@@ -38,6 +38,32 @@
   // Preference value -> view
   const VIEWS = { month: 'dayGridMonth', week: 'timeGridWeek', day: 'timeGridDay', list: 'listCustom' };
 
+  // Swipe over the calendar: to the next or previous period, like the arrow
+  // buttons. Only a clear horizontal movement counts, so scrolling still works.
+  const SWIPE_MIN = 50;
+  let swipeStart = null;
+
+  function onTouchStart(event) {
+    swipeStart = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+  }
+
+  function onTouchEnd(event) {
+    if (!swipeStart || kiosk || calendarList.empty) {
+      return;
+    }
+    const dx = event.changedTouches[0].clientX - swipeStart.x;
+    const dy = event.changedTouches[0].clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * 2) {
+      return;
+    }
+    if (dx < 0) {
+      ec.next();
+    } else {
+      ec.prev();
+    }
+  }
+
   let ec = $state();
   let datePicker = $state();
   let container = $state();
@@ -426,6 +452,8 @@
   class:ec-auto-dark={preferences.color_scheme === 'auto'}
   class:kiosk
   onclick={onContainerClick}
+  ontouchstart={onTouchStart}
+  ontouchend={onTouchEnd}
 >
   <Calendar bind:this={ec} plugins={[DayGrid, TimeGrid, List, Interaction]} {options} />
   {#if calendarList.empty}
@@ -452,6 +480,11 @@
 <style>
   .calendar {
     position: relative;
+  }
+
+  .calendar,
+  .calendar :global(*) {
+    touch-action: pan-y pinch-zoom;
   }
 
   /* Native date picker of the "jump to date" button, not shown itself.
