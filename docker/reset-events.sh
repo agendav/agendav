@@ -36,11 +36,13 @@ else
   echo "==> using existing config/settings.php"
 fi
 
-CAL_BASE="http://127.0.0.1:8081/dav.php/calendars/test/default"
+# Calendar home of the test user: exists as long as the user exists, also
+# without any calendar
+CAL_HOME="http://127.0.0.1:8081/dav.php/calendars/test"
 
 # ----- ensure Baikal test user exists -----
 STATUS=$(curl -s -o /dev/null -w '%{http_code}' -u test:test \
-  -X PROPFIND -H 'Depth: 0' "$CAL_BASE/" 2>/dev/null || echo 000)
+  -X PROPFIND -H 'Depth: 0' "$CAL_HOME/" 2>/dev/null || echo 000)
 
 if [[ "$STATUS" != "207" ]]; then
   echo "==> Baikal test user not found (HTTP $STATUS) - creating"
@@ -166,19 +168,22 @@ def request(method, url, body, content_type):
   req.add_header('Authorization', 'Basic ' + base64.b64encode(b'test:test').decode())
   urllib.request.urlopen(req)
 
-def mkcalendar(uri, name, color):
+def mkcalendar(uri, name, color=None):
+  color_prop = f'<A:calendar-color>{color}</A:calendar-color>' if color else ''
   body = f"""<?xml version="1.0" encoding="utf-8"?>
 <C:mkcalendar xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:A="http://apple.com/ns/ical/">
   <D:set><D:prop>
     <D:displayname>{name}</D:displayname>
-    <A:calendar-color>{color}</A:calendar-color>
+    {color_prop}
   </D:prop></D:set>
 </C:mkcalendar>"""
   try:
     request('MKCALENDAR', f'http://127.0.0.1:8081/dav.php/calendars/test/{uri}/', body.encode('utf-8'), 'application/xml; charset=utf-8')
     print(f'  MKCALENDAR {uri}')
   except urllib.error.HTTPError as e:
-    print(f'  FAIL calendar {uri} [HTTP {e.code}]', file=sys.stderr)
+    # 405: the calendar exists already
+    if e.code != 405:
+      print(f'  FAIL calendar {uri} [HTTP {e.code}]', file=sys.stderr)
 
 def put(uid, content, calendar):
   url = f'http://127.0.0.1:8081/dav.php/calendars/test/{calendar}/{uid}.ics'
@@ -187,6 +192,10 @@ def put(uid, content, calendar):
     print(f'  PUT {calendar}/{uid}')
   except urllib.error.HTTPError as e:
     print(f'  FAIL {calendar}/{uid} [HTTP {e.code}]', file=sys.stderr)
+
+# "Default calendar" stays when the events are cleared, create it if it was
+# deleted (without a color, like the one of a new Baikal user)
+mkcalendar('default', 'Default calendar')
 
 # Calendars next to "Default calendar", each in its own color
 mkcalendar('work', 'Work', '#3F51B5')
