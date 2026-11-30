@@ -10,6 +10,28 @@
  */
 
 /*
+ * Primary color (main buttons, links, checked fields, focus): violet instead
+ * of the blue of Blades, from the violet scale of Radix Colors
+ * (https://www.radix-ui.com/colors). It differs from the calendar colors of
+ * the events and from red (delete, errors) and green (success). White text
+ * on the buttons has a contrast of 5.4:1, links in dark mode use a light
+ * violet (8.6:1), the focus ring 3:1 or more.
+ */
+:root {
+  --pico-primary: light-dark(#6550b9, #baa7ff);
+  --pico-primary-background: #6e56cf;
+  --pico-primary-border: var(--pico-primary-background);
+  --pico-primary-underline: light-dark(#6550b980, #baa7ff80);
+  --pico-primary-hover: light-dark(#2f265f, #e2ddfe);
+  --pico-primary-hover-background: #654dc4;
+  --pico-primary-hover-border: var(--pico-primary-hover-background);
+  --pico-primary-hover-underline: var(--pico-primary-hover);
+  --pico-primary-focus: light-dark(#8e7ae0, #7d66d9);
+  --pico-primary-inverse: #fff;
+  --pico-text-selection-color: light-dark(#6e56cf40, #baa7ff30);
+}
+
+/*
  * The calendar (vkurko/calendar) renders article, nav, header, h2 and button
  * elements with its own styles. Blades styles these elements as well (cards,
  * big headings, filled buttons), so undo Blades inside the calendar: this
