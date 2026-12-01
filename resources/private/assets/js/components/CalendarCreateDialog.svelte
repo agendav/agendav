@@ -40,7 +40,9 @@
     try {
       const data = { displayname, calendar_color: color, is_subscribed: subscribe };
       if (subscribe) {
-        data.url = url;
+        // webcal:// is the same feed over https (links of Apple, Google, …),
+        // the server only accepts http and https
+        data.url = url.replace(/^webcal:\/\//, 'https://');
       }
       await post('calendars/create', data);
       loadCalendars();
@@ -70,7 +72,18 @@
     {#if subscribe}
       <label>
         {t('labels.url')}
-        <input name="url" type="url" maxlength="255" required bind:value={url} />
+        <!-- Only http(s) and webcal feeds: no local files, ftp, … -->
+        <input
+          name="url"
+          type="url"
+          maxlength="255"
+          required
+          pattern="(https?|webcal)://.+"
+          title={t('labels.feed_url_hint')}
+          aria-describedby="calendar-create-url-hint"
+          bind:value={url}
+        />
+        <small id="calendar-create-url-hint">{t('labels.feed_url_hint')}</small>
       </label>
     {/if}
   </form>

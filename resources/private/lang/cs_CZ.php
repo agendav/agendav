@@ -109,6 +109,7 @@ $translations = [
     'labels.close' => 'Close',
     'labels.save' => 'Save',
     'labels.more_details' => 'Další podrobnosti',
+    'labels.feed_url_hint' => 'Adresa kalendářového kanálu .ics, začínající http://, https:// nebo webcal://',
     'labels.create' => 'Create',
     'labels.login' => 'Log in',
     'labels.logout' => 'Log out',

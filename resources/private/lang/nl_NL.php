@@ -109,6 +109,7 @@ $translations = [
     'labels.close' => 'Sluiten',
     'labels.save' => 'Opslaan',
     'labels.more_details' => 'Meer details',
+    'labels.feed_url_hint' => 'Adres van een .ics-agendafeed, beginnend met http://, https:// of webcal://',
     'labels.create' => 'Aanmaken',
     'labels.login' => 'Inloggen',
     'labels.logout' => 'Uitloggen',

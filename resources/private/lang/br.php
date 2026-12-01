@@ -109,6 +109,7 @@ $translations = [
     'labels.close' => 'Serriñ',
     'labels.save' => 'Saveteiñ',
     'labels.more_details' => 'Muioc\'h a vunudoù',
+    'labels.feed_url_hint' => 'Chomlec\'h ur gwazhlenn deiziadur .ics, o kregiñ gant http://, https:// pe webcal://',
     'labels.create' => 'Krouiñ',
     'labels.login' => 'Kennaskañ',
     'labels.logout' => 'Digennaskañ',

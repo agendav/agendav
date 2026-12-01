@@ -109,6 +109,7 @@ $translations = [
     'labels.close' => 'Закрыть',
     'labels.save' => 'Сохранить',
     'labels.more_details' => 'Подробнее',
+    'labels.feed_url_hint' => 'Адрес календарной ленты .ics, начинающийся с http://, https:// или webcal://',
     'labels.create' => 'Создать',
     'labels.login' => 'Войти',
     'labels.logout' => 'Выход',

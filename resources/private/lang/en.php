@@ -113,6 +113,7 @@ $translations = [
     'labels.close' => 'Close',
     'labels.save' => 'Save',
     'labels.more_details' => 'More details',
+    'labels.feed_url_hint' => 'Address of an .ics calendar feed, starting with http://, https:// or webcal://',
     'labels.create' => 'Create',
     'labels.create_calendar' => 'Create new calendar',
     'labels.subscribe' => 'Subscribe',

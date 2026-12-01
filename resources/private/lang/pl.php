@@ -109,6 +109,7 @@ $translations = [
     'labels.close' => 'Zamknij',
     'labels.save' => 'Zapisz',
     'labels.more_details' => 'Więcej szczegółów',
+    'labels.feed_url_hint' => 'Adres kanału kalendarza .ics, zaczynający się od http://, https:// lub webcal://',
     'labels.create' => 'Stwórz',
     'labels.login' => 'Zaloguj',
     'labels.logout' => 'Wyloguj',

@@ -109,6 +109,7 @@ $translations = [
     'labels.close' => 'Kapat',
     'labels.save' => 'Kaydet',
     'labels.more_details' => 'Daha fazla ayrıntı',
+    'labels.feed_url_hint' => 'http://, https:// veya webcal:// ile başlayan bir .ics takvim akışının adresi',
     'labels.create' => 'Oluştur',
     'labels.login' => 'Giriş Yap',
     'labels.logout' => 'Çıkış',

@@ -109,6 +109,7 @@ $translations = [
     'labels.close' => 'Stäng',
     'labels.save' => 'Spara',
     'labels.more_details' => 'Fler detaljer',
+    'labels.feed_url_hint' => 'Adress till ett .ics-kalenderflöde, som börjar med http://, https:// eller webcal://',
     'labels.create' => 'Skapa',
     'labels.login' => 'Logga in',
     'labels.logout' => 'Logga ut',

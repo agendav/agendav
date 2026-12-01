@@ -182,6 +182,8 @@ class ApiTest extends TestCase
                 'color too short' => ['calendar_color' => '#12345'],
                 'subscribed not boolean' => ['is_subscribed' => 'maybe'],
                 'subscription without http' => ['is_subscribed' => 'true', 'url' => 'ftp://example.com/cal.ics'],
+                'subscription to a local file' => ['is_subscribed' => 'true', 'url' => 'file:///etc/passwd'],
+                'subscription without host' => ['is_subscribed' => 'true', 'url' => 'http:cal.ics'],
                 'subscription without url' => ['is_subscribed' => 'true'],
             ],
             'calendar save' => [

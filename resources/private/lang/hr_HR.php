@@ -109,6 +109,7 @@ $translations = [
     'labels.close' => 'Zatvori',
     'labels.save' => 'Spremi',
     'labels.more_details' => 'Više detalja',
+    'labels.feed_url_hint' => 'Adresa .ics kalendarskog feeda, počinje s http://, https:// ili webcal://',
     'labels.create' => 'Kreiraj',
     'labels.login' => 'Prijava',
     'labels.logout' => 'Odjava',

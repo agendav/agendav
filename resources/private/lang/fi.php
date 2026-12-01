@@ -109,6 +109,7 @@ $translations = [
     'labels.close' => 'Sulje',
     'labels.save' => 'Tallenna',
     'labels.more_details' => 'Lisää tietoja',
+    'labels.feed_url_hint' => '.ics-kalenterisyötteen osoite, joka alkaa http://, https:// tai webcal://',
     'labels.create' => 'Luo',
     'labels.login' => 'Kirjaudu',
     'labels.logout' => 'Kirjaudu ulos',

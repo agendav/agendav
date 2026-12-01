@@ -109,6 +109,7 @@ $translations = [
     'labels.close' => '閉じる',
     'labels.save' => '保存',
     'labels.more_details' => '詳細',
+    'labels.feed_url_hint' => 'http://、https:// または webcal:// で始まる .ics カレンダーフィードのアドレス',
     'labels.create' => '作成',
     'labels.login' => 'ログイン',
     'labels.logout' => 'ログアウト',

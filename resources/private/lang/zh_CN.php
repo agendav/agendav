@@ -109,6 +109,7 @@ $translations = [
     'labels.close' => '关闭',
     'labels.save' => '保存',
     'labels.more_details' => '更多详情',
+    'labels.feed_url_hint' => '以 http://、https:// 或 webcal:// 开头的 .ics 日历订阅地址',
     'labels.create' => '创建',
     'labels.login' => '登录',
     'labels.logout' => '退出',

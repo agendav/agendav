@@ -41,10 +41,13 @@ class Create extends JSONController
             return false;
         }
 
-        // Subscriptions need an http(s) feed URL
+        // Subscriptions need an http(s) feed URL with a host, no local files,
+        // ftp or other schemes
         if ($this->parseBool($input->get('is_subscribed')) === true) {
             $url = $input->get('url');
-            return is_string($url) && in_array(parse_url($url, PHP_URL_SCHEME), Subscription::URL_SCHEMES, true);
+            return is_string($url)
+                && in_array(parse_url($url, PHP_URL_SCHEME), Subscription::URL_SCHEMES, true)
+                && is_string(parse_url($url, PHP_URL_HOST));
         }
         return true;
     }

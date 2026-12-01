@@ -109,6 +109,7 @@ $translations = [
     'labels.close' => 'Sule',
     'labels.save' => 'Salvesta',
     'labels.more_details' => 'Rohkem üksikasju',
+    'labels.feed_url_hint' => '.ics-kalendrivoo aadress, mis algab http://, https:// või webcal://',
     'labels.create' => 'Lisa',
     'labels.login' => 'Logi sisse',
     'labels.logout' => 'Logi välja',

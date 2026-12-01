@@ -109,6 +109,7 @@ $translations = [
     'labels.close' => 'Close',
     'labels.save' => 'Save',
     'labels.more_details' => 'További részletek',
+    'labels.feed_url_hint' => 'Egy .ics naptárcsatorna címe, http://, https:// vagy webcal:// kezdettel',
     'labels.create' => 'Create',
     'labels.login' => 'Log in',
     'labels.logout' => 'Log out',
