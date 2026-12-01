@@ -150,10 +150,16 @@ export function eventPayload(form, rrule, timeZone) {
 }
 
 /**
- * A copy of an event that is saved as a new event (like the old
- * duplicate_event_handler(): without id, uid, href, etag and repeat rule)
+ * Duplicates an event as a copy that is saved as a new event, without id,
+ * uid, href, etag and repeat rule.
+ * All-day events in the calendar end on the day after the last day (the
+ * end is exclusive, see RFC 5545). Therefor the copy here has to move
+ * back one day, else every copy is always one day longer than the previous one.
  */
 export function duplicateEvent(event) {
   const { id, uid, url, href, etag, rrule, recurrence_id, ...copy } = event;
+  if (copy.allDay === true && copy.end && copy.end > copy.start) {
+    copy.end = addDays(copy.end.slice(0, 10), -1);
+  }
   return copy;
 }

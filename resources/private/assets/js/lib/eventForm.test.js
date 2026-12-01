@@ -124,3 +124,17 @@ test('duplicateEvent: a new event without identity and repeat rule', () => {
   assert.deepEqual(copy, { title: 'T', calendar: '/c/' });
   assert.equal(prepareEvent({ ...copy, start: '2026-11-25T14:00:00+01:00' }, CONTEXT).isNew, true);
 });
+
+test('duplicateEvent: all-day events keep their days (#395)', () => {
+  // Three days, 1 to 3 December: the calendar ends on the 4th
+  const multi = prepareEvent(duplicateEvent({ id: 'a', allDay: true, start: '2026-12-01', end: '2026-12-04' }), CONTEXT);
+  assert.deepEqual([multi.startDate, multi.endDate], ['2026-12-01', '2026-12-03']);
+  // One day, with and without the end of the calendar
+  const one = prepareEvent(duplicateEvent({ id: 'b', allDay: true, start: '2026-12-01', end: '2026-12-02' }), CONTEXT);
+  assert.deepEqual([one.startDate, one.endDate], ['2026-12-01', '2026-12-01']);
+  const noEnd = prepareEvent(duplicateEvent({ id: 'c', allDay: true, start: '2026-12-01', end: null }), CONTEXT);
+  assert.deepEqual([noEnd.startDate, noEnd.endDate], ['2026-12-01', '2026-12-01']);
+  // Timed events are not changed
+  const timed = duplicateEvent({ id: 'd', allDay: false, start: '2026-12-01T10:00:00', end: '2026-12-01T11:00:00' });
+  assert.equal(timed.end, '2026-12-01T11:00:00');
+});
