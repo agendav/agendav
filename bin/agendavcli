@@ -15,11 +15,10 @@ if (!file_exists(__DIR__ . '/../config/settings.php')) {
 	exit(255);
 }
 
+$configLoader = new \AgenDAV\ConfigLoader(__DIR__ . '/../config');
 $builder = new ContainerBuilder();
 $builder->useAutowiring(true);
-$builder->addDefinitions(__DIR__ . '/../config/default.settings.php');
-$builder->addDefinitions(__DIR__ . '/../config/settings.php');
-$builder->addDefinitions(__DIR__ . '/../config/prod.php');
+$builder->addDefinitions($configLoader->load());
 $builder->addDefinitions(__DIR__ . '/../app/services.php');
 $builder->addDefinitions(['environment' => 'prod']);
 $container = $builder->build();

@@ -1,10 +1,20 @@
 <?php
 /**
- * Site configuration defaults.
+ * App configuration defaults.
  *
  * IMPORTANT: These are AgenDAV defaults. Do not change this file, apply your
- * changes to settings.php (which must also return an array of overrides).
+ * changes to settings.php. Copy the template file config/settings.php.template
+ * to config/settings.php and edit it as needed.
+ *
+ * NOTE: Some values change depending on the environment. Particularly:
+ * - debug
+ * - http.debug
+ * - log.level
+ * - twig.options
+ * - session.storage.options.cookie_secure
  */
+
+$isDevelopment = getenv('AGENDAV_ENVIRONMENT') === 'dev';
 
 return [
     // Site title
@@ -46,13 +56,65 @@ return [
     // 'csrf.secret' => 'change-me',
 
     // Languages
-    'languages' => require __DIR__ . '/languages.php',
+    'languages' => [
+        'br'    => 'Brezhoneg',
+        'ca'    => 'Català',
+        'de_DE' => 'Deutsch (Deutschland)',
+        'en'    => 'English',
+        'es_ES' => 'Español (España)',
+        'et'    => 'Eesti',
+        'fi'    => 'Suomi',
+        'fr_FR' => 'Français (France)',
+        'cs_CZ' => 'Čeština (Česká republika)',
+        'hr_HR' => 'Hrvatski (Hrvatska)',
+        'hu_HU' => 'Magyar (Magyarország)',
+        'it_IT' => 'Italiano (Italia)',
+        'ja_JP' => '日本語',
+        'nb_NO' => 'Norsk bokmål',
+        'nl_NL' => 'Nederlands (Nederland)',
+        'pl'    => 'Polski',
+        'pt_BR' => 'Português (Brasil)',
+        'pt_PT' => 'Português (Portugal)',
+        'ru_RU' => 'Русский (Россия)',
+        'sk'    => 'Slovenčina',
+        'sv_SE' => 'Svenska (Sverige)',
+        'tr'    => 'Türkçe',
+        'zh_CN' => '中文（简体）',
+    ],
+
+    // Debug mode (true in the development environment)
+    'debug' => $isDevelopment,
+
+    // Session parameters
+    'session.storage.options' => [
+        'name' => 'agendav_sess',
+        'cookie_lifetime' => 0,
+        'cookie_httponly' => true,
+        // HTTPS-only cookie. Set to false if AgenDAV is intentionally served
+        // over plain HTTP (not recommended). False in the development environment
+        'cookie_secure' => !$isDevelopment,
+        // Lax tolerates top-level navigations from third parties,
+        // but blocks cross-site form submissions and iframes
+        'cookie_samesite' => 'Lax',
+        // Refuse uninitialised session ids supplied by clients
+        'use_strict_mode' => 1,
+    ],
+
+    // Stylesheets and print stylesheets
+    'stylesheets' => ['agendav.css'],
+    'print.stylesheets' => ['agendav.print.css'],
+
+    // Additional JavaScript (calendar is always included)
+    'scripts' => [],
 
     // Twig templates path
     'twig.path' => [__DIR__ . '/../resources/private/templates'],
 
-    // Twig options (cache disabled in dev.php)
-    'twig.options' => ['cache' => __DIR__ . '/../var/cache/twig'],
+    // Twig options (no cache and debug on in the development environment)
+    'twig.options' => [
+        'cache' => $isDevelopment ? false : __DIR__ . '/../var/cache/twig',
+        'debug' => $isDevelopment,
+    ],
 
     // Log path
     'log.path' => __DIR__ . '/../var/log/',
@@ -61,8 +123,8 @@ return [
     // Set to 'php://stdout' to send logs to standard output in containers.
     'log.file' => '',
 
-    // Logging level
-    'log.level' => 'INFO',
+    // Logging level (DEBUG in the development environment)
+    'log.level' => $isDevelopment ? 'DEBUG' : 'INFO',
 
     // Internal URL used by AgenDAV to talk to the CalDAV server
     'caldav.baseurl' => 'http://localhost:81/',
@@ -191,8 +253,8 @@ return [
     'autologin.username' => '',
     'autologin.password' => '',
 
-    // HTTP debug logging
-    'http.debug' => false,
+    // HTTP debug logging (true in the development environment)
+    'http.debug' => $isDevelopment,
 
     // Session storage backend. 'pdo' uses the database (default); 'native' uses
     // PHP file sessions (useful on hosts where MariaDB GET_LOCK() is unavailable).

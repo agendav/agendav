@@ -30,11 +30,18 @@ enable the development environment just for some IPs. Example::
       SetEnvIf Remote_Addr ^1\.2\.3\.4$ AGENDAV_ENVIRONMENT=dev
    </Location>
 
-Then point your browser to ``http://your.agendav.host/``. A debugging
-toolbar will appear, logs will be more verbose and a new HTTP debug log will be
-generated.
+The development environment changes these defaults (listed at the top of
+``config/default.settings.php``), unless ``settings.php`` overrides them:
 
-Note that your application will be more slow and logs will grow really fast.
+- Error pages show the error details
+- The log level is ``DEBUG``
+- All requests to the CalDAV server and their responses are written to a
+  separate HTTP log (``http-YYYY-MM-DD.log`` in ``log.path``)
+- The Twig template cache is disabled
+
+Note that your application will be slower and logs will grow really fast. The
+HTTP log contains the calendar data of your users, so delete it when you are
+done.
 
 Calendars not loading behind Apache with mod_proxy_fcgi
 -------------------------------------------------------

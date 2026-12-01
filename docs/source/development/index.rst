@@ -36,7 +36,8 @@ On the first boot, Baikal is empty. Either:
   calendar.
 
 The ``AGENDAV_ENVIRONMENT=dev`` environment variable is already set on the ``web`` service, so
-AgenDAV runs against ``web/config/dev.php`` (Twig cache disabled, debug on).
+AgenDAV uses the development defaults from ``config/default.settings.php`` (Twig cache
+disabled, debug on).
 
 Stop and tear down::
 

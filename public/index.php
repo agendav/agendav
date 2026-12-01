@@ -36,12 +36,11 @@ if (!file_exists(__DIR__ . '/../config/settings.php')) {
     exit(255);
 }
 
-// Build the DI container by stacking definition files (later ones override earlier)
+// Build the DI container from the merged configuration and the services
+$configLoader = new \AgenDAV\ConfigLoader(__DIR__ . '/../config');
 $builder = new ContainerBuilder();
 $builder->useAutowiring(true);
-$builder->addDefinitions(__DIR__ . '/../config/default.settings.php');
-$builder->addDefinitions(__DIR__ . '/../config/settings.php');
-$builder->addDefinitions(__DIR__ . '/../config/' . $environment . '.php');
+$builder->addDefinitions($configLoader->load());
 $builder->addDefinitions(__DIR__ . '/../app/services.php');
 $builder->addDefinitions(['environment' => $environment]);
 $container = $builder->build();

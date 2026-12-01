@@ -11,12 +11,6 @@ settings:
       target: app/
     - source: config/default.settings.php
       target: config/default.settings.php
-    - source: config/dev.php
-      target: config/dev.php
-    - source: config/languages.php
-      target: config/languages.php
-    - source: config/prod.php
-      target: config/prod.php
     - source: migrations.yml
       target: migrations.yml
     - source: public/

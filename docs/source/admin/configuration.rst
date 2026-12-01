@@ -18,6 +18,11 @@ All available settings with full documentation are listed in
 ``default.settings.php``. Do not modify ``default.settings.php`` - it is
 overwritten on upgrades.
 
+``settings.php`` is merged over the defaults. Nested settings with named keys
+(like ``session.storage.options``) are merged key by key, so you only need the
+keys you change. Lists (like ``proxies`` or ``calendar.colors``) are replaced
+as a whole.
+
 .. confval:: site.title
 
    Title of every page
@@ -350,18 +355,15 @@ Sessions
 --------
 
 AgenDAV uses `php.ini session settings <http://php.net/session.configuration>`_. You can override
-most of them inside `settings.php` by using the `session.storage.options`. Just copy it from
-`prod.php` and set any parameters you wish.
+most of them inside `settings.php` by using the `session.storage.options`. Only set the keys
+you want to change, the other defaults from `default.settings.php` are kept.
 
 The following example makes sessions expire after 20 minutes of closing your browser in a low
 traffic instance::
 
-    $app['session.storage.options'] = [
-       'name' => 'agendav_sess',
-       'cookie_lifetime' => 0,
-       // Every request has 10% chance of triggering session GC
-       'gc_probability' => 1,
-       'gc_divisor' => 10,
-       'gc_maxlifetime' => 1200,
-       'lifetime' => 1200,
-    ];
+    'session.storage.options' => [
+        // Every request has 10% chance of triggering session GC
+        'gc_probability' => 1,
+        'gc_divisor' => 10,
+        'gc_maxlifetime' => 1200,
+    ],
