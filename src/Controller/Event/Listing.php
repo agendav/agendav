@@ -86,6 +86,12 @@ class Listing extends JSONController
         $start_string = $this->getTimeFilterDatestring($start);
         $end_string = $this->getTimeFilterDatestring($end);
 
+        // The events of each calendar are loaded in parallel requests. Save and
+        // close the session before fetching, its lock would make the requests
+        // wait for each other, for example for a slow subscription. The
+        // CalDAV client already has the credentials from the session.
+        $this->container->get('session')->save();
+
         $execution_fetch_start = microtime(true);
 
         if ($calendar->isSubscribed()) {

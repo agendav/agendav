@@ -625,6 +625,32 @@ class ApiTest extends TestCase
         $this->assertNotSame('', $response->getHeaderLine('X-Parse-Time'));
     }
 
+    public function testEventListingSavesSessionBeforeFetching()
+    {
+        $calls = [];
+        $session = $this->createMock(\Symfony\Component\HttpFoundation\Session\SessionInterface::class);
+        $session->method('save')->willReturnCallback(function () use (&$calls) {
+            $calls[] = 'save';
+        });
+        $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
+        $client->method('fetchObjectsOnCalendar')->willReturnCallback(function () use (&$calls) {
+            $calls[] = 'fetch';
+            return [];
+        });
+
+        (new Event\Listing($this->makeContainer($client, ['session' => $session])))->__invoke(
+            $this->makeRequest('GET', [
+                'calendar' => '/cal/',
+                'timezone' => 'Europe/Berlin',
+                'start' => '2026-11-01',
+                'end' => '2026-12-01',
+            ]),
+            $this->makeResponse()
+        );
+
+        $this->assertSame(['save', 'fetch'], $calls);
+    }
+
     public function testEventListingDeniedReturnsExceptionEnvelope()
     {
         $client = $this->createMock(\AgenDAV\CalDAV\Client::class);

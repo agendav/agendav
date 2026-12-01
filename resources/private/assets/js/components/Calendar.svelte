@@ -71,50 +71,103 @@
   // Events of the server per calendar and range: "url|start|end" -> events
   const cache = new Map();
 
-  /**
-   * Events of all shown calendars for the range the calendar needs
-   */
-  async function fetchEvents(fetchInfo) {
-    const start = wallString(fetchInfo.start, false);
-    const end = wallString(fetchInfo.end, false);
-    // Only the current range stays cached
+  // Late answers of an older load (other range, before refetch()) would
+  // replace newer events in vkurko/calendar, so they are dropped
+  let loadGeneration = 0;
+
+  const isSubscription = (calendar) => calendar.is_subscribed === true;
+
+  function refetch() {
+    loadGeneration++;
+    ec?.refetchEvents();
+  }
+
+  function isCurrentLoad(fetchInfo, startedIn) {
+    const view = ec.getView();
+    return startedIn === loadGeneration
+      && view.activeStart.getTime() === fetchInfo.start.getTime()
+      && view.activeEnd.getTime() === fetchInfo.end.getTime();
+  }
+
+  // Only the current range stays cached
+  function keepCacheFor(start, end) {
     for (const key of cache.keys()) {
       if (!key.endsWith('|' + start + '|' + end)) {
         cache.delete(key);
       }
     }
+  }
 
-    const shown = calendarList.calendars.filter((calendar) => !calendarList.hidden.includes(calendar.calendar));
-    const lists = await Promise.all(shown.map(async (calendar) => {
-      const key = calendar.calendar + '|' + start + '|' + end;
-      // The cache holds the request itself, so a second load at the same
-      // time waits for it instead of sending another one
-      if (!cache.has(key)) {
-        cache.set(key, get('events', { calendar: calendar.calendar, is_subscribed: calendar.is_subscribed, timezone: timeZone, start, end }));
-      }
-      const request = cache.get(key);
-      try {
-        return (await request).map((event) => toCalendarEvent(event, calendar));
-      } catch (error) {
-        // Two loads at the same time wait for the same request: only the
-        // first one reports its error
-        if (cache.get(key) !== request) {
-          return [];
-        }
-        cache.delete(key);
-        if (!(error instanceof ApiError)) {
-          throw error;
-        }
-        // Readable calendar whose events are not: warning on the calendar
-        if (error.status === 403) {
-          markWarning(calendar.calendar, t('labels.calendar_not_readable'));
-        } else {
-          showMessage(t('messages.error_interfacefailure'), t('messages.error_loadevents', { cal: calendar.calendar }));
-        }
+  function shownCalendars(filter) {
+    return calendarList.calendars.filter((calendar) => !calendarList.hidden.includes(calendar.calendar) && filter(calendar));
+  }
+
+  /**
+   * Events of one calendar for a range, [] if they can not be loaded
+   */
+  async function fetchCalendarEvents(calendar, start, end) {
+    const key = calendar.calendar + '|' + start + '|' + end;
+    // The cache holds the request itself, so a second load at the same
+    // time waits for it instead of sending another one
+    if (!cache.has(key)) {
+      cache.set(key, get('events', { calendar: calendar.calendar, is_subscribed: calendar.is_subscribed, timezone: timeZone, start, end }));
+    }
+    const request = cache.get(key);
+    try {
+      return (await request).map((event) => toCalendarEvent(event, calendar));
+    } catch (error) {
+      // Two loads at the same time wait for the same request: only the
+      // first one reports its error
+      if (cache.get(key) !== request) {
         return [];
       }
-    }));
-    return lists.flat();
+      cache.delete(key);
+      if (!(error instanceof ApiError)) {
+        throw error;
+      }
+      // Readable calendar whose events are not: warning on the calendar
+      if (error.status === 403) {
+        markWarning(calendar.calendar, t('labels.calendar_not_readable'));
+      } else {
+        showMessage(t('messages.error_interfacefailure'), t('messages.error_loadevents', { cal: calendar.calendar }));
+      }
+      return [];
+    }
+  }
+
+  /**
+   * Event source for the shown calendars that match the filter. The CalDAV
+   * calendars and the subscriptions are two sources, so the calendars show
+   * up together without waiting for the subscriptions, which can be slow
+   * (external feeds).
+   */
+  function eventSource(filter) {
+    return {
+      events: (fetchInfo, success, failure) => void fetchEvents(filter, fetchInfo, success, failure),
+    };
+  }
+
+  async function fetchEvents(filter, fetchInfo, success, failure) {
+    const startedIn = loadGeneration;
+    const start = wallString(fetchInfo.start, false);
+    const end = wallString(fetchInfo.end, false);
+    keepCacheFor(start, end);
+
+    let lists;
+    try {
+      lists = await Promise.all(shownCalendars(filter).map((calendar) => fetchCalendarEvents(calendar, start, end)));
+    } catch (error) {
+      // Unexpected error: failure() stops the loading indicator of
+      // vkurko/calendar, which waits for success() or failure()
+      failure(error);
+      throw error;
+    }
+
+    if (isCurrentLoad(fetchInfo, startedIn)) {
+      success(lists.flat());
+    } else {
+      failure();
+    }
   }
 
   /**
@@ -396,7 +449,11 @@
     noEventsContent: t('messages.no_events'),
     selectable: !readOnly && !kiosk,
     editable: !readOnly && !kiosk,
-    eventSources: [{ events: fetchEvents }, LITTLE_PORTAL],
+    eventSources: [
+      eventSource((calendar) => !isSubscription(calendar)),
+      eventSource(isSubscription),
+      LITTLE_PORTAL,
+    ],
     eventClick: kiosk ? undefined : onEventClick,
     select: onSelect,
     dateClick: readOnly || kiosk ? undefined : onDateClick,
@@ -412,7 +469,7 @@
   $effect(() => {
     calendarList.calendars;
     calendarList.hidden.length;
-    untrack(() => ec?.refetchEvents());
+    untrack(() => refetch());
   });
 
   // A dialog changed events of some calendars
@@ -427,7 +484,7 @@
           cache.delete(key);
         }
       }
-      ec?.refetchEvents();
+      refetch();
     });
   });
 

@@ -369,7 +369,11 @@ return [
         return new \AgenDAV\CalDAV\Client(
             $c->get('http.client'),
             $c->get('xml.toolkit'),
-            $c->get('event.parser')
+            $c->get('event.parser'),
+            [
+                'connect_timeout' => $c->get('caldav.connect.timeout'),
+                'timeout' => $c->get('caldav.response.timeout'),
+            ]
         );
     },
 

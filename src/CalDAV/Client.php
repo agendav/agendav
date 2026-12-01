@@ -39,20 +39,26 @@ class Client
     /** @type \AgenDAV\Event\Parser Event parser */
     protected $event_parser;
 
+    /** @type array Guzzle options for subscribed calendar feeds (timeouts) */
+    protected $feed_options;
 
     /**
     * @param \AgenDAV\Http\Client $http_client
     * @param \AgenDAV\XML\Toolkit $xml_toolkit
     * @param \AgenDAV\Event\Parser $event_parser
+    * @param array $feed_options Guzzle options for subscribed calendar feeds,
+    *   for example ['connect_timeout' => 10, 'timeout' => 30]
     */
     public function __construct(
         \AgenDAV\Http\Client $http_client,
         \AgenDAV\XML\Toolkit $xml_toolkit,
-        \AgenDAV\Event\Parser $event_parser
+        \AgenDAV\Event\Parser $event_parser,
+        array $feed_options = []
     ) {
         $this->http_client = $http_client;
         $this->xml_toolkit = $xml_toolkit;
         $this->event_parser = $event_parser;
+        $this->feed_options = $feed_options;
     }
 
     /**
@@ -495,7 +501,7 @@ class Client
     {
         // Use a plain client without CalDAV credentials to avoid leaking
         // the user's password to external ICS feed hosts.
-        $response = (new \GuzzleHttp\Client())->request('GET', $url);
+        $response = (new \GuzzleHttp\Client($this->feed_options))->request('GET', $url);
 
         $contents = (string)$response->getBody();
 

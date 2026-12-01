@@ -77,11 +77,13 @@ return [
     // The calendar path sent by the CalDAV server is added to it
     'caldav.baseurl.public' => 'https://caldav.server.com',
 
-    // Connection timeout for CalDAV requests (default: wait forever)
-    'caldav.connect.timeout' => 0,
+    // Connection timeout in seconds for CalDAV requests and subscribed
+    // calendar feeds, 0 waits forever
+    'caldav.connect.timeout' => 10,
 
-    // Response timeout for CalDAV requests (default: wait forever)
-    'caldav.response.timeout' => 0,
+    // Timeout in seconds for the whole CalDAV request or subscribed calendar
+    // feed, including the response, 0 waits forever
+    'caldav.response.timeout' => 30,
 
     // Whether to verify the SSL certificate (default: true)
     'caldav.certificate.verify' => true,

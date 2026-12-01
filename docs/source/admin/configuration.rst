@@ -175,18 +175,18 @@ overwritten on upgrades.
 
 .. confval:: caldav.connect.timeout
 
-   Timeout in seconds for CalDAV connections. A value of 0 means to wait indefinitely, which is the
-   default behaviour.
+   Timeout in seconds for connections to the CalDAV server and to subscribed calendar feeds.
+   Defaults to 10. A value of 0 means to wait indefinitely.
 
-   Eample::
+   Example::
 
     // Timeout after 5 seconds if connection to the CalDAV server is not ready
     $app['caldav.connect.timeout'] = 5;
 
 .. confval:: caldav.response.timeout
 
-   Timeout in seconds while waiting for responses after a CalDAV request is sent. A value of 0 means
-   to wait indefinitely, which is the default behaviour.
+   Timeout in seconds for a whole request to the CalDAV server or to a subscribed calendar feed,
+   including the response. Defaults to 30. A value of 0 means to wait indefinitely.
 
    Example::
 
