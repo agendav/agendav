@@ -40,9 +40,9 @@ export function emptyRule() {
 /**
  * Builds the RRULE from the form state.
  *
- * "Repeat until" uses the start time of the event, like the old code. For
- * all-day events it is midnight of that date (the old code did this in the
- * browser's time zone, here it is the user's).
+ * "Repeat until" uses the start time of the event. For all-day events it
+ * is a date without time (RFC 5545), so it does not depend on the time zone.
+ * The end of all-day reminders in the calendar is the day after the last day.
  *
  * @param {object} rule Form state, see emptyRule()
  * @param {{allDay: boolean, startTime: string, timeZone: string}} event
@@ -70,11 +70,35 @@ export function buildRule(rule, { allDay, startTime, timeZone }) {
   if (rule.ends === 'after') {
     options.count = Number(rule.count);
   }
-  if (rule.ends === 'date' && rule.untilDate !== '') {
-    options.until = new Date(zonedToUtc(rule.untilDate, allDay ? '00:00' : startTime, timeZone));
+  if (rule.ends === 'date' && rule.untilDate !== '' && !allDay) {
+    options.until = new Date(zonedToUtc(rule.untilDate, startTime, timeZone));
   }
 
-  return new RRule(options).toString();
+  const result = new RRule(options).toString();
+  // rrule.js only writes date and time, so the date is added here
+  if (rule.ends === 'date' && rule.untilDate !== '' && allDay) {
+    return result + ';UNTIL=' + rule.untilDate.replaceAll('-', '');
+  }
+  return result;
+}
+
+/**
+ * Date of "repeat until" for the form. rrule.js reads a date without time
+ * (all-day events: "UNTIL=20261231") and a date with time ("UNTIL=20261231T130000Z")
+ * as the same kind of Date, so a date without time is taken from the text.
+ * A date with time is converted to the user's time zone.
+ *
+ * @param {string} rruleString The rule as text
+ * @param {Date} until UNTIL as rrule.js read it
+ * @param {string} timeZone
+ * @returns {string} "2026-12-31"
+ */
+function untilDate(rruleString, until, timeZone) {
+  const dateOnly = rruleString.match(/UNTIL=(\d{4})(\d{2})(\d{2})(;|$)/);
+  if (dateOnly) {
+    return dateOnly[1] + '-' + dateOnly[2] + '-' + dateOnly[3];
+  }
+  return zonedParts(until.toISOString(), timeZone).date;
 }
 
 /**
@@ -103,7 +127,7 @@ export function parseRule(rruleString, event) {
   }
   if (options.until) {
     rule.ends = 'date';
-    rule.untilDate = zonedParts(options.until.toISOString(), event.timeZone).date;
+    rule.untilDate = untilDate(rruleString, options.until, event.timeZone);
   }
   if (options.bymonthday) {
     rule.byMonthDay = [].concat(options.bymonthday)[0];
@@ -118,9 +142,13 @@ export function parseRule(rruleString, event) {
     }
   }
 
-  // Like the old form: compare the texts of the rebuilt and the original rule
+  // Like the old form: compare the texts of the rebuilt and the original rule.
+  // Without the end date: it is read above, and old all-day rules end with a
+  // time, which the rebuilt rule writes as a date.
+  const withoutUntil = (rrule) => rrule.replace(/;?UNTIL=[^;]*/, '');
   const rebuilt = buildRule(rule, event);
-  rule.reproducible = rebuilt !== '' && RRule.fromString(rebuilt).toText() === parsed.toText();
+  rule.reproducible = rebuilt !== ''
+    && RRule.fromString(withoutUntil(rebuilt)).toText() === RRule.fromString(withoutUntil(rruleString)).toText();
   return rule;
 }
 

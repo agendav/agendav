@@ -35,10 +35,14 @@ test('buildRule: ends after a number of times or on a date', () => {
     buildRule(rule({ frequency: 'weekly', ends: 'date', untilDate: '2026-12-31' }), BERLIN_TIMED),
     'RRULE:FREQ=WEEKLY;UNTIL=20261231T130000Z'
   );
-  // All-day events: midnight of the date in the user's time zone (old behavior)
+  // All-day events: a date without time, the same in every time zone (#394)
   assert.equal(
     buildRule(rule({ frequency: 'weekly', ends: 'date', untilDate: '2026-12-31' }), BERLIN_ALLDAY),
-    'RRULE:FREQ=WEEKLY;UNTIL=20261230T230000Z'
+    'RRULE:FREQ=WEEKLY;UNTIL=20261231'
+  );
+  assert.equal(
+    buildRule(rule({ frequency: 'weekly', ends: 'date', untilDate: '2026-12-31' }), { ...BERLIN_ALLDAY, timeZone: 'Pacific/Auckland' }),
+    'RRULE:FREQ=WEEKLY;UNTIL=20261231'
   );
   // No date chosen: no end
   assert.equal(buildRule(rule({ frequency: 'weekly', ends: 'date', untilDate: '' }), BERLIN_TIMED), 'RRULE:FREQ=WEEKLY');
@@ -52,7 +56,7 @@ test('parseRule: rules the form can show', () => {
     ['FREQ=MONTHLY;BYMONTHDAY=15', BERLIN_TIMED],
     ['FREQ=YEARLY;INTERVAL=3', BERLIN_TIMED],
     ['FREQ=WEEKLY;UNTIL=20261231T130000Z', BERLIN_TIMED],
-    ['FREQ=WEEKLY;UNTIL=20261230T230000Z', BERLIN_ALLDAY],
+    ['FREQ=WEEKLY;UNTIL=20261231', BERLIN_ALLDAY],
   ]) {
     const parsed = parseRule(rrule, event);
     assert.equal(parsed.reproducible, true, rrule);
@@ -63,7 +67,13 @@ test('parseRule: rules the form can show', () => {
     frequency: 'weekly', interval: 2, byDay: ['monday', 'wednesday'], byMonthDay: '', ends: 'never', count: 1, untilDate: '', reproducible: true,
   });
   assert.equal(parseRule('FREQ=WEEKLY;UNTIL=20261231T130000Z', BERLIN_TIMED).untilDate, '2026-12-31');
-  assert.equal(parseRule('FREQ=WEEKLY;UNTIL=20261230T230000Z', BERLIN_ALLDAY).untilDate, '2026-12-31');
+  assert.equal(parseRule('FREQ=WEEKLY;UNTIL=20261231', BERLIN_ALLDAY).untilDate, '2026-12-31');
+  // All-day rules of the old code (midnight in Berlin as UTC): the same date,
+  // still editable, saved as a date
+  const old = parseRule('FREQ=WEEKLY;UNTIL=20261230T230000Z', BERLIN_ALLDAY);
+  assert.equal(old.untilDate, '2026-12-31');
+  assert.equal(old.reproducible, true);
+  assert.equal(buildRule(old, BERLIN_ALLDAY), 'RRULE:FREQ=WEEKLY;UNTIL=20261231');
 });
 
 test('parseRule: rules the form can not show are not reproducible', () => {
