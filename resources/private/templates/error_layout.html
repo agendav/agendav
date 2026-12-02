@@ -1,17 +1,22 @@
 {% extends 'layout.html' %}
 
+{% block title %}{{ code }} - {{ title }}{% endblock %}
+
 {% block content %}
-<main class="container">
-  <h1>{{ title }}</h1>
+<nav class="navbar container-fluid">
+  <ul>
+    <li><a id="logo" href="{{ url_for('calendar') }}"><strong>{{ title }}</strong></a></li>
+  </ul>
+</nav>
 
+<main class="container errorpage">
   {% block message %}{% endblock %}
-
-  {% if error_id %}
-  <p>{% trans %}messages.error_id{% endtrans %}: <code>{{ error_id }}</code></p>
-  {% endif %}
+  <p class="error-meta">HTTP {{ code }}{% if error_id %} - {% trans %}messages.error_id{% endtrans %}: {{ error_id }}{% endif %}</p>
 
   {% if details %}
   <pre>{{ details|e }}</pre>
   {% endif %}
+
+  <a href="{{ url_for('calendar') }}" role="button">{% trans %}labels.back_to_calendar{% endtrans %}</a>
 </main>
 {% endblock %}

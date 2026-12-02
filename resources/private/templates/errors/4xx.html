@@ -1,7 +1,5 @@
 {% extends "error_layout.html" %}
 
 {% block message %}
-<div class="alert" role="alert">
-    <p>{% trans %}messages.request_error{% endtrans %} ({{ code }})</p>
-</div>
+<h1>{% trans %}messages.request_error{% endtrans %}</h1>
 {% endblock %}

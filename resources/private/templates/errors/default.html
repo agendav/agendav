@@ -1,5 +1,5 @@
-{% extends "layout.html" %}
+{% extends "error_layout.html" %}
 
-{% block content %}
-    An error occurred.
+{% block message %}
+<h1>{% trans %}messages.error_oops{% endtrans %}</h1>
 {% endblock %}

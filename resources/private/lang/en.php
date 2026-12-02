@@ -148,6 +148,7 @@ $translations = [
     'labels.preferences_new_events' => 'New events',
     'labels.preferences_language_and_region' => 'Language and region',
     'labels.return' => 'Return',
+    'labels.back_to_calendar' => 'Back to calendar',
     'labels.save_and_return' => 'Save and return to calendar',
     'labels.discard_changes' => 'Discard changes',
 

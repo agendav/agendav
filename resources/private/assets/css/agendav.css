@@ -73,7 +73,7 @@
   border: 0;
 }
 
-/* Error box (login, preferences, error pages) */
+/* Error box (login, preferences) */
 .alert {
   margin-bottom: var(--pico-spacing);
   padding: var(--pico-spacing);
@@ -477,6 +477,29 @@
 
 .loginform #logo img {
   height: 2.5rem;
+}
+
+/* Error pages: navbar with the site title, message in the content area */
+.errorpage {
+  max-width: 700px;
+  padding-top: calc(var(--pico-spacing) * 2);
+}
+
+.errorpage h1 {
+  margin-bottom: calc(var(--pico-spacing) / 4);
+}
+
+/* HTTP code and error ID in one muted line */
+.errorpage .error-meta {
+  margin-bottom: calc(var(--pico-spacing) * 1.5);
+  color: var(--pico-muted-color);
+}
+
+.errorpage pre {
+  margin-bottom: calc(var(--pico-spacing) * 1.5);
+  padding: var(--pico-spacing);
+  white-space: pre-wrap;
+  font-size: 0.875em;
 }
 
 /* Preferences */
