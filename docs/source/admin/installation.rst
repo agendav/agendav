@@ -200,9 +200,12 @@ assumes your web server runs as `www-data` user and `www-data` group::
 Configuration
 -------------
 
-A ready-to-edit template is provided at ``config/settings.template.php``. Copy it to
-``config/settings.php`` and adjust the values for your setup::
+Ready-to-edit templates are provided at ``config/settings.template.php`` (general
+settings of your organisation) and ``.env.template`` (secrets and per-server
+values, set them as environment variables or in a ``.env`` file). Copy them and
+adjust the values for your setup::
 
+  $ cp .env.template .env
   $ cp config/settings.template.php config/settings.php
 
 Then follow the :doc:`configuration` section for a description of every option.

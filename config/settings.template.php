@@ -5,6 +5,10 @@
  * Copy this file to settings.php and adjust the values for your setup.
  * Do not modify default.settings.php - it is overwritten on upgrades.
  *
+ * This file holds the general settings of your organisation, commit it to
+ * your own repository. Secrets and per-server values (database, CalDAV URLs,
+ * csrf.secret, autologin) belong in environment variables, see .env.template.
+ *
  * Only settings that differ from the defaults need to be included here.
  * See default.settings.php for the full list with documentation.
  */
@@ -14,68 +18,55 @@ return [
     // Site
     // ------------------------------------------------------------------
 
-    'site.title' => 'My Calendar',
+    // App title
+    'site.title' => 'Our Calendar',
+
+    // Site logo (stored in public/img)
+    // 'site.logo' => 'my_logo.svg',
+    // 'site.logo_dark' => 'my_logo_dark.svg',
 
     // ------------------------------------------------------------------
     // Database
     // ------------------------------------------------------------------
 
-    'db.options' => [
-        'driver'   => 'pdo_mysql',
-        'host'     => 'localhost',
-        'dbname'   => 'agendav',
-        'user'     => 'agendav',
-        'password' => 'change-me',
-        'charset'  => 'utf8mb4',
-    ],
-
-    // PostgreSQL example:
-    // 'db.options' => [
-    //     'driver'   => 'pdo_pgsql',
-    //     'host'     => 'localhost',
-    //     'dbname'   => 'agendav',
-    //     'user'     => 'agendav',
-    //     'password' => 'change-me',
-    // ],
-
-    // SQLite example (testing/single-user only):
-    // 'db.options' => [
-    //     'driver' => 'pdo_sqlite',
-    //     'path'   => __DIR__ . '/../database/agendav.sqlite',
-    // ],
-
-    // ------------------------------------------------------------------
-    // Security - REQUIRED: replace with a random string
-    // Generate with: php -r 'echo bin2hex(random_bytes(32))."\n";'
-    // ------------------------------------------------------------------
-
-    'csrf.secret' => 'replace-with-a-random-64-hex-character-string',
+    // The connection is set with the environment variables, see
+    // »AGENDAV_DB_*« in .env / .env.template. Examples for MySQL/MariaDB,
+    // PostgreSQL and SQLite are in the configuration docs (db.options).
 
     // ------------------------------------------------------------------
     // CalDAV server
     // ------------------------------------------------------------------
 
-    // Internal URL used by AgenDAV to talk to the CalDAV server
-    'caldav.baseurl' => 'http://localhost:5232/dav.php',
+    // URLs are merged with the environment variables,
+    // see »AGENDAV_CALDAV_*« in .env / .env.template
 
     // Authentication method: 'basic' or 'digest'
-    'caldav.authmethod' => 'basic',
+    // 'caldav.authmethod' => 'basic',
+
+    // ------------------------------------------------------------------
+    // Features
+    // ------------------------------------------------------------------
 
     // Whether to show CalDAV URLs to users
-    'caldav.publicurls' => true,
+    // 'caldav.publicurls' => true,
 
-    // If public CalDAV urls are enabled, this is the base URL shown to users.
-    // The calendar path sent by the CalDAV server
-    // (for example ``/dav.php/calendars/user/default/``) is added to it.
-    'caldav.baseurl.public' => 'https://caldav.example.com',
+    // Calendar sharing (deprecated - only works with DAViCal)
+    // 'calendar.sharing' => true,
+
+    // iCal feed subscriptions, the server fetches external feeds
+    // given by the users (SSRF risk, see default.settings.php)
+    // 'calendar.subscriptions' => true,
 
     // ------------------------------------------------------------------
-    // Locale defaults (users can override these in their preferences)
+    // User defaults (users can override these in their preferences)
     // ------------------------------------------------------------------
 
-    'defaults.timezone'   => 'Europe/Berlin',
-    'defaults.language'   => 'en',
-    'defaults.time_format' => '24',
-    'defaults.date_format' => 'dmy',
-    'defaults.weekstart'  => 1,
+    // 'defaults.color_scheme' => 'auto',
+
+    // 'defaults.timezone'   => 'Europe/Berlin',
+    // 'defaults.language'   => 'en',
+    // 'defaults.time_format' => '24',
+    // 'defaults.date_format' => 'dmy',
+    // 'defaults.weekstart'  => 1,
+    // 'defaults.show_week_nb'  => true,
 ];

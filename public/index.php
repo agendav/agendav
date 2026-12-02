@@ -51,12 +51,9 @@ if ($container->get('calendar.kiosk_mode') === true) {
 }
 
 // Required settings sanity check — fail loudly rather than mid-request.
-$csrfSecret = $container->has('csrf.secret') ? $container->get('csrf.secret') : null;
+$csrfSecret = $container->get('csrf.secret');
 if (!is_string($csrfSecret) || $csrfSecret === '') {
-    fwrite(STDERR, "Configuration error: 'csrf.secret' is not set in settings.php.\n");
-    fwrite(STDERR, "Generate a value with: php -r 'echo bin2hex(random_bytes(32));'\n");
-    http_response_code(500);
-    echo 'Configuration error. See server logs.';
+    echo 'Required setting AGENDAV_CSRF_SECRET is missing';
     exit(255);
 }
 

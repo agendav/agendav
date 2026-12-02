@@ -66,16 +66,13 @@ configurations.
 Step 4: Configure AgenDAV
 ----------------------------
 
-Copy the settings template::
+Ready-to-edit templates are provided at ``config/settings.template.php`` (general
+settings of your organisation) and ``.env.template`` (secrets and per-server
+values, set them as environment variables or in a ``.env`` file). Copy them and
+adjust the values for your setup:
 
   $ cp config/settings.template.php config/settings.php
-
-Edit ``config/settings.php`` and set at least:
-
-* ``csrf.secret`` - any random string
-* ``db.options`` - the database credentials created in Step 2
-* ``caldav.baseurl`` - your Baikal CalDAV endpoint, for example
-  ``http://your.host:8081/dav.php/``
+  $ cp .env.template .env
 
 See :doc:`configuration` for a full description of every option.
 

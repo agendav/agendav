@@ -15,6 +15,7 @@ vendor
 config/settings.php
 config/settings.*.php
 !config/settings.template.php
+.env
 *.log
 .idea
 .vscode

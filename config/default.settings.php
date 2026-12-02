@@ -18,7 +18,7 @@ $isDevelopment = getenv('AGENDAV_ENVIRONMENT') === 'dev';
 
 return [
     // Site title
-    'site.title' => 'Our calendar',
+    'site.title' => 'AgenDAV',
 
     // Site logo (stored in public/img)
     'site.logo' => 'agendav_logo.svg',
@@ -42,18 +42,21 @@ return [
     // Trusted proxy ips
     'proxies' => [],
 
-    // Database settings
+    // Database settings (environment variables AGENDAV_DB_*)
+    // AGENDAV_DB_PATH is the database file for pdo_sqlite
     'db.options' => [
-        'dbname' => 'agendav',
-        'user' => 'root',
-        'password' => '',
-        'host' => 'localhost',
-        'driver' => 'pdo_mysql',
+        'driver' => getenv('AGENDAV_DB_DRIVER') ?: 'pdo_mysql',
+        'host' => getenv('AGENDAV_DB_HOST') ?: 'localhost',
+        'dbname' => getenv('AGENDAV_DB_NAME') ?: 'agendav',
+        'user' => getenv('AGENDAV_DB_USER') ?: 'root',
+        'password' => getenv('AGENDAV_DB_PASSWORD') ?: '',
+        'charset' => getenv('AGENDAV_DB_CHARSET') ?: null,
+        'path' => getenv('AGENDAV_DB_PATH') ?: null,
     ],
 
-    // CSRF secret — REQUIRED. Override in settings.php with a per-installation
+    // CSRF secret (environment variable AGENDAV_CSRF_SECRET) - REQUIRED, a per-installation
     // random string. Generate with: php -r 'echo bin2hex(random_bytes(32))."\n";'
-    // 'csrf.secret' => 'change-me',
+    'csrf.secret' => getenv('AGENDAV_CSRF_SECRET') ?: '',
 
     // Languages
     'languages' => [
@@ -127,7 +130,8 @@ return [
     'log.level' => $isDevelopment ? 'DEBUG' : 'INFO',
 
     // Internal URL used by AgenDAV to talk to the CalDAV server
-    'caldav.baseurl' => 'http://localhost:81/',
+    // (environment variable AGENDAV_CALDAV_BASEURL)
+    'caldav.baseurl' => getenv('AGENDAV_CALDAV_BASEURL') ?: 'http://localhost:81/',
 
     // Authentication method required by CalDAV server (basic or digest)
     'caldav.authmethod' => 'basic',
@@ -137,7 +141,8 @@ return [
 
     // If public CalDAV urls are enabled, this is the base URL shown to users.
     // The calendar path sent by the CalDAV server is added to it
-    'caldav.baseurl.public' => 'https://caldav.server.com',
+    // (environment variable AGENDAV_CALDAV_BASEURL_PUBLIC)
+    'caldav.baseurl.public' => getenv('AGENDAV_CALDAV_BASEURL_PUBLIC') ?: 'https://caldav.server.com',
 
     // Connection timeout in seconds for CalDAV requests and subscribed
     // calendar feeds, 0 waits forever
@@ -245,13 +250,14 @@ return [
     // Additional authentication methods (FQCNs implementing AuthenticationMethodInterface)
     'auth.methods' => [],
 
-    // Automatically log in to the CalDAV backend with the credentials below.
-    // Leave both empty to disable. Use a dedicated, low-privilege CalDAV
-    // account for this, not a personal account, since the password is
-    // stored in plaintext in this file. Hides the logout button automatically.
+    // Automatically log in to the CalDAV backend with the credentials below
+    // (environment variables AGENDAV_AUTOLOGIN_USERNAME and
+    // AGENDAV_AUTOLOGIN_PASSWORD). Leave both empty to disable. Use a
+    // dedicated, low-privilege CalDAV account for this, not a personal
+    // account. Hides the logout button automatically.
     // Combine with calendar.kiosk_mode for an unattended kiosk display.
-    'autologin.username' => '',
-    'autologin.password' => '',
+    'autologin.username' => getenv('AGENDAV_AUTOLOGIN_USERNAME') ?: '',
+    'autologin.password' => getenv('AGENDAV_AUTOLOGIN_PASSWORD') ?: '',
 
     // HTTP debug logging (true in the development environment)
     'http.debug' => $isDevelopment,

@@ -3,16 +3,48 @@
 Configuration
 =============
 
-Configuring AgenDAV requires creating a ``settings.php`` file in the
-``config/`` directory.
+AgenDAV is configured in two places:
 
-The quickest way to get started is to copy the provided template::
+- ``config/settings.php`` holds the general settings of your organisation.
+  It is the same on all servers, so commit it to your own repository.
+- Environment variables hold everything that differs between servers (for
+  example live, test and local development) and all secrets: the CSRF secret,
+  the database credentials, the CalDAV URLs and the autologin credentials.
+  Never commit them.
 
+Set the environment variables in your web server or Docker configuration, or
+in a ``.env`` file in the AgenDAV root directory. Variables set by the web
+server or Docker take precedence over ``.env``. The ``.env`` file is not read
+at all when the environment variable ``APP_ENV`` is set.
+
+The quickest way to get started is to copy the provided templates::
+
+  $ cp .env.template .env
   $ cp config/settings.template.php config/settings.php
 
-The template contains the most common settings with sensible defaults and
-inline comments. You only need to set ``csrf.secret``, ``db.options``, and
-``caldav.baseurl`` to get a working installation.
+You only need to set ``AGENDAV_CSRF_SECRET``, the ``AGENDAV_DB_*`` values and
+``AGENDAV_CALDAV_BASEURL`` to get a working installation.
+
+``settings.php`` is a PHP file, so it can read your own environment variables
+as well, for example to enable a feature on the test server only::
+
+    'calendar.sharing' => getenv('APP_SHARING') === 'true',
+
+The environment variables map to these settings:
+
+- ``AGENDAV_ENVIRONMENT`` - ``prod`` (default) or ``dev``, see
+  :ref:`development_environment`
+- ``AGENDAV_CSRF_SECRET`` - :confval:`csrf.secret`
+- ``AGENDAV_DB_DRIVER``, ``AGENDAV_DB_HOST``, ``AGENDAV_DB_NAME``,
+  ``AGENDAV_DB_USER``, ``AGENDAV_DB_PASSWORD``, ``AGENDAV_DB_CHARSET``,
+  ``AGENDAV_DB_PATH`` - :confval:`db.options`
+- ``AGENDAV_CALDAV_BASEURL`` - :confval:`caldav.baseurl`
+- ``AGENDAV_CALDAV_BASEURL_PUBLIC`` - :confval:`caldav.baseurl.public`
+- ``AGENDAV_AUTOLOGIN_USERNAME``, ``AGENDAV_AUTOLOGIN_PASSWORD`` -
+  :confval:`autologin.username`, :confval:`autologin.password`
+
+Values set in ``settings.php`` win over the environment variables, so do not
+set these settings there.
 
 All available settings with full documentation are listed in
 ``default.settings.php``. Do not modify ``default.settings.php`` - it is
@@ -64,21 +96,38 @@ as a whole.
 
    Database connection parameters. Uses Doctrine DBAL syntax, so follow the guide at
    http://docs.doctrine-project.org/projects/doctrine-dbal/en/latest/reference/configuration.html
-   for a better reference. Example::
+   for a better reference.
 
-        $app['db.options'] = [
-            'dbname' => 'agendav',
-            'user' => 'user',
-            'password' => 'password',
-            'host' => 'localhost',
-            'driver' => 'pdo_mysql',
-         ];
+   Set the connection as environment variables.
 
-   .. warning::
+   MySQL/MariaDB::
 
-      When using an SQLite database, note that there is a `bug when using URL
-      based configurations <http://www.doctrine-project.org/jira/browse/DBAL-1164>`_. Use
-      the alternative syntax (`path` and `driver`) instead.
+        AGENDAV_DB_DRIVER=pdo_mysql
+        AGENDAV_DB_HOST=localhost
+        AGENDAV_DB_NAME=agendav
+        AGENDAV_DB_USER=agendav
+        AGENDAV_DB_PASSWORD=password
+
+   PostgreSQL::
+
+        AGENDAV_DB_DRIVER=pdo_pgsql
+        AGENDAV_DB_HOST=localhost
+        AGENDAV_DB_NAME=agendav
+        AGENDAV_DB_USER=agendav
+        AGENDAV_DB_PASSWORD=password
+        AGENDAV_DB_CHARSET=utf8
+
+   SQLite (testing or single-user only)::
+
+        AGENDAV_DB_DRIVER=pdo_sqlite
+        AGENDAV_DB_PATH=/var/lib/agendav/agendav.sqlite
+
+   Other connection parameters, for example a port, go into ``settings.php``
+   and are merged with them::
+
+        'db.options' => [
+            'port' => 3307,
+        ],
 
 .. confval:: csrf.secret
 
@@ -87,7 +136,7 @@ as a whole.
 
       php -r 'echo bin2hex(random_bytes(32));'
 
-   and set it in ``settings.php``. Treat it like any other secret — do not
+   and set it as ``AGENDAV_CSRF_SECRET`` environment variable. Treat it like any other secret - do not
    commit it, do not share it, and rotate it if you suspect a leak (rotation
    invalidates outstanding sessions and CSRF tokens).
 
@@ -123,24 +172,25 @@ as a whole.
 
 .. confval:: caldav.baseurl
 
-   Base CalDAV URL used to build all CalDAV URLs.
+   Base CalDAV URL used to build all CalDAV URLs. Set it as
+   environment variable ``AGENDAV_CALDAV_BASEURL``.
 
    If you want to pass the username you enter on login into AgenDAV,
    then add a '%u' placeholder to your baseurl. It will be replaced dynamically.
 
    Examples::
 
-    // SabreDAV
-    $app['caldav.baseurl'] = 'https://caldav.server/cal.php';
+    # SabreDAV
+    AGENDAV_CALDAV_BASEURL=https://caldav.server/cal.php
 
-    // DAViCal
-    $app['caldav.baseurl'] = 'https://caldav.server/caldav.php';
+    # DAViCal
+    AGENDAV_CALDAV_BASEURL=https://caldav.server/caldav.php
 
-    // Radicale
-    $app['caldav.baseurl'] = 'https://caldav.server/%u';
+    # Radicale
+    AGENDAV_CALDAV_BASEURL=https://caldav.server/%u
 
-    // A local Baikal host
-    $app['caldav.baseurl'] = 'http://localhost:81/dav.php';
+    # A local Baikal host
+    AGENDAV_CALDAV_BASEURL=http://localhost:81/dav.php
 
    .. note::
       If you are configuring AgenDAV to connect to a CalDAV server using HTTPS,
@@ -174,9 +224,9 @@ as a whole.
    Do not add a trailing slash. The calendar path sent by the CalDAV server
    (for example ``/dav.php/calendars/user/default/``) is added to it.
 
-   Example::
+   Set it as environment variable ``AGENDAV_CALDAV_BASEURL_PUBLIC``. Example::
 
-    $app['caldav.baseurl.public'] = 'https://public.caldav.tld';
+    AGENDAV_CALDAV_BASEURL_PUBLIC=https://public.caldav.tld
 
 .. confval:: caldav.connect.timeout
 
@@ -266,14 +316,16 @@ as a whole.
 
 .. confval:: autologin.username
 
-   Username for the automatic login. Together with
+   Username for the automatic login, set it as environment variable
+   ``AGENDAV_AUTOLOGIN_USERNAME``. Together with
    :confval:`autologin.password`, AgenDAV logs in this account without
    showing the login page, and hides the logout button. Leave both empty
    to disable the autologin feature. Use a dedicated, low-privilege CalDAV account.
 
 .. confval:: autologin.password
 
-   Password for :confval:`autologin.username`.
+   Password for :confval:`autologin.username`, set it as environment variable
+   ``AGENDAV_AUTOLOGIN_PASSWORD``.
 
 .. confval:: defaults.timezone
 
