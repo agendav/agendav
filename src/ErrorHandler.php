@@ -9,9 +9,8 @@ use Slim\Exception\HttpException;
 use Slim\Psr7\Response;
 
 /**
- * Picks errors/<code>.html (or errors/<digit>x.html / errors/<digit>xx.html)
- * to render unhandled exceptions, falling back to errors/default.html. In
- * debug mode renders the exception details inline so stack traces show up.
+ * Render custom error pages for unhandled exceptions and logs server.
+ * In debug mode renders the exception details inline so stack traces show up.
  */
 class ErrorHandler
 {
@@ -26,16 +25,17 @@ class ErrorHandler
         bool $logErrors,
         bool $logErrorDetails
     ): ResponseInterface {
+        // Only HttpExceptions carry an HTTP status code automatically
+        // Note: We set the status code 500 for all other exceptions here
+        // (internal errors in Slim, Guzzle, AgenDAV itself)
         $code = $exception instanceof HttpException ? $exception->getCode() : 500;
 
+        // Log server errors
+        if ($logErrors && $code >= 500) {
+            $this->logError($exception, $logErrorDetails);
+        }
+
         if ($displayErrorDetails) {
-            // Class + message + file:line is enough to diagnose in the
-            // browser. Stack traces are NOT echoed: if AGENDAV_ENVIRONMENT
-            // ever ends up 'dev' on a public host, the trace would leak
-            // file paths, class internals and any argument values captured
-            // by closures (potentially secrets). Operators wanting the full
-            // trace should consult var/log/<today>.log — addErrorMiddleware
-            // is configured with logErrorDetails=true, so the trace is there.
             $body = sprintf(
                 '<h1>%d %s</h1><pre>%s</pre>',
                 $code,
@@ -62,5 +62,22 @@ class ErrorHandler
         $response = new Response();
         $response->getBody()->write($body);
         return $response->withStatus($code);
+    }
+
+    /**
+     * Pass errors to monolog
+     */
+    private function logError(\Throwable $exception, bool $withTrace): void
+    {
+        $message = sprintf(
+            '%s: %s (%s:%d)',
+            get_class($exception),
+            $exception->getMessage(),
+            $exception->getFile(),
+            $exception->getLine()
+        );
+        $context = $withTrace ? ['trace' => $exception->getTraceAsString()] : [];
+
+        $this->container->get('monolog')->error($message, $context);
     }
 }
