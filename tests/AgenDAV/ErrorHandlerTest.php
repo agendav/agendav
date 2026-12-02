@@ -4,6 +4,7 @@ namespace AgenDAV;
 
 use DI\Container;
 use Monolog\Handler\TestHandler;
+use Monolog\Level;
 use Monolog\Logger;
 use PHPUnit\Framework\TestCase;
 use Slim\Exception\HttpNotFoundException;
@@ -20,7 +21,7 @@ class ErrorHandlerTest extends TestCase
     {
         $this->logHandler = new TestHandler();
         $logger = new Logger('test', [$this->logHandler]);
-        $twig = new Environment(new ArrayLoader(['errors/default.html' => '{{ code }} {{ details }}']));
+        $twig = new Environment(new ArrayLoader(['errors/default.html' => '{{ code }} {{ error_id }} {{ details }}']));
         $this->errorHandler = new ErrorHandler(new Container(['monolog' => $logger, 'twig' => $twig, 'log.trace' => true]));
     }
 
@@ -33,6 +34,24 @@ class ErrorHandlerTest extends TestCase
         $this->assertSame(500, $response->getStatusCode());
         $this->assertTrue($this->logHandler->hasErrorThatContains('RuntimeException: Broken'));
         $this->assertArrayHasKey('trace', $this->logHandler->getRecords()[0]->context);
+
+        // The error ID on the page matches the log entry
+        preg_match('/^\[([0-9a-f]{8})\]/', $this->logHandler->getRecords()[0]->message, $matches);
+        $this->assertStringContainsString($matches[1], (string) $response->getBody());
+    }
+
+    public function testShowsNoErrorIdWhenLogLevelFiltersEntry(): void
+    {
+        $logHandler = new TestHandler(Level::Info);
+        $logger = new Logger('test', [$logHandler]);
+        $twig = new Environment(new ArrayLoader(['errors/default.html' => '[{{ error_id }}]']));
+        $errorHandler = new ErrorHandler(new Container(['monolog' => $logger, 'twig' => $twig, 'log.trace' => true]));
+        $request = (new ServerRequestFactory())->createServerRequest('GET', '/missing');
+
+        $response = $errorHandler($request, new HttpNotFoundException($request), false);
+
+        $this->assertSame('[]', (string) $response->getBody());
+        $this->assertFalse($logHandler->hasRecords(Level::Debug));
     }
 
     public function testLogsClientErrorsAtDebugLevel(): void

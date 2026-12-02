@@ -265,6 +265,7 @@ $translations = [
     'messages.request_error' => 'Error found on your request',
     'messages.page_not_found' => 'Page not found',
     'messages.internal_server_error' => 'Internal server error',
+    'messages.error_id' => 'Error ID',
 
     'rrule.every' => 'every',
     'rrule.until' => 'until',

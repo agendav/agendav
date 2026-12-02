@@ -2,9 +2,12 @@
 
 namespace AgenDAV;
 
+use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
+use Psr\Container\NotFoundExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Random\RandomException;
 use Slim\Exception\HttpException;
 use Slim\Psr7\Response;
 
@@ -26,6 +29,17 @@ class ErrorHandler
     {
     }
 
+    /**
+     * Log the exception and render the error page
+     *
+     * @param ServerRequestInterface $request
+     * @param \Throwable $exception
+     * @param bool $displayErrorDetails Show exception details on the page (debug setting)
+     * @return ResponseInterface
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws RandomException
+     */
     public function __invoke(
         ServerRequestInterface $request,
         \Throwable $exception,
@@ -41,17 +55,32 @@ class ErrorHandler
         $errorLevel = $httpCode >= 500 ? 'error' : 'debug';
 
         // Log errors
-        $this->logError($request, $exception, $errorLevel);
+        $errorId = $this->logError($request, $exception, $errorLevel);
 
         // Render the error page
-        return $this->renderErrorPage($exception, $httpCode, $displayErrorDetails);
+        return $this->renderErrorPage($exception, $httpCode, $displayErrorDetails, $errorId);
     }
 
     /**
      * Render the error template
+     *
+     * An error ID is shown to all users, so they can report it and the
+     * admin can find the log entry.
+     *
+     * @param \Throwable $exception
+     * @param int $httpCode HTTP status code, selects the template
+     * @param bool $displayErrorDetails Show exception details on the page
+     * @param string $errorId Error ID of the log entry, empty if not logged
+     * @return ResponseInterface
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
      */
-    private function renderErrorPage(\Throwable $exception, int $httpCode, bool $displayErrorDetails): ResponseInterface
-    {
+    private function renderErrorPage(
+        \Throwable $exception,
+        int $httpCode,
+        bool $displayErrorDetails,
+        string $errorId
+    ): ResponseInterface {
         $templates = [
             sprintf('errors/%d.html', $httpCode),
             sprintf('errors/%dx.html', intdiv($httpCode, 10)),
@@ -70,15 +99,15 @@ class ErrorHandler
                 $exception->getFile(),
                 $exception->getLine()
             );
-            if ($this->container->get('log.trace')) {
-                $details .= PHP_EOL . PHP_EOL
-                    . 'Stack trace: see the AgenDAV log (client errors need log level DEBUG)';
+            if ($errorId !== '' && $this->container->get('log.trace')) {
+                $details .= PHP_EOL . PHP_EOL . 'Stack trace: see the AgenDAV log';
             }
         }
 
         $body = $this->container->get('twig')->resolveTemplate($templates)->render([
             'code' => $httpCode,
             'details' => $details,
+            'error_id' => $errorId,
         ]);
 
         $response = new Response();
@@ -88,11 +117,28 @@ class ErrorHandler
 
     /**
      * Pass errors to monolog
+     *
+     * @param ServerRequestInterface $request
+     * @param \Throwable $exception
+     * @param string $level
+     * @return string Random error ID to find the entry in the log,
+     *                empty if the log level filters the entry
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws RandomException
      */
-    private function logError(ServerRequestInterface $request, \Throwable $exception, string $level): void
+    private function logError(ServerRequestInterface $request, \Throwable $exception, string $level): string
     {
+        $logger = $this->container->get('monolog');
+        if (!$logger->isHandling($level)) {
+            return '';
+        }
+
+        $errorId = bin2hex(random_bytes(4));
+
         $message = sprintf(
-            '%s %s %s: %s (%s:%d)',
+            '[%s] %s %s %s: %s (%s:%d)',
+            $errorId,
             $request->getMethod(),
             $request->getUri()->getPath(), // path only, avoid logging secrets etc. in query strings
             get_class($exception),
@@ -106,6 +152,8 @@ class ErrorHandler
             $context['trace'] = $exception->getTraceAsString();
         }
 
-        $this->container->get('monolog')->log($level, $message, $context);
+        $logger->log($level, $message, $context);
+
+        return $errorId;
     }
 }

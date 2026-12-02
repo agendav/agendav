@@ -145,7 +145,9 @@ as a whole.
    Level of logging. Can be one from DEBUG, INFO, WARNING, ERROR.
 
    Server errors are logged at level ERROR, client errors (like 404 or a
-   missing CSRF token) at level DEBUG. Default setting::
+   missing CSRF token) at level DEBUG. Each logged error gets a short error
+   ID, which the error page shows to the user. Search the log for it, for
+   example ``grep b7c16b98 var/log/*.log``. Default setting::
 
     'log.level' => 'INFO',
 

@@ -6,6 +6,10 @@
 
   {% block message %}{% endblock %}
 
+  {% if error_id %}
+  <p>{% trans %}messages.error_id{% endtrans %}: <code>{{ error_id }}</code></p>
+  {% endif %}
+
   {% if details %}
   <pre>{{ details|e }}</pre>
   {% endif %}
