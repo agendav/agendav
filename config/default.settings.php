@@ -85,7 +85,8 @@ return [
         'zh_CN' => '中文（简体）',
     ],
 
-    // Debug mode (true in the development environment)
+    // Debug mode - show exception details (class, message, file:line)
+    // on error pages (true in development environment)
     'debug' => $isDevelopment,
 
     // Session parameters
@@ -128,6 +129,9 @@ return [
 
     // Logging level (DEBUG in the development environment)
     'log.level' => $isDevelopment ? 'DEBUG' : 'INFO',
+
+    // Write the stack trace of errors to the log
+    'log.trace' => true,
 
     // Internal URL used by AgenDAV to talk to the CalDAV server
     // (environment variable AGENDAV_CALDAV_BASEURL)

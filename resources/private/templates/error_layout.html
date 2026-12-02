@@ -5,5 +5,9 @@
   <h1>{{ title }}</h1>
 
   {% block message %}{% endblock %}
+
+  {% if details %}
+  <pre>{{ details|e }}</pre>
+  {% endif %}
 </main>
 {% endblock %}

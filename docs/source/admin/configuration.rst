@@ -144,15 +144,23 @@ as a whole.
 
    Level of logging. Can be one from DEBUG, INFO, WARNING, ERROR.
 
-   Default setting::
+   Server errors are logged at level ERROR, client errors (like 404 or a
+   missing CSRF token) at level DEBUG. Default setting::
 
-    $app['log.level'] = 'INFO';
+    'log.level' => 'INFO',
+
+.. confval:: log.trace
+
+   Write the stack trace of errors to the log. Turn it off to keep the log
+   small, for example with log level DEBUG in production. Default setting::
+
+    'log.trace' => true,
 
 .. confval:: log.path
 
    Directory where log files are created. Add a trailing slash. Example::
 
-    $app['log.path'] = '/var/log/agendav/';
+    'log.path' => '/var/log/agendav/',
 
    Make sure the user that runs your web server has write permission on that
    directory.
@@ -165,7 +173,7 @@ as a whole.
    Set to ``php://stdout`` to write logs to standard output instead of a file,
    which is the recommended approach for container and Docker deployments::
 
-    $app['log.file'] = 'php://stdout';
+    'log.file' => 'php://stdout',
 
    When set to a file path, make sure the web server user has write permission
    on that file.

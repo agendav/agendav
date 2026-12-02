@@ -9,8 +9,16 @@ use Slim\Exception\HttpException;
 use Slim\Psr7\Response;
 
 /**
- * Render custom error pages for unhandled exceptions and logs server.
- * In debug mode renders the exception details inline so stack traces show up.
+ * Logs unhandled exceptions and renders the error pages.
+ *
+ * - The log level decides what is logged: server errors at level error,
+ *   client errors (404, 401, …) at level debug
+ * - The log.trace setting decides if the stack trace is logged
+ * - The debug setting decides what the error page shows: details (class,
+ *   message, file:line) below the generic text, never the stack trace
+ *
+ * Slim passes its own logErrors/logErrorDetails flags as further arguments,
+ * they are ignored on purpose.
  */
 class ErrorHandler
 {
@@ -21,63 +29,83 @@ class ErrorHandler
     public function __invoke(
         ServerRequestInterface $request,
         \Throwable $exception,
-        bool $displayErrorDetails,
-        bool $logErrors,
-        bool $logErrorDetails
+        bool $displayErrorDetails
     ): ResponseInterface {
         // Only HttpExceptions carry an HTTP status code automatically
         // Note: We set the status code 500 for all other exceptions here
         // (internal errors in Slim, Guzzle, AgenDAV itself)
-        $code = $exception instanceof HttpException ? $exception->getCode() : 500;
+        $httpCode = $exception instanceof HttpException ? $exception->getCode() : 500;
 
-        // Log server errors
-        if ($logErrors && $code >= 500) {
-            $this->logError($exception, $logErrorDetails);
-        }
+        // Set client errors level back to the debug LEVEL,
+        // so a flood of faulty URLs does not fill the log
+        $errorLevel = $httpCode >= 500 ? 'error' : 'debug';
 
-        if ($displayErrorDetails) {
-            $body = sprintf(
-                '<h1>%d %s</h1><pre>%s</pre>',
-                $code,
-                htmlspecialchars(get_class($exception) . ': ' . $exception->getMessage()),
-                htmlspecialchars(sprintf('%s:%d', $exception->getFile(), $exception->getLine()))
-            );
-            $response = new Response();
-            $response->getBody()->write($body);
-            return $response->withStatus($code)->withHeader('Content-Type', 'text/html; charset=utf-8');
-        }
+        // Log errors
+        $this->logError($request, $exception, $errorLevel);
 
+        // Render the error page
+        return $this->renderErrorPage($exception, $httpCode, $displayErrorDetails);
+    }
+
+    /**
+     * Render the error template
+     */
+    private function renderErrorPage(\Throwable $exception, int $httpCode, bool $displayErrorDetails): ResponseInterface
+    {
         $templates = [
-            sprintf('errors/%d.html', $code),
-            sprintf('errors/%dx.html', intdiv($code, 10)),
-            sprintf('errors/%dxx.html', intdiv($code, 100)),
+            sprintf('errors/%d.html', $httpCode),
+            sprintf('errors/%dx.html', intdiv($httpCode, 10)),
+            sprintf('errors/%dxx.html', intdiv($httpCode, 100)),
             'errors/default.html',
         ];
 
+        // The exception message is internal, it is only shown in debug mode.
+        // No stack trace, it may contain secrets, it is in the log
+        $details = '';
+        if ($displayErrorDetails) {
+            $details = sprintf(
+                '%s: %s' . PHP_EOL . '%s:%d',
+                get_class($exception),
+                $exception->getMessage(),
+                $exception->getFile(),
+                $exception->getLine()
+            );
+            if ($this->container->get('log.trace')) {
+                $details .= PHP_EOL . PHP_EOL
+                    . 'Stack trace: see the AgenDAV log (client errors need log level DEBUG)';
+            }
+        }
+
         $body = $this->container->get('twig')->resolveTemplate($templates)->render([
-            'code' => $code,
-            'message' => $exception->getMessage(),
+            'code' => $httpCode,
+            'details' => $details,
         ]);
 
         $response = new Response();
         $response->getBody()->write($body);
-        return $response->withStatus($code);
+        return $response->withStatus($httpCode);
     }
 
     /**
      * Pass errors to monolog
      */
-    private function logError(\Throwable $exception, bool $withTrace): void
+    private function logError(ServerRequestInterface $request, \Throwable $exception, string $level): void
     {
         $message = sprintf(
-            '%s: %s (%s:%d)',
+            '%s %s %s: %s (%s:%d)',
+            $request->getMethod(),
+            $request->getUri()->getPath(), // path only, avoid logging secrets etc. in query strings
             get_class($exception),
             $exception->getMessage(),
             $exception->getFile(),
             $exception->getLine()
         );
-        $context = $withTrace ? ['trace' => $exception->getTraceAsString()] : [];
 
-        $this->container->get('monolog')->error($message, $context);
+        $context = [];
+        if ($this->container->get('log.trace')) {
+            $context['trace'] = $exception->getTraceAsString();
+        }
+
+        $this->container->get('monolog')->log($level, $message, $context);
     }
 }

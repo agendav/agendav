@@ -83,12 +83,8 @@ $app->add(new SecurityHeadersMiddleware());
 // Routing + error handling come last so they run first
 $app->addRoutingMiddleware();
 
-$errorMiddleware = $app->addErrorMiddleware(
-    (bool) ($container->get('debug') ?? false),
-    true,
-    true,
-    $container->get('monolog')
-);
+// Custom error handler
+$errorMiddleware = $app->addErrorMiddleware((bool) $container->get('debug'), false, false);
 $errorMiddleware->setDefaultErrorHandler(new \AgenDAV\ErrorHandler($container));
 
 // TwigGlobalsMiddleware must wrap the error middleware: a routing failure
