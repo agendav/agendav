@@ -11,6 +11,7 @@
 #   reminder, zero duration, status, event colors) around today
 # - "Default calendar": everyday events that fill the month view
 # - "Birthdays": yearly all-day events
+# - "Public test calendar": subscription to an iCal feed with two events
 # Safe to re-run: events are PUT by fixed UID and overwrite existing ones.
 # If the Baikal test user does not exist yet it will be created automatically.
 
@@ -326,10 +327,34 @@ event('birthdays', 'seed-birthday-2', 'Birthday: Ben',
   all_day(today - timedelta(13)), all_day(today - timedelta(12)),
   extra=['RRULE:FREQ=YEARLY'])
 
-PY
+# ----- iCal feed of the subscription "Public test calendar" -----
+# Served by the web container as http://localhost/test-calendar.ics
 
-# ----- copy ICS fixture -----
-cp tests/fixtures/test-calendar.ics public/test-calendar.ics
+feed = [
+  'BEGIN:VCALENDAR',
+  'VERSION:2.0',
+  'PRODID:-//AgenDAV//seed-events//EN',
+  'BEGIN:VEVENT',
+  'UID:seed-sub-timed@agendav-dev',
+  f'DTSTAMP:{dtstamp}',
+  f'DTSTART{at(today + timedelta(2), 10)}',
+  f'DTEND{at(today + timedelta(2), 11)}',
+  'SUMMARY:Subscribed timed event',
+  'END:VEVENT',
+  'BEGIN:VEVENT',
+  'UID:seed-sub-allday@agendav-dev',
+  f'DTSTAMP:{dtstamp}',
+  f'DTSTART{all_day(today + timedelta(3))}',
+  f'DTEND{all_day(today + timedelta(4))}',
+  'SUMMARY:Subscribed all-day event',
+  'END:VEVENT',
+  'END:VCALENDAR',
+  '',
+]
+with open('public/test-calendar.ics', 'w', newline='') as file:
+  file.write(crlf.join(feed))
+
+PY
 
 # ----- seed ICS subscription -----
 echo "==> seeding ICS subscription"
