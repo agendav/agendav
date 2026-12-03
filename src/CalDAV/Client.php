@@ -349,6 +349,20 @@ class Client
     }
 
     /**
+    * Fetches all event objects from a calendar, without a time range
+    *
+    * @param \AgenDAV\CalDAV\Resource\Calendar $calendar
+    * @return array Array of CalendarObject
+    */
+    public function fetchAllObjectsOnCalendar(Calendar $calendar)
+    {
+        $xml_body = $this->xml_toolkit->generateRequestBody('REPORT-CALENDAR', null);
+        $data = $this->report($calendar->getUrl(), $xml_body);
+
+        return $this->buildObjectCollection($data, $calendar);
+    }
+
+    /**
     * Fetches all objects from a subscribed calendar
     *
     * @param \AgenDAV\CalDAV\Resource\Calendar $calendar

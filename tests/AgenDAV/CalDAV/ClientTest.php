@@ -605,6 +605,22 @@ BODY;
         $this->validateFetchObjectsRequest($calendar, new TimeRange($start, $end));
     }
 
+    public function testFetchAllObjectsFromCalendar()
+    {
+        $body = <<<BODY
+<?xml version="1.0" encoding="utf-8"?>
+<d:multistatus xmlns:d="DAV:" xmlns:cal="urn:ietf:params:xml:ns:caldav"/>
+BODY;
+        $response = new Response(207, [], Utils::streamFor($body));
+        $client = $this->createCalDAVClient($response);
+        $calendar = new Calendar('/cal.php/calendars/demo/fake/');
+
+        $objects = $client->fetchAllObjectsOnCalendar($calendar);
+
+        $this->assertSame([], $objects);
+        $this->validateFetchObjectsRequest($calendar, null);
+    }
+
     public function testFetchObjectByUidNonExistant()
     {
         $this->expectException(\AgenDAV\Exception\NotFound::class);
@@ -1035,7 +1051,7 @@ BODY;
         $this->assertEquals($calendar->getUrl(), $request->getUri()->getPath());
     }
 
-    protected function validateFetchObjectsRequest(Calendar $calendar, ComponentFilter $filter)
+    protected function validateFetchObjectsRequest(Calendar $calendar, ?ComponentFilter $filter)
     {
         $request = $this->getAndValidateLastRequest('REPORT');
 

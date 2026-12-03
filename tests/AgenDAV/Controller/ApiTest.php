@@ -526,6 +526,21 @@ class ApiTest extends TestCase
         $this->assertFalse($body['allDay']);
     }
 
+    public function testEventDefinitionRejectsFullUrl()
+    {
+        $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
+        $client->expects($this->never())->method('fetchObjectByUid');
+
+        foreach (['https://evil.example/cal/', '//evil.example/cal/'] as $url) {
+            $response = (new Event\Definition($this->makeContainer($client)))->__invoke(
+                $this->makeRequest('GET', ['calendar' => $url, 'uid' => 'uid1', 'timezone' => 'Europe/Berlin']),
+                $this->makeResponse()
+            );
+
+            $this->assertSame(400, $response->getStatusCode(), $url);
+        }
+    }
+
     public static function exceptionMapping(): array
     {
         return [
@@ -623,6 +638,45 @@ class ApiTest extends TestCase
         $this->assertSame([], $this->decode($response));
         $this->assertNotSame('', $response->getHeaderLine('X-Fetch-Time'));
         $this->assertNotSame('', $response->getHeaderLine('X-Parse-Time'));
+    }
+
+    public function testEventListingRejectsFullUrl()
+    {
+        $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
+        $client->expects($this->never())->method('fetchObjectsOnCalendar');
+
+        foreach (['https://evil.example/cal/', '//evil.example/cal/'] as $url) {
+            $response = (new Event\Listing($this->makeContainer($client)))->__invoke(
+                $this->makeRequest('GET', [
+                    'calendar' => $url,
+                    'timezone' => 'Europe/Berlin',
+                    'start' => '2026-11-01',
+                    'end' => '2026-12-01',
+                ]),
+                $this->makeResponse()
+            );
+
+            $this->assertSame(400, $response->getStatusCode(), $url);
+        }
+    }
+
+    public function testEventListingAcceptsFullUrlForSubscription()
+    {
+        $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
+        $client->expects($this->once())->method('fetchObjectsOnSubscribedCalendar')->willReturn([]);
+
+        $response = (new Event\Listing($this->makeContainer($client)))->__invoke(
+            $this->makeRequest('GET', [
+                'calendar' => 'https://example.com/feed.ics',
+                'is_subscribed' => 'true',
+                'timezone' => 'Europe/Berlin',
+                'start' => '2026-11-01',
+                'end' => '2026-12-01',
+            ]),
+            $this->makeResponse()
+        );
+
+        $this->assertSame(200, $response->getStatusCode());
     }
 
     public function testEventListingSavesSessionBeforeFetching()

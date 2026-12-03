@@ -6,4 +6,5 @@ Features
    calendar
    delegations
    subscriptions
+   importexport
    reminders

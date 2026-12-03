@@ -29,7 +29,7 @@ Subscriptions are disabled by default. Enable them in ``config/settings.php``::
    - your AgenDAV instance is not reachable by untrusted users, **or**
    - AgenDAV runs in an isolated network where it cannot reach internal services.
 
-   Only ``http://`` and ``https://`` URLs are accepted.
+   Only ``http://`` and ``https://`` and ``webcal://`` URLs are accepted.
 
 Adding a subscription (user)
 -----------------------------

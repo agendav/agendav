@@ -1,5 +1,6 @@
 <!--
   Modifies a calendar: name, color and, for own calendars, the shares.
+  Calendars that are not subscriptions also get an Import/Export tab.
   Opened by the gear icon of a calendar in the sidebar.
 -->
 <script>
@@ -7,6 +8,7 @@
   import Dialog from './Dialog.svelte';
   import ColorPicker from './ColorPicker.svelte';
   import PrincipalSearch from './PrincipalSearch.svelte';
+  import CalendarTransferPanel from './CalendarTransferPanel.svelte';
   import { t } from '../lib/i18n.js';
   import { loadConfig } from '../lib/config.js';
   import { post, ApiError } from '../lib/api.js';
@@ -30,6 +32,8 @@
 
   // Sharing only for own calendars, and only if enabled
   let canShare = $derived(config.enable_calendar_sharing === true && calendar?.is_shared !== true);
+  // Subscriptions have their own feed URL
+  let canTransfer = $derived(calendar !== null && calendar.is_subscribed !== true);
 
   let publicUrl = $derived.by(() => {
     if (config.show_public_caldav_url !== true || calendar === null) {
@@ -103,14 +107,21 @@
 
 <Dialog bind:open title={t('labels.modifycalendar')}>
   {#if calendar}
-    {#if canShare}
+    {#if canShare || canTransfer}
       <div role="tablist" class="tabs">
         <button type="button" role="tab" class:active={tab === 'general'} aria-selected={tab === 'general'} onclick={() => (tab = 'general')}>
           {t('labels.generaloptions')}
         </button>
-        <button type="button" role="tab" class:active={tab === 'share'} aria-selected={tab === 'share'} onclick={() => (tab = 'share')}>
-          {t('labels.shareoptions')}
-        </button>
+        {#if canShare}
+          <button type="button" role="tab" class:active={tab === 'share'} aria-selected={tab === 'share'} onclick={() => (tab = 'share')}>
+            {t('labels.shareoptions')}
+          </button>
+        {/if}
+        {#if canTransfer}
+          <button type="button" role="tab" class:active={tab === 'transfer'} aria-selected={tab === 'transfer'} onclick={() => (tab = 'transfer')}>
+            {t('labels.importexport')}
+          </button>
+        {/if}
       </div>
     {/if}
 
@@ -173,16 +184,27 @@
         </div>
       {/if}
     </form>
+
+    <!-- Outside the form, the tab has its own actions and no Save -->
+    {#if canTransfer}
+      <div role="tabpanel" hidden={tab !== 'transfer'}>
+        <CalendarTransferPanel {calendar} {config} />
+      </div>
+    {/if}
   {/if}
 
   {#snippet footer()}
-    {#if calendar && calendar.is_shared !== true}
-      <button type="button" class="secondary outline delete" disabled={busy} onclick={remove}>
-        {calendar.is_subscribed ? t('labels.unsubscribe') : t('labels.deletecalendar')}
-      </button>
+    {#if tab === 'transfer'}
+      <button type="button" class="secondary" onclick={() => (open = false)}>{t('labels.close')}</button>
+    {:else}
+      {#if calendar && calendar.is_shared !== true}
+        <button type="button" class="secondary outline delete" disabled={busy} onclick={remove}>
+          {calendar.is_subscribed ? t('labels.unsubscribe') : t('labels.deletecalendar')}
+        </button>
+      {/if}
+      <button type="button" class="secondary" disabled={busy} onclick={() => (open = false)}>{t('labels.cancel')}</button>
+      <button type="submit" form="calendar-modify-form" disabled={busy} aria-busy={busy}>{t('labels.save')}</button>
     {/if}
-    <button type="button" class="secondary" disabled={busy} onclick={() => (open = false)}>{t('labels.cancel')}</button>
-    <button type="submit" form="calendar-modify-form" disabled={busy} aria-busy={busy}>{t('labels.save')}</button>
   {/snippet}
 </Dialog>
 

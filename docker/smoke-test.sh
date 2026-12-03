@@ -363,6 +363,9 @@ EVENT_IN_DB=$(docker compose exec -T baikal sqlite3 /var/www/baikal/Specific/db/
 EVT_LIST=$(curl -s -b "$JAR" "http://localhost:8080/events?calendar=%2Fdav.php%2Fcalendars%2Ftest%2Fdefault%2F&timezone=UTC&start=2026-05-01&end=2026-06-01")
 echo "$EVT_LIST" | grep -q '"title":"Smoke event"' && pass "GET /events contains created event" || fail "GET /events missing event ($EVT_LIST)"
 
+# 11a. GET /events rejects a full URL (credentials must not leave the CalDAV server)
+assert_status "GET /events (full URL)" "http://localhost:8080/events?calendar=http%3A%2F%2Fexample.com%2F&timezone=UTC&start=2026-05-01&end=2026-06-01" 400 -b "$JAR"
+
 EVT_UID=$(echo "$EVT_LIST" | python3 -c 'import sys,json;e=json.load(sys.stdin)[0];print(e["uid"])')
 EVT_HREF=$(echo "$EVT_LIST" | python3 -c 'import sys,json;e=json.load(sys.stdin)[0];print(e["href"])')
 EVT_ETAG=$(echo "$EVT_LIST" | python3 -c 'import sys,json;e=json.load(sys.stdin)[0];print(e["etag"])')
@@ -394,6 +397,19 @@ if echo "$ICS" | grep -q 'SUMMARY:Smoke event UPDATED' && echo "$ICS" | grep -q 
 else
   fail "baikal ICS missing updates: $ICS"
 fi
+
+# 11e. GET /calendars/export downloads the calendar as .ics with the event
+EXPORT_HEADERS=$(curl -s -b "$JAR" -D - -o /dev/null "http://localhost:8080/calendars/export?calendar=%2Fdav.php%2Fcalendars%2Ftest%2Fdefault%2F")
+EXPORT_ICS=$(curl -s -b "$JAR" "http://localhost:8080/calendars/export?calendar=%2Fdav.php%2Fcalendars%2Ftest%2Fdefault%2F")
+if echo "$EXPORT_HEADERS" | grep -qi '^content-disposition: attachment; filename=".*\.ics"' \
+  && echo "$EXPORT_ICS" | grep -q 'SUMMARY:Smoke event UPDATED'; then
+  pass "GET /calendars/export"
+else
+  fail "GET /calendars/export: $EXPORT_HEADERS $EXPORT_ICS"
+fi
+
+# 11f. GET /calendars/export rejects a full URL (credentials must not leave the CalDAV server)
+assert_status "GET /calendars/export (full URL)" "http://localhost:8080/calendars/export?calendar=http%3A%2F%2Fexample.com%2F" 400 -b "$JAR"
 
 # 12. POST /events/drop
 RESP=$(curl -s -b "$JAR" -X POST \

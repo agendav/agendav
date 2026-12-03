@@ -36,6 +36,7 @@ class Definition extends Listing
     protected function validateInput(ParameterBag $input)
     {
         return $this->hasStrings($input, ['calendar', 'uid', 'timezone'])
+            && $this->isServerPath($input->get('calendar'))
             && $this->isTimezone($input->get('timezone'));
     }
 

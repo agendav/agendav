@@ -138,6 +138,11 @@ $translations = [
     'labels.currentlysharing' => 'Dieser Kalender wird gerade geteilt',
     'labels.publicurl' => 'URL für Terminprogramme',
 
+    'labels.importexport' => 'Import/Export',
+    'labels.export' => 'Export',
+    'labels.export_hint' => 'Alle Termine dieses Kalenders als .ics-Datei herunterladen',
+    'labels.export_download' => '.ics herunterladen',
+
     'labels.access' => 'Zugriff',
     'labels.readonly' => 'Nur Lesen',
     'labels.readandwrite' => 'Lesen und Schreiben',

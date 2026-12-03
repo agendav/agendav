@@ -116,12 +116,13 @@ class Generator
     }
 
     /**
-    * Generates the REPORT XML body to get a list of events within a given range
+    * Generates the REPORT XML body to get a list of events
     *
-    * @param \AgenDAV\CalDAV\ComponentFilter $component_filter Filter for this report
+    * @param ComponentFilter|null $component_filter Filter for this report,
+    *                                                               null to get all events
     * @return string
     */
-    public function calendarQueryBody(\AgenDAV\CalDAV\ComponentFilter $component_filter)
+    public function calendarQueryBody(?ComponentFilter $component_filter = null)
     {
         $writer = $this->createNewWriter();
         $writer->startElement('{urn:ietf:params:xml:ns:caldav}calendar-query');
@@ -139,7 +140,9 @@ class Generator
         $writer->startElement('{urn:ietf:params:xml:ns:caldav}comp-filter');
         $writer->writeAttribute('name', 'VEVENT');
 
-        $component_filter->addFilter($writer);
+        if ($component_filter !== null) {
+            $component_filter->addFilter($writer);
+        }
 
         $writer->endElement();
         $writer->endElement();

@@ -54,7 +54,20 @@ class Listing extends JSONController
             && $this->hasOptionalBools($input, ['is_subscribed'])
             && $this->isTimezone($input->get('timezone'))
             && $this->isRangeDate($input->get('start'))
-            && $this->isRangeDate($input->get('end'));
+            && $this->isRangeDate($input->get('end'))
+            && $this->isAllowedCalendarUrl($input);
+    }
+
+    /**
+    * Subscriptions are full URLs, fetched without credentials. All other
+    * calendars must be paths on the CalDAV server, see isServerPath().
+    */
+    private function isAllowedCalendarUrl(ParameterBag $input): bool
+    {
+        if ($this->parseBool($input->get('is_subscribed')) === true) {
+            return true;
+        }
+        return $this->isServerPath($input->get('calendar'));
     }
 
     /**

@@ -228,6 +228,30 @@ EOXML;
         $this->assertXmlStringEqualsXmlString($expected, $body);
     }
 
+    public function testEventsReportBodyWithoutFilter()
+    {
+        $generator = $this->createXMLGenerator();
+
+        $body = $generator->calendarQueryBody();
+
+        $expected = <<<EOXML
+<?xml version="1.0" encoding="UTF-8"?>
+<C:calendar-query xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:d="DAV:" xmlns:A="http://apple.com/ns/ical/">
+  <d:prop>
+    <d:getetag/>
+    <C:calendar-data/>
+  </d:prop>
+  <C:filter>
+    <C:comp-filter name="VCALENDAR">
+    <C:comp-filter name="VEVENT"/>
+    </C:comp-filter>
+  </C:filter>
+</C:calendar-query>
+EOXML;
+
+        $this->assertXmlStringEqualsXmlString($expected, $body);
+    }
+
 
     public function testACLGenerator()
     {

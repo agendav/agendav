@@ -226,6 +226,22 @@ abstract class JSONController
         return null;
     }
 
+    /**
+    * Safety check for a given calendar path
+    *
+    * True for an absolute path like /cal.php/calendars/demo/work/,
+    * false for external URLs. Without this check an attacker
+    * could prepare a calendar link with an external URL (https://evil.example/
+    * or //evil.example/) which would suppress the CalDAV base URL
+    * and then receive user credentials.
+    */
+    protected function isServerPath(mixed $value): bool
+    {
+        return is_string($value)
+            && str_starts_with($value, '/')
+            && !str_starts_with($value, '//');
+    }
+
     protected function isTimezone(mixed $value): bool
     {
         if (!is_string($value) || $value === '') {

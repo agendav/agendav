@@ -236,6 +236,25 @@ Response: envelope, ``data`` is ``{}``.
 
 Response: envelope, ``data`` is ``{"calendar": "…"}`` (the removed calendar URL).
 
+``GET /calendars/export``
+*************************
+
+Downloads all events of a calendar as one iCalendar file. Subscriptions
+can not be exported, they have their own feed URL.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Parameter
+     - Required
+     - Description
+   * - ``calendar``
+     - yes
+     - Calendar URL, a path on the CalDAV server like ``/cal.php/calendars/demo/work/``
+
+Response: ``text/calendar`` with ``Content-Disposition: attachment``, the file
+name is the calendar name. Errors use the envelope.
+
 Events
 ------
 

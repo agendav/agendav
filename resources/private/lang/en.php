@@ -138,6 +138,11 @@ $translations = [
     'labels.currentlysharing' => 'Currently sharing this calendar',
     'labels.publicurl' => 'Calendar URL for CalDAV clients',
 
+    'labels.importexport' => 'Import/Export',
+    'labels.export' => 'Export',
+    'labels.export_hint' => 'Download all events of this calendar as .ics file',
+    'labels.export_download' => 'Download .ics',
+
     'labels.access' => 'Access',
     'labels.readonly' => 'Read only',
     'labels.readandwrite' => 'Read and write',
