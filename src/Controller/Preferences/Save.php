@@ -61,8 +61,8 @@ class Save extends JSONController
     }
 
     /**
-     * @return array|null Normalized preferences, null if a value is missing or invalid
-     */
+    * @return array|null Normalized preferences, null if a value is missing or invalid
+    */
     private function buildPreferences(array $input): ?array
     {
         $languages = array_keys($this->container->get('languages'));
@@ -129,8 +129,8 @@ class Save extends JSONController
     }
 
     /**
-     * True if the value is missing, empty or a full hour like "08:00" matching $pattern
-     */
+    * True if the value is missing, empty or a full hour like "08:00" matching $pattern
+    */
     private function isOptionalHour(mixed $value, string $pattern): bool
     {
         if ($value === null || $value === '') {
@@ -140,8 +140,8 @@ class Save extends JSONController
     }
 
     /**
-     * True if the count is missing or empty (no reminder), or a number with a known unit
-     */
+    * True if the count is missing or empty (no reminder), or a number with a known unit
+    */
     private function isOptionalReminder(mixed $count, mixed $unit): bool
     {
         if ($count === null || $count === '') {

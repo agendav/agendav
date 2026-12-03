@@ -185,9 +185,9 @@ class Color
     ];
 
     /**
-     * Converts a CSS3 color name to #rrggbb. Other values get a leading '#'
-     * and are otherwise kept as they are (including an alpha channel).
-     */
+    * Converts a CSS3 color name to #rrggbb. Other values get a leading '#'
+    * and are otherwise kept as they are (including an alpha channel).
+    */
     public static function toHex(?string $color): ?string
     {
         if ($color === null || trim($color) === '') {

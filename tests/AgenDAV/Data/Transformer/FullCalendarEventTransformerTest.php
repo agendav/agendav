@@ -9,8 +9,8 @@ use PHPUnit\Framework\TestCase;
 class FullCalendarEventTransformerTest extends TestCase
 {
     /**
-     * @dataProvider colors
-     */
+    * @dataProvider colors
+    */
     public function testTransformColor($color, $expected)
     {
         $event = $this->createMock(EventInstance::class);
@@ -27,9 +27,9 @@ class FullCalendarEventTransformerTest extends TestCase
     }
 
     /**
-     * Zero-duration timed events (DTSTART == DTEND) are valid and must keep
-     * identical start and end values (#381)
-     */
+    * Zero-duration timed events (DTSTART == DTEND) are valid and must keep
+    * identical start and end values (#381)
+    */
     public function testTransformZeroDuration()
     {
         $start = new \DateTimeImmutable('2026-10-26 13:00:00', new \DateTimeZone('UTC'));

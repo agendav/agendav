@@ -1,21 +1,21 @@
 /*
- * Styles of all pages: login, preferences, error pages and the layout of
- * the calendar page (navbar, sidebar). Built into dist/css/agendav.css after
- * Blades CSS, which sits in the cascade layer "blades" (see package.json,
- * build:css), so every rule here wins over Blades.
+ * AgenDAV CSS
  *
- * Colors come from the Blades variables (--pico-*), so light and dark mode
- * follow data-theme on <html> (layout.html; "auto" sets no data-theme, then
- * Blades follows the operating system).
+ * Styles of all pages: login, preferences, error pages and the layout of
+ * the calendar page (navbar, sidebar). They all overwrite or extend the
+ * Blades CSS & vkurko/calendar styles, which are built into the dist stylesheet.
+ * Blades is the CSS framework of choice and vkurko/calendar is the calendar component used.
  */
 
 /*
- * Primary color (main buttons, links, checked fields, focus): violet instead
- * of the blue of Blades, from the violet scale of Radix Colors
- * (https://www.radix-ui.com/colors). It differs from the calendar colors of
- * the events and from red (delete, errors) and green (success). White text
- * on the buttons has a contrast of 5.4:1, links in dark mode use a light
- * violet (8.6:1), the focus ring 3:1 or more.
+ * Primary colors
+ * The colors come from the Blades variables (--pico-*), so light and dark mode
+ * follow data-theme on <html>, "auto" lets Blades follows the operating system.
+ *
+ * Main buttons, links, checked fields, focus: violet instead of the blue of
+ * Blades, from the violet scale of Radix Colors (https://www.radix-ui.com/colors).
+ *
+ * All text / object colors have a WCAG compliant contrast of 4.5:1 or more.
  */
 :root {
   --pico-primary: light-dark(#6550b9, #baa7ff);
@@ -32,11 +32,11 @@
 }
 
 /*
+ * Calendar reset
+ *
  * The calendar (vkurko/calendar) renders article, nav, header, h2 and button
  * elements with its own styles. Blades styles these elements as well (cards,
- * big headings, filled buttons), so undo Blades inside the calendar: this
- * layer comes after "blades", and the calendar's own styles are not in a
- * layer, so they still win.
+ * big headings, filled buttons), so undo Blades inside the calendar.
  */
 @layer blades, calendar-reset;
 
@@ -50,6 +50,10 @@
     font: inherit;
   }
 }
+
+/*
+ * Helpers
+ */
 
 /* Icons: inline SVG of Font Awesome 7 Free, 1em high in the text color */
 .icon {
@@ -73,7 +77,9 @@
   border: 0;
 }
 
-/* Error box (login, preferences) */
+/*
+ * Error box (login, preferences)
+ */
 .alert {
   margin-bottom: var(--pico-spacing);
   padding: var(--pico-spacing);
@@ -90,7 +96,9 @@
   margin-bottom: 0;
 }
 
-/* Logo: the dark logo (if configured) replaces the light one in dark mode */
+/*
+ * Logo
+ */
 #logo {
   text-align: center;
 }
@@ -102,6 +110,7 @@
   object-fit: contain;
 }
 
+/* The dark logo (if configured) replaces the light one in dark mode */
 #logo .logo-dark {
   display: none;
 }
@@ -124,7 +133,9 @@
   }
 }
 
-/* Navbar */
+/*
+ * Navbar
+ */
 .navbar {
   margin-bottom: var(--pico-spacing);
   border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color);
@@ -142,7 +153,11 @@
   display: none;
 }
 
-/* Calendar page: sidebar on the left, calendar on the right */
+/*
+ * Calendar page layout
+ *
+ * Sidebar on the left, calendar on the right
+ */
 .wrapper {
   display: flex;
   align-items: flex-start;
@@ -154,9 +169,12 @@
   min-width: 0;
 }
 
-/*
- * Wide screens: the sidebar can be folded
- */
+#content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Wide screens: the sidebar can be folded */
 @media (min-width: 768px) {
   #sidebar {
     overflow: hidden;
@@ -192,11 +210,6 @@
   }
 }
 
-#content {
-  flex: 1;
-  min-width: 0;
-}
-
 /* Phones: the calendar first, the sidebar below it in full width */
 @media (max-width: 767px) {
   .wrapper {
@@ -226,7 +239,9 @@
   display: none;
 }
 
-/* Sidebar */
+/*
+ * Sidebar
+ */
 #sidebar .block {
   margin-bottom: calc(var(--pico-spacing) * 1.5);
 }
@@ -241,6 +256,17 @@
   margin: 0;
 }
 
+#shortcuts button:focus:not(:focus-visible) {
+  box-shadow: none;
+}
+
+#shortcut_add_event {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* Fold button */
 #sidebar_toggle {
   --toggle-bg: #fff;
   --toggle-border: oklch(87% 0 0);
@@ -258,6 +284,14 @@
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
+#sidebar_toggle:hover,
+#sidebar_toggle:active,
+#sidebar_toggle[aria-expanded="false"] {
+  border-color: var(--toggle-active-border);
+  background-color: var(--toggle-active-bg);
+  color: inherit;
+}
+
 [data-theme="dark"] #sidebar_toggle {
   --toggle-bg: oklch(20.5% 0 0);
   --toggle-border: oklch(37.1% 0 0);
@@ -272,24 +306,6 @@
     --toggle-active-bg: oklch(26.9% 0 0);
     --toggle-active-border: oklch(43.9% 0 0);
   }
-}
-
-#sidebar_toggle:hover,
-#sidebar_toggle:active,
-#sidebar_toggle[aria-expanded="false"] {
-  border-color: var(--toggle-active-border);
-  background-color: var(--toggle-active-bg);
-  color: inherit;
-}
-
-#shortcuts button:focus:not(:focus-visible) {
-  box-shadow: none;
-}
-
-#shortcut_add_event {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
 }
 
 /* User name, preferences and log out at the bottom of the sidebar */
@@ -336,7 +352,9 @@
   font-size: 0.875em;
 }
 
-/* Calendar lists */
+/*
+ * Calendar lists
+ */
 .calendar_list header {
   display: flex;
   align-items: center;
@@ -396,6 +414,22 @@
   color: var(--pico-contrast);
 }
 
+/* Gear of the modify dialog, only visible on hover and focus of the row */
+.calendar_list .cfg {
+  visibility: hidden;
+  color: var(--pico-muted-color);
+}
+
+.calendar_list li:hover .cfg,
+.calendar_list li:focus-within .cfg {
+  visibility: visible;
+}
+
+.calendar_list .cfg:hover {
+  color: var(--pico-contrast);
+}
+
+/* Calendar name with color dot and icons, toggles the visibility */
 .calendar_toggle {
   display: flex;
   flex: 1;
@@ -416,6 +450,10 @@
 .calendar_toggle .icons {
   color: var(--pico-muted-color);
   font-size: 0.8em;
+}
+
+.calendar_warning {
+  color: #d9822b;
 }
 
 /* Color dot, only the outline while the calendar is hidden */
@@ -440,26 +478,9 @@
   font-weight: bold;
 }
 
-.calendar_warning {
-  color: #d9822b;
-}
-
-/* Gear of the modify dialog */
-.calendar_list .cfg {
-  visibility: hidden;
-  color: var(--pico-muted-color);
-}
-
-.calendar_list li:hover .cfg,
-.calendar_list li:focus-within .cfg {
-  visibility: visible;
-}
-
-.calendar_list .cfg:hover {
-  color: var(--pico-contrast);
-}
-
-/* Login */
+/*
+ * Login
+ */
 .login {
   display: flex;
   min-height: 100vh;
@@ -481,7 +502,11 @@
   height: 2.5rem;
 }
 
-/* Error pages: navbar with the site title, message in the content area */
+/*
+ * Error pages
+ *
+ * Navbar with the site title, message in the content area
+ */
 .errorpage {
   max-width: 700px;
   padding-top: calc(var(--pico-spacing) * 2);
@@ -504,7 +529,9 @@
   font-size: 0.875em;
 }
 
-/* Preferences */
+/*
+ * Preferences
+ */
 .preferences-container {
   max-width: 700px;
 }
@@ -546,6 +573,7 @@
   color: var(--pico-muted-color);
 }
 
+/* Save button at the bottom */
 #prefs_buttons {
   display: flex;
   justify-content: flex-end;

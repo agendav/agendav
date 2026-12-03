@@ -47,8 +47,8 @@ class SharesTest extends TestCase
     }
 
     /**
-     * @dataProvider jsonWritePermissions
-     */
+    * @dataProvider jsonWritePermissions
+    */
     public function testBuildFromJsonInput(array $rw)
     {
         $result = Shares::buildFromInput(['/first/principal', '/second/principal'], $rw, '/owner', '/calendar');

@@ -15,6 +15,7 @@
     "build:js": "mkdir -p resources/public/assets/dist/js && cp resources/private/assets/js/preferences.js resources/public/assets/dist/js/preferences.js",
     "build:app": "vite build",
     "dev:app": "vite build --watch",
+    "test": "npm run test:app",
     "test:app": "node --test resources/private/assets/js/",
     "build:assets": "npm run build:css && npm run build:js && npm run build:app",
     "build": "npm run composer && npm run build:assets",

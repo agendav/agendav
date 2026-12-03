@@ -20,8 +20,8 @@ use Slim\Psr7\Factory\ServerRequestFactory;
 class ApiTest extends TestCase
 {
     /**
-     * Input as sent by the preferences form (all values are strings)
-     */
+    * Input as sent by the preferences form (all values are strings)
+    */
     private const PREFERENCES_FORM_INPUT = [
         'language' => 'de_DE',
         'timezone' => 'Europe/Berlin',
@@ -59,8 +59,8 @@ class ApiTest extends TestCase
     }
 
     /**
-     * @dataProvider controllersWithRequiredInput
-     */
+    * @dataProvider controllersWithRequiredInput
+    */
     public function testMissingInputReturnsExceptionEnvelope(string $controllerClass, string $method)
     {
         $container = $this->makeContainer($this->createMock(\AgenDAV\CalDAV\Client::class));
@@ -74,8 +74,8 @@ class ApiTest extends TestCase
     }
 
     /**
-     * Minimal valid input per endpoint
-     */
+    * Minimal valid input per endpoint
+    */
     private static function validInputs(): array
     {
         return [
@@ -158,8 +158,8 @@ class ApiTest extends TestCase
     }
 
     /**
-     * @dataProvider requiredFields
-     */
+    * @dataProvider requiredFields
+    */
     public function testEachRequiredFieldIsValidated(string $controllerClass, string $method, array $input, string $field)
     {
         $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
@@ -247,8 +247,8 @@ class ApiTest extends TestCase
     }
 
     /**
-     * @dataProvider invalidValues
-     */
+    * @dataProvider invalidValues
+    */
     public function testInvalidValuesAreRejected(string $controllerClass, string $method, array $input)
     {
         $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
@@ -343,8 +343,8 @@ class ApiTest extends TestCase
     }
 
     /**
-     * @dataProvider allDayValues
-     */
+    * @dataProvider allDayValues
+    */
     public function testEventCreateAcceptsAllDayValues(string|bool|null $allDay, bool $expected)
     {
         $uploaded = null;
@@ -409,10 +409,10 @@ class ApiTest extends TestCase
     }
 
     /**
-     * Booleans are accepted as strings ("true"/"false") and as JSON booleans.
-     *
-     * @dataProvider dropMovements
-     */
+    * Booleans are accepted as strings ("true"/"false") and as JSON booleans.
+    *
+    * @dataProvider dropMovements
+    */
     public function testEventDropMovesEventAndReturnsEtag(
         string|bool $wasAllDay,
         string|bool $allDay,
@@ -554,8 +554,8 @@ class ApiTest extends TestCase
     }
 
     /**
-     * @dataProvider exceptionMapping
-     */
+    * @dataProvider exceptionMapping
+    */
     public function testExceptionsAreMappedToEnvelope(\Exception $exception, int $status, string $result)
     {
         $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
@@ -843,8 +843,8 @@ class ApiTest extends TestCase
     }
 
     /**
-     * @dataProvider preferencesRequiredFields
-     */
+    * @dataProvider preferencesRequiredFields
+    */
     public function testPreferencesSaveRejectsMissingRequiredField(string $field)
     {
         $input = self::PREFERENCES_FORM_INPUT;
@@ -882,8 +882,8 @@ class ApiTest extends TestCase
     }
 
     /**
-     * @dataProvider preferencesInvalidValues
-     */
+    * @dataProvider preferencesInvalidValues
+    */
     public function testPreferencesSaveRejectsInvalidValue(string $field, mixed $value)
     {
         $input = self::PREFERENCES_FORM_INPUT;
@@ -986,8 +986,8 @@ class ApiTest extends TestCase
     }
 
     /**
-     * @dataProvider translationLanguages
-     */
+    * @dataProvider translationLanguages
+    */
     public function testTranslationsReturnLanguageWithEnglishFallback(array $germanMessages, array $expected)
     {
         $response = $this->requestTranslations('de_DE', $germanMessages);
@@ -1060,9 +1060,9 @@ class ApiTest extends TestCase
     }
 
     /**
-     * Posts $input to Preferences\Save, the saved preferences end up in
-     * $this->savedPreferences
-     */
+    * Posts $input to Preferences\Save, the saved preferences end up in
+    * $this->savedPreferences
+    */
     private function savePreferences(array $input): ResponseInterface
     {
         $preferences = new \AgenDAV\Data\Preferences(['timezone' => 'UTC']);
@@ -1098,9 +1098,9 @@ class ApiTest extends TestCase
     }
 
     /**
-     * CalDAV client mock for event writes. Uploads answer with ETag "e2",
-     * the uploaded object is stored in $uploaded.
-     */
+    * CalDAV client mock for event writes. Uploads answer with ETag "e2",
+    * the uploaded object is stored in $uploaded.
+    */
     private function makeEventClient(array $calendarsByUrl, &$uploaded = null): \AgenDAV\CalDAV\Client
     {
         $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
@@ -1115,8 +1115,8 @@ class ApiTest extends TestCase
     }
 
     /**
-     * Event "Meeting" on 2026-11-23 10:00-11:00 UTC with UID uid1.
-     */
+    * Event "Meeting" on 2026-11-23 10:00-11:00 UTC with UID uid1.
+    */
     private function makeEventObject(string $calendarUrl, ?string $rrule = null): \AgenDAV\CalDAV\Resource\CalendarObject
     {
         $builder = new \AgenDAV\Event\Builder\VObjectBuilder(new \DateTimeZone('UTC'));

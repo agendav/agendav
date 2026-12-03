@@ -84,8 +84,8 @@ class CalendarTransformerTest extends TestCase
     }
 
     /**
-     * @dataProvider namedColors
-     */
+    * @dataProvider namedColors
+    */
     public function testTransformNamedColor($name, $expected)
     {
         $calendar = new Calendar('http://test.url', [Calendar::COLOR => $name]);

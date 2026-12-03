@@ -613,12 +613,12 @@ BODY;
   <d:response>
     <d:href>/cal.php/calendars/demo/fake/uid1.ics</d:href>
     <d:propstat>
-      <d:prop>
+    <d:prop>
         <cal:calendar-data>BEGIN:VCALENDAR
 END:VCALENDAR</cal:calendar-data>
         <d:getetag>"abc"</d:getetag>
-      </d:prop>
-      <d:status>HTTP/1.1 200 OK</d:status>
+    </d:prop>
+    <d:status>HTTP/1.1 200 OK</d:status>
     </d:propstat>
   </d:response>
 </d:multistatus>
@@ -720,23 +720,23 @@ BODY;
   <d:response>
     <d:href>/cal.php/calendars/demo/fake/xabc-1.ics</d:href>
     <d:propstat>
-      <d:prop>
+    <d:prop>
         <cal:calendar-data>BEGIN:VCALENDAR
 END:VCALENDAR</cal:calendar-data>
         <d:getetag>"first"</d:getetag>
-      </d:prop>
-      <d:status>HTTP/1.1 200 OK</d:status>
+    </d:prop>
+    <d:status>HTTP/1.1 200 OK</d:status>
     </d:propstat>
   </d:response>
   <d:response>
     <d:href>/cal.php/calendars/demo/fake/abc.ics</d:href>
     <d:propstat>
-      <d:prop>
+    <d:prop>
         <cal:calendar-data>BEGIN:VCALENDAR
 END:VCALENDAR</cal:calendar-data>
         <d:getetag>"second"</d:getetag>
-      </d:prop>
-      <d:status>HTTP/1.1 200 OK</d:status>
+    </d:prop>
+    <d:status>HTTP/1.1 200 OK</d:status>
     </d:propstat>
   </d:response>
 </d:multistatus>
@@ -764,12 +764,12 @@ BODY;
   <d:response>
     <d:href>/cal.php/calendars/demo/fake/xabc-1.ics</d:href>
     <d:propstat>
-      <d:prop>
+    <d:prop>
         <cal:calendar-data>BEGIN:VCALENDAR
 END:VCALENDAR</cal:calendar-data>
         <d:getetag>"first"</d:getetag>
-      </d:prop>
-      <d:status>HTTP/1.1 200 OK</d:status>
+    </d:prop>
+    <d:status>HTTP/1.1 200 OK</d:status>
     </d:propstat>
   </d:response>
 </d:multistatus>

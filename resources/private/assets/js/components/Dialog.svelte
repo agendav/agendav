@@ -1,59 +1,59 @@
 <!--
-  Modal dialog on the native <dialog> element, styled by Blades.
-  The browser masks the page behind it, Escape closes it.
+	Modal dialog on the native <dialog> element, styled by Blades.
+	The browser masks the page behind it, Escape closes it.
 
-  <Dialog bind:open title="…">
-    {#snippet footer()}<button>…</button>{/snippet}
-    content
-  </Dialog>
+	<Dialog bind:open title="…">
+		{#snippet footer()}<button>…</button>{/snippet}
+		content
+	</Dialog>
 -->
 <script>
-  import { t } from '../lib/i18n.js';
+	import { t } from '../lib/i18n.js';
 
-  let { open = $bindable(false), title, children, footer } = $props();
+	let { open = $bindable(false), title, children, footer } = $props();
 
-  let dialog = $state();
+	let dialog = $state();
 
-  $effect(() => {
-    if (open && !dialog.open) {
-      dialog.showModal();
-    }
-    if (!open && dialog.open) {
-      dialog.close();
-    }
-  });
+	$effect(() => {
+		if (open && !dialog.open) {
+			dialog.showModal();
+		}
+		if (!open && dialog.open) {
+			dialog.close();
+		}
+	});
 </script>
 
 <dialog bind:this={dialog} onclose={() => (open = false)}>
-  {#if open}
-    <article>
-      <header>
-        <button rel="prev" aria-label={t('labels.close')} onclick={() => (open = false)}></button>
-        <h2>{title}</h2>
-      </header>
-      {@render children()}
-      {#if footer}
-        <footer>{@render footer()}</footer>
-      {/if}
-    </article>
-  {/if}
+	{#if open}
+		<article>
+			<header>
+				<button rel="prev" aria-label={t('labels.close')} onclick={() => (open = false)}></button>
+				<h2>{title}</h2>
+			</header>
+			{@render children()}
+			{#if footer}
+				<footer>{@render footer()}</footer>
+			{/if}
+		</article>
+	{/if}
 </dialog>
 
 <style>
-  h2 {
-    font-size: 1.25rem;
-  }
+	h2 {
+		font-size: 1.25rem;
+	}
 
-  /* Buttons come from the caller (footer snippet). Blades makes submit
-     buttons full width, in the footer they sit side by side on the right. */
-  footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
+	/* Buttons come from the caller (footer snippet). Blades makes submit
+		buttons full width, in the footer they sit side by side on the right. */
+	footer {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.5rem;
+	}
 
-  footer :global(button) {
-    width: auto;
-    margin: 0;
-  }
+	footer :global(button) {
+		width: auto;
+		margin: 0;
+	}
 </style>

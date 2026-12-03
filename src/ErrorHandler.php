@@ -30,16 +30,16 @@ class ErrorHandler
     }
 
     /**
-     * Log the exception and render the error page
-     *
-     * @param ServerRequestInterface $request
-     * @param \Throwable $exception
-     * @param bool $displayErrorDetails Show exception details on the page (debug setting)
-     * @return ResponseInterface
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     * @throws RandomException
-     */
+    * Log the exception and render the error page
+    *
+    * @param ServerRequestInterface $request
+    * @param \Throwable $exception
+    * @param bool $displayErrorDetails Show exception details on the page (debug setting)
+    * @return ResponseInterface
+    * @throws ContainerExceptionInterface
+    * @throws NotFoundExceptionInterface
+    * @throws RandomException
+    */
     public function __invoke(
         ServerRequestInterface $request,
         \Throwable $exception,
@@ -62,19 +62,19 @@ class ErrorHandler
     }
 
     /**
-     * Render the error template
-     *
-     * An error ID is shown to all users, so they can report it and the
-     * admin can find the log entry.
-     *
-     * @param \Throwable $exception
-     * @param int $httpCode HTTP status code, selects the template
-     * @param bool $displayErrorDetails Show exception details on the page
-     * @param string $errorId Error ID of the log entry, empty if not logged
-     * @return ResponseInterface
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
+    * Render the error template
+    *
+    * An error ID is shown to all users, so they can report it and the
+    * admin can find the log entry.
+    *
+    * @param \Throwable $exception
+    * @param int $httpCode HTTP status code, selects the template
+    * @param bool $displayErrorDetails Show exception details on the page
+    * @param string $errorId Error ID of the log entry, empty if not logged
+    * @return ResponseInterface
+    * @throws ContainerExceptionInterface
+    * @throws NotFoundExceptionInterface
+    */
     private function renderErrorPage(
         \Throwable $exception,
         int $httpCode,
@@ -116,17 +116,17 @@ class ErrorHandler
     }
 
     /**
-     * Pass errors to monolog
-     *
-     * @param ServerRequestInterface $request
-     * @param \Throwable $exception
-     * @param string $level
-     * @return string Random error ID to find the entry in the log,
-     *                empty if the log level filters the entry
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     * @throws RandomException
-     */
+    * Pass errors to monolog
+    *
+    * @param ServerRequestInterface $request
+    * @param \Throwable $exception
+    * @param string $level
+    * @return string Random error ID to find the entry in the log,
+    *                empty if the log level filters the entry
+    * @throws ContainerExceptionInterface
+    * @throws NotFoundExceptionInterface
+    * @throws RandomException
+    */
     private function logError(ServerRequestInterface $request, \Throwable $exception, string $level): string
     {
         $logger = $this->container->get('monolog');

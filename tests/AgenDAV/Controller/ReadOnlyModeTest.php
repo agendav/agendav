@@ -30,8 +30,8 @@ class ReadOnlyModeTest extends TestCase
     }
 
     /**
-     * @dataProvider writeControllers
-     */
+    * @dataProvider writeControllers
+    */
     public function testWriteControllerIsDenied(string $controllerClass)
     {
         $client = $this->createMock(\AgenDAV\CalDAV\Client::class);

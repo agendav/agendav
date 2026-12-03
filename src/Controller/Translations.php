@@ -44,8 +44,8 @@ class Translations
     }
 
     /**
-     * @param string $language Route parameter, passed by name by the PHP-DI Slim bridge
-     */
+    * @param string $language Route parameter, passed by name by the PHP-DI Slim bridge
+    */
     public function __invoke(ServerRequestInterface $request, ResponseInterface $response, string $language): ResponseInterface
     {
         $available = array_keys($this->container->get('languages'));

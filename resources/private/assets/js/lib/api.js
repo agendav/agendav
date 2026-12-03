@@ -15,10 +15,10 @@ import { sessionExpired } from './session.js';
 
 export class ApiError extends Error {
   /**
-   * @param {string} message Text for the user
-   * @param {number} status HTTP status code
-   * @param {string} result EXCEPTION or ERROR, like the envelope
-   */
+  * @param {string} message Text for the user
+  * @param {number} status HTTP status code
+  * @param {string} result EXCEPTION or ERROR, like the envelope
+  */
   constructor(message, status, result) {
     super(message);
     this.name = 'ApiError';

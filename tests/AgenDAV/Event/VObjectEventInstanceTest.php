@@ -327,8 +327,8 @@ class VObjectEventInstanceTest extends TestCase
     }
 
     /**
-     * Editing an event in AgenDAV must not drop its STATUS (#59)
-     */
+    * Editing an event in AgenDAV must not drop its STATUS (#59)
+    */
     public function testCopyPropertiesFromKeepsStatus()
     {
         $source = new VObjectEventInstance($this->vcalendar->add('VEVENT', self::$some_properties));

@@ -52,7 +52,7 @@ class Version20261026000000 extends AgenDAVMigration
         if ($this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
             $type = $this->connection->fetchOne(
                 "SELECT COLUMN_TYPE FROM information_schema.COLUMNS
-                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sessions' AND COLUMN_NAME = 'sess_lifetime'"
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sessions' AND COLUMN_NAME = 'sess_lifetime'"
             );
             // Strip display widths, e.g. "int(10) unsigned" -> "int unsigned"
             $type = strtolower(preg_replace('/\(\d+\)/', '', (string) $type));

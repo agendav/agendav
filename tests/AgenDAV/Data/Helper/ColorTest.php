@@ -7,8 +7,8 @@ use PHPUnit\Framework\TestCase;
 class ColorTest extends TestCase
 {
     /**
-     * @dataProvider colors
-     */
+    * @dataProvider colors
+    */
     public function testToHex($input, $expected)
     {
         $this->assertSame($expected, Color::toHex($input));
