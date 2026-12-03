@@ -1,6 +1,7 @@
 <!--
   Modifies a calendar: name, color and, for own calendars, the shares.
-  Calendars that are not subscriptions also get an Import/Export tab.
+  Calendars that are not subscriptions also get an Import/Export tab, if the
+  export is enabled.
   Opened by the gear icon of a calendar in the sidebar.
 -->
 <script>
@@ -32,8 +33,10 @@
 
   // Sharing only for own calendars, and only if enabled
   let canShare = $derived(config.enable_calendar_sharing === true && calendar?.is_shared !== true);
-  // Subscriptions have their own feed URL
-  let canTransfer = $derived(calendar !== null && calendar.is_subscribed !== true);
+  // Subscriptions have their own feed URL, admins can disable the export
+  let canTransfer = $derived(
+    calendar !== null && calendar.is_subscribed !== true && config.enable_calendar_export === true
+  );
 
   let publicUrl = $derived.by(() => {
     if (config.show_public_caldav_url !== true || calendar === null) {

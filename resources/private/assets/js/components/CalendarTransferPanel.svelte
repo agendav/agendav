@@ -1,6 +1,7 @@
 <!--
   Import/Export tab of the calendar dialog: downloads the calendar as .ics.
-  Not shown for subscriptions, they have their own feed URL.
+  Not shown for subscriptions, they have their own feed URL, and not when the
+  setting calendar.export is disabled.
 -->
 <script>
   import { t } from '../lib/i18n.js';

@@ -70,6 +70,7 @@ class Config
             'agendav_version' => \AgenDAV\Version::V,
             'enable_calendar_sharing' => $this->container->get('calendar.sharing'),
             'enable_calendar_subscriptions' => $this->container->get('calendar.subscriptions'),
+            'enable_calendar_export' => $this->container->get('calendar.export') === true,
             'calendar_colors' => array_map(
                 fn ($c) => '#' . ltrim($c, '#'),
                 $this->container->get('calendar.colors')

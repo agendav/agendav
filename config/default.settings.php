@@ -173,6 +173,10 @@ return [
     // AgenDAV runs in a local network and may expose internal services (SSRF risk).
     'calendar.subscriptions' => false,
 
+    // Allow users to download a calendar as .ics file (Import/Export tab)
+    // One export loads all events of the calendar from the CalDAV server
+    'calendar.export' => true,
+
     // Calendar sharing permissions (deprecated - only relevant when calendar.sharing is enabled)
     // These defaults are only useful for DAViCal (http://wiki.davical.org/index.php/Permissions)
     'calendar.sharing.permissions' => [

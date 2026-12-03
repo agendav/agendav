@@ -253,7 +253,8 @@ can not be exported, they have their own feed URL.
      - Calendar URL, a path on the CalDAV server like ``/cal.php/calendars/demo/work/``
 
 Response: ``text/calendar`` with ``Content-Disposition: attachment``, the file
-name is the calendar name. Errors use the envelope.
+name is the calendar name. Errors use the envelope, 403 if the setting
+``calendar.export`` is disabled.
 
 Events
 ------
@@ -538,6 +539,7 @@ Response:
        "agendav_version": "3.4.0",
        "enable_calendar_sharing": true,
        "enable_calendar_subscriptions": true,
+       "enable_calendar_export": true,
        "calendar_colors": ["#3a89c9", "#ff0000"],
        "default_calendar_color": "#3a89c9",
        "show_public_caldav_url": false,

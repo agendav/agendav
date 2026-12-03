@@ -605,19 +605,32 @@ BODY;
         $this->validateFetchObjectsRequest($calendar, new TimeRange($start, $end));
     }
 
-    public function testFetchAllObjectsFromCalendar()
+    public function testFetchAllCalendarData()
     {
         $body = <<<BODY
 <?xml version="1.0" encoding="utf-8"?>
-<d:multistatus xmlns:d="DAV:" xmlns:cal="urn:ietf:params:xml:ns:caldav"/>
+<d:multistatus xmlns:d="DAV:" xmlns:cal="urn:ietf:params:xml:ns:caldav">
+  <d:response>
+    <d:href>/cal.php/calendars/demo/fake/uid1.ics</d:href>
+    <d:propstat>
+      <d:prop>
+        <cal:calendar-data>BEGIN:VCALENDAR
+END:VCALENDAR</cal:calendar-data>
+        <d:getetag>"abc"</d:getetag>
+      </d:prop>
+      <d:status>HTTP/1.1 200 OK</d:status>
+    </d:propstat>
+  </d:response>
+</d:multistatus>
 BODY;
         $response = new Response(207, [], Utils::streamFor($body));
+        $this->event_parser->expects($this->never())->method('parse');
         $client = $this->createCalDAVClient($response);
         $calendar = new Calendar('/cal.php/calendars/demo/fake/');
 
-        $objects = $client->fetchAllObjectsOnCalendar($calendar);
+        $data = $client->fetchAllCalendarData($calendar);
 
-        $this->assertSame([], $objects);
+        $this->assertSame(['BEGIN:VCALENDAR' . PHP_EOL . 'END:VCALENDAR'], $data);
         $this->validateFetchObjectsRequest($calendar, null);
     }
 

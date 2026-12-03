@@ -349,17 +349,23 @@ class Client
     }
 
     /**
-    * Fetches all event objects from a calendar, without a time range
+    * Fetches the iCalendar text of all events on a calendar, without a time
+    * range. Not parsed, so large calendars can be exported quickly.
     *
     * @param \AgenDAV\CalDAV\Resource\Calendar $calendar
-    * @return array Array of CalendarObject
+    * @return string[] iCalendar text of each calendar object
     */
-    public function fetchAllObjectsOnCalendar(Calendar $calendar)
+    public function fetchAllCalendarData(Calendar $calendar): array
     {
         $xml_body = $this->xml_toolkit->generateRequestBody('REPORT-CALENDAR', null);
         $data = $this->report($calendar->getUrl(), $xml_body);
 
-        return $this->buildObjectCollection($data, $calendar);
+        $result = [];
+        foreach ($data as $properties) {
+            $result[] = $properties[CalendarObject::DATA];
+        }
+
+        return $result;
     }
 
     /**

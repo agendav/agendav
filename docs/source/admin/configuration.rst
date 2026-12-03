@@ -286,6 +286,14 @@ as a whole.
    because it causes the server to fetch arbitrary external URLs on behalf
    of users. Set to ``true`` to enable the subscriptions box in the sidebar.
 
+.. confval:: calendar.export
+
+   Allows users to download a calendar as ``.ics`` file, see
+   :ref:`importexport`. Enabled by default. One export loads all events of
+   the calendar from the CalDAV server in one request, similar to the first
+   sync of a CalDAV client like Thunderbird or DAVx5.
+   Set to ``false`` to remove the export from the Import/Export tab.
+
 .. confval:: calendar.sharing.permissions
 
    .. deprecated::

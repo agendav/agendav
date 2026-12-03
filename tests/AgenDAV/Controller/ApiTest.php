@@ -928,6 +928,7 @@ class ApiTest extends TestCase
             'csrf.secret' => 'secret',
             'calendar.sharing' => true,
             'calendar.subscriptions' => false,
+            'calendar.export' => true,
             'calendar.colors' => ['3a89c9', '#ff0000'],
             'caldav.publicurls' => false,
             'calendar.read_only' => false,
@@ -947,7 +948,8 @@ class ApiTest extends TestCase
         $this->assertSame(
             [
                 'base_url', 'base_app_url', 'agendav_version', 'enable_calendar_sharing',
-                'enable_calendar_subscriptions', 'calendar_colors', 'default_calendar_color',
+                'enable_calendar_subscriptions', 'enable_calendar_export',
+                'calendar_colors', 'default_calendar_color',
                 'show_public_caldav_url', 'calendar_read_only', 'calendar_kiosk_mode',
                 'calendar_start_hidden',
             ],

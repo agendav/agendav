@@ -3,8 +3,6 @@
 namespace AgenDAV\Controller\Calendars;
 
 use AgenDAV\CalDAV\Resource\Calendar;
-use AgenDAV\CalDAV\Resource\CalendarObject;
-use AgenDAV\Event\Parser\VObjectParser;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Sabre\VObject\Reader;
@@ -13,9 +11,9 @@ use Slim\Psr7\Factory\ServerRequestFactory;
 
 class ExportTest extends TestCase
 {
-    private function makeObject(string $uid): CalendarObject
+    private function makeCalendarData(string $uid): string
     {
-        $ics = 'BEGIN:VCALENDAR' . PHP_EOL
+        return 'BEGIN:VCALENDAR' . PHP_EOL
             . 'VERSION:2.0' . PHP_EOL
             . 'PRODID:-//Test//EN' . PHP_EOL
             . 'BEGIN:VTIMEZONE' . PHP_EOL
@@ -33,25 +31,32 @@ class ExportTest extends TestCase
             . 'SUMMARY:Event ' . $uid . PHP_EOL
             . 'END:VEVENT' . PHP_EOL
             . 'END:VCALENDAR' . PHP_EOL;
-
-        $event = (new VObjectParser())->parse($ics);
-        return new CalendarObject('/cal/' . $uid . '.ics', $event);
     }
 
-    private function invoke(array $query, ?Calendar $calendar = null, array $objects = [])
-    {
+    private function invoke(
+        array $query,
+        ?Calendar $calendar = null,
+        array $calendar_data = [],
+        bool $enabled = true
+    ) {
         $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
         $client->method('getCalendarByUrl')->willReturn($calendar);
-        $client->method('fetchAllObjectsOnCalendar')->willReturn($objects);
+        $client->method('fetchAllCalendarData')->willReturn($calendar_data);
 
         $translator = $this->createMock(\Symfony\Component\Translation\Translator::class);
-        $translator->method('trans')->willReturn('Invalid input');
+        $translator->method('trans')->willReturn('Translated');
+
+        $session = $this->createMock(\Symfony\Component\HttpFoundation\Session\SessionInterface::class);
+        $monolog = $this->createMock(\Psr\Log\LoggerInterface::class);
 
         $container = $this->createMock(ContainerInterface::class);
         $container->method('get')->willReturnMap([
             ['caldav.client', $client],
             ['translator', $translator],
+            ['session', $session],
+            ['monolog', $monolog],
             ['calendar.read_only', false],
+            ['calendar.export', $enabled],
         ]);
 
         $request = (new ServerRequestFactory())
@@ -64,9 +69,9 @@ class ExportTest extends TestCase
     public function testExportMergesEventsAndTimezones()
     {
         $calendar = new Calendar('/cal/', [Calendar::DISPLAYNAME => 'Work "Team" / 2026']);
-        $objects = [$this->makeObject('uid1'), $this->makeObject('uid2')];
+        $calendar_data = [$this->makeCalendarData('uid1'), $this->makeCalendarData('uid2')];
 
-        $response = $this->invoke(['calendar' => '/cal/'], $calendar, $objects);
+        $response = $this->invoke(['calendar' => '/cal/'], $calendar, $calendar_data);
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertStringStartsWith('text/calendar', $response->getHeaderLine('Content-Type'));
@@ -78,6 +83,18 @@ class ExportTest extends TestCase
         $vcalendar = Reader::read((string) $response->getBody());
         $this->assertCount(2, $vcalendar->select('VEVENT'));
         $this->assertCount(1, $vcalendar->select('VTIMEZONE'));
+        $this->assertSame('Work "Team" / 2026', (string) $vcalendar->{'X-WR-CALNAME'});
+    }
+
+    public function testExportSkipsUnreadableObjects()
+    {
+        $calendar_data = ['not an iCalendar object', $this->makeCalendarData('uid1')];
+
+        $response = $this->invoke(['calendar' => '/cal/'], new Calendar('/cal/'), $calendar_data);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $vcalendar = Reader::read((string) $response->getBody());
+        $this->assertCount(1, $vcalendar->select('VEVENT'));
     }
 
     public function testExportFallsBackToDefaultFilename()
@@ -88,6 +105,15 @@ class ExportTest extends TestCase
             'attachment; filename="calendar.ics"',
             $response->getHeaderLine('Content-Disposition')
         );
+        $vcalendar = Reader::read((string) $response->getBody());
+        $this->assertNull($vcalendar->{'X-WR-CALNAME'});
+    }
+
+    public function testExportIsDeniedWhenDisabled()
+    {
+        $response = $this->invoke(['calendar' => '/cal/'], new Calendar('/cal/'), [], false);
+
+        $this->assertSame(403, $response->getStatusCode());
     }
 
     public function testExportRejectsFullUrl()

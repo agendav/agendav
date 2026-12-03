@@ -25,11 +25,14 @@ use AgenDAV\Version;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Sabre\VObject\Component\VCalendar;
+use Sabre\VObject\ParseException;
 use Sabre\VObject\Reader;
 use Symfony\Component\HttpFoundation\ParameterBag;
 
 /**
  * Downloads all events of a calendar as one .ics file
+ *
+ * Admins can disable it with the setting calendar.export.
  */
 class Export extends JSONController
 {
@@ -45,15 +48,45 @@ class Export extends JSONController
         ServerRequestInterface $request,
         ResponseInterface $response
     ): ResponseInterface {
+        if ($this->container->get('calendar.export') !== true) {
+            return $this->generateException(
+                $response,
+                $this->container->get('translator')->trans('messages.error_denied'),
+                403
+            );
+        }
+
         $calendar = $this->client->getCalendarByUrl($input->get('calendar'));
-        $objects = $this->client->fetchAllObjectsOnCalendar($calendar);
+
+        // A large calendar takes a while. Save and close the session first,
+        // its lock would block the other requests of the user meanwhile.
+        $this->container->get('session')->save();
 
         $export = new VCalendar();
         $export->PRODID = '-//AgenDAV//AgenDAV ' . Version::V . '//EN';
 
+        // Calendar name, used by Apple Calendar, Google and Thunderbird on import
+        $displayname = (string) $calendar->getProperty(Calendar::DISPLAYNAME);
+        if ($displayname !== '') {
+            $export->{'X-WR-CALNAME'} = $displayname;
+        }
+
         $timezone_ids = [];
-        foreach ($objects as $object) {
-            $vcalendar = Reader::read($object->getRenderedEvent());
+        foreach ($this->client->fetchAllCalendarData($calendar) as $calendar_data) {
+            // Each object is parsed once, as forgiving as the event parser
+            try {
+                $vcalendar = Reader::read(
+                    $calendar_data,
+                    Reader::OPTION_FORGIVING | Reader::OPTION_IGNORE_INVALID_LINES
+                );
+            } catch (ParseException $exception) {
+                $this->container->get('monolog')->warning(
+                    'Export skipped an unreadable object on ' . $calendar->getUrl()
+                    . ': ' . $exception->getMessage()
+                );
+                continue;
+            }
+
             foreach ($vcalendar->select('VTIMEZONE') as $vtimezone) {
                 $tzid = (string) $vtimezone->TZID;
                 if (isset($timezone_ids[$tzid])) {
