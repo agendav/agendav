@@ -6,7 +6,8 @@
 #   SEED_DATE=2026-12-02 bash docker/reset-events.sh # seed events around the given day
 #
 # Requires the docker-compose stack to be running (docker compose up -d).
-# Deletes all events and extra calendars of the test user, then creates:
+# Deletes all events, calendars and subscriptions of the test user,
+# then creates:
 # - "Work": the test cases (overlaps, all-day, multi-day, recurring,
 #   reminder, zero duration, status, event colors) around today
 # - "Default calendar": everyday events that fill the month view
@@ -100,11 +101,17 @@ fi
 docker compose exec -T web php /app/bin/agendavcli migrations:migrate --no-interaction >/dev/null 2>&1
 
 # ----- clear existing events and extra calendars -----
+# Baikal before 0.13.0 leaves "access" empty in its SQLite schema, so
+# deleting a calendar keeps its events, and a new calendar with the reused
+# ID shows them again (sabre-io/Baikal#1444). Delete these leftovers too,
+# the calendars are marked as owned after seeding.
 echo "==> clearing existing events and extra calendars"
 docker compose exec -T baikal sqlite3 /var/www/baikal/Specific/db/db.sqlite \
   "DELETE FROM calendarobjects WHERE calendarid IN (SELECT calendarid FROM calendarinstances WHERE principaluri='principals/test');
   DELETE FROM calendarinstances WHERE principaluri='principals/test' AND uri != 'default';
-  DELETE FROM calendars WHERE id NOT IN (SELECT calendarid FROM calendarinstances);"
+  DELETE FROM calendars WHERE id NOT IN (SELECT calendarid FROM calendarinstances);
+  DELETE FROM calendarobjects WHERE calendarid NOT IN (SELECT id FROM calendars);
+  DELETE FROM calendarchanges WHERE calendarid NOT IN (SELECT id FROM calendars);"
 
 # ----- create calendars and events (CalDAV requests from Python) -----
 echo "==> seeding events"
@@ -356,10 +363,15 @@ with open('public/test-calendar.ics', 'w', newline='') as file:
 
 PY
 
+# ----- Fix: mark the calendars as owned (see above, sabre-io/Baikal#1444) -----
+docker compose exec -T baikal sqlite3 /var/www/baikal/Specific/db/db.sqlite \
+  "UPDATE calendarinstances SET access=1 WHERE access IS NULL AND share_href IS NULL;"
+
 # ----- seed ICS subscription -----
+# Replaces all subscriptions of the test user, also the ones added by hand
 echo "==> seeding ICS subscription"
 docker compose exec -T db mysql -uagendav -pagendav agendav 2>/dev/null <<'SQL'
-DELETE FROM subscriptions WHERE calendar='http://localhost/test-calendar.ics';
+DELETE FROM subscriptions WHERE owner='/dav.php/principals/test/';
 INSERT INTO subscriptions (owner, calendar, options) VALUES (
   '/dav.php/principals/test/',
   'http://localhost/test-calendar.ics',
