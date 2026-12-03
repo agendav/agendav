@@ -375,6 +375,8 @@
   padding: 0.25rem;
   border: none;
   background: none;
+  /* Blades sets a white text color on hover and focus of buttons */
+  --pico-color: inherit;
   color: inherit;
   font-size: inherit;
   font-weight: inherit;
@@ -391,7 +393,7 @@
 }
 
 .calendar_list .icon-button:hover {
-  color: var(--pico-color);
+  color: var(--pico-contrast);
 }
 
 .calendar_toggle {
@@ -454,7 +456,7 @@
 }
 
 .calendar_list .cfg:hover {
-  color: var(--pico-color);
+  color: var(--pico-contrast);
 }
 
 /* Login */

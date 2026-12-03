@@ -62,14 +62,6 @@
   }
 </script>
 
-{#if canExport}
-  <section>
-    <h3>{t('labels.export')}</h3>
-    <p class="hint">{t('labels.export_hint')}</p>
-    <a href={exportUrl} download role="button" class="outline">{t('labels.export_download')}</a>
-  </section>
-{/if}
-
 {#if canImport}
   <section>
     <h3>{t('labels.import')}</h3>
@@ -81,6 +73,14 @@
     <button type="button" class="outline" disabled={busy || !files?.length} aria-busy={busy} onclick={importFile}>
       {t('labels.import_start')}
     </button>
+  </section>
+{/if}
+
+{#if canExport}
+  <section>
+    <h3>{t('labels.export')}</h3>
+    <p class="hint">{t('labels.export_hint')}</p>
+    <a href={exportUrl} download role="button" class="outline">{t('labels.export_download')}</a>
   </section>
 {/if}
 

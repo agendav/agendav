@@ -290,6 +290,12 @@
     const event = info.event.extendedProps;
     info.el.title = eventTooltip({ title: info.event.title, start: info.event.start, end: info.event.end, allDay: info.event.allDay }, timeFormat);
 
+    // Too short for time and title below each other: one line, title first
+    const minutes = (info.event.end - info.event.start) / 60000;
+    if (!info.event.allDay && minutes <= SLOT_MINUTES) {
+      info.el.classList.add('event-short');
+    }
+
     // Icons for repeating events and events with reminders
     const icons = [];
     if (event.rrule !== undefined) {
@@ -408,7 +414,12 @@
   let options = $state({
     view: VIEWS[preferences.default_view] ?? 'timeGridWeek',
     views: {
-      listCustom: { type: 'listDay', duration: { days: parseInt(preferences.list_days, 10) || 7 } },
+      // Short month names in the title like the week view, fits small screens
+      listCustom: {
+        type: 'listDay',
+        duration: { days: parseInt(preferences.list_days, 10) || 7 },
+        titleFormat: { year: 'numeric', month: 'short', day: 'numeric' },
+      },
     },
     timeZone,
     locale,
@@ -601,6 +612,28 @@
 
   :global(.ec-event.event-status-cancelled .ec-event-title) {
     text-decoration: line-through;
+  }
+
+  :global(.ec-time-grid .ec-event.event-short .ec-event-body) {
+    flex-direction: row;
+    gap: 0.25em;
+    overflow: hidden;
+  }
+
+  /* The title keeps its space, the time is cut first */
+  :global(.ec-time-grid .ec-event.event-short .ec-event-title) {
+    order: -1;
+    position: static;
+    flex-shrink: 0;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.ec-time-grid .ec-event.event-short .ec-event-time) {
+    flex-shrink: 1;
+    min-width: 0;
+    text-overflow: ellipsis;
   }
 
   :global(.ec-event.event-status-tentative) {
