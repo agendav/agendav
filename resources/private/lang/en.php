@@ -142,6 +142,12 @@ $translations = [
     'labels.export' => 'Export',
     'labels.export_hint' => 'Download all events of this calendar as .ics file',
     'labels.export_download' => 'Download .ics',
+    'labels.import' => 'Import',
+    'labels.import_hint' => 'Add the events of an .ics file to this calendar',
+    'labels.import_file' => '.ics file (max. %size MB)',
+    'labels.import_start' => 'Import',
+    'messages.info_import_result' => 'Imported %imported, skipped %skipped, failed %failed.',
+    'messages.info_import_attendees' => 'Attendees removed from %count events.',
 
     'labels.access' => 'Access',
     'labels.readonly' => 'Read only',
@@ -254,6 +260,9 @@ $translations = [
     'messages.error_shareunknownusers' => 'Some of the users you specified do not exist',
     'messages.error_empty_fields' => 'Some required fields are empty',
     'messages.error_calendar_readonly' => 'Calendar is read-only',
+    'messages.error_import_too_large' => 'The file is too large, the limit is %size MB',
+    'messages.error_import_too_many' => 'The file contains too many events, the limit is %count',
+    'messages.error_import_invalid' => 'The file is not a valid .ics file',
 
     'messages.help_defaultcalendar' => 'New events will be placed in this calendar by default. Set here your most used calendar',
     'messages.help_default_view' => 'Default view when you access your calendar',

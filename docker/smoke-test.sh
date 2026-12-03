@@ -420,6 +420,22 @@ fi
 # 11e3. GET /events/export with a part of the UID finds nothing (UID filter is a substring match)
 assert_status "GET /events/export (partial UID)" "http://localhost:8080/events/export?calendar=%2Fdav.php%2Fcalendars%2Ftest%2Fdefault%2F&uid=${EVT_UID:0:8}" 404 -b "$JAR"
 
+# 11e4. POST /calendars/import adds the events of an .ics file, a second import skips them
+IMPORT_ICS=$(printf 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//smoke//EN\r\nBEGIN:VEVENT\r\nUID:smoke-import-1\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20260910T100000Z\r\nSUMMARY:Smoke import 1\r\nATTENDEE:mailto:alice@example.com\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:smoke-import-2\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20260911T100000Z\r\nSUMMARY:Smoke import 2\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n')
+IMPORT_BODY=$(python3 -c 'import sys,json;print(json.dumps({"calendar":"/dav.php/calendars/test/default/","ics":sys.argv[1]}))' "$IMPORT_ICS")
+RESP=$(curl -s -b "$JAR" -X POST -H 'Content-Type: application/json' -H "X-CSRF-Token: $T" \
+  --data "$IMPORT_BODY" http://localhost:8080/calendars/import)
+echo "$RESP" | grep -q '"imported":2,"skipped":0,"failed":0,"attendees_removed":1' \
+  && pass "POST /calendars/import" || fail "POST /calendars/import: $RESP"
+RESP=$(curl -s -b "$JAR" -X POST -H 'Content-Type: application/json' -H "X-CSRF-Token: $T" \
+  --data "$IMPORT_BODY" http://localhost:8080/calendars/import)
+echo "$RESP" | grep -q '"imported":0,"skipped":2' \
+  && pass "POST /calendars/import (again, skipped)" || fail "POST /calendars/import again: $RESP"
+for IMPORT_UID in smoke-import-1 smoke-import-2; do
+  curl -s -o /dev/null --anyauth -u test:test -X DELETE \
+    "http://localhost:8081/dav.php/calendars/test/default/$(printf '%s' "$IMPORT_UID" | sha1sum | cut -d' ' -f1).ics"
+done
+
 # 11f. GET /calendars/export rejects a full URL (credentials must not leave the CalDAV server)
 assert_status "GET /calendars/export (full URL)" "http://localhost:8080/calendars/export?calendar=http%3A%2F%2Fexample.com%2F" 400 -b "$JAR"
 

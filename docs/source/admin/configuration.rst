@@ -292,7 +292,27 @@ as a whole.
    :ref:`importexport`. Enabled by default. One export loads all events of
    the calendar from the CalDAV server in one request, similar to the first
    sync of a CalDAV client like Thunderbird or DAVx5.
-   Set to ``false`` to remove the export from the Import/Export tab.
+   Set to ``false`` to remove the export feature from the Import/Export tab.
+
+.. confval:: calendar.import
+
+   Allows users to upload an ``.ics`` file into a calendar, see
+   :ref:`importexport`. Enabled by default. Each event of the file is saved
+   with one request to the CalDAV server. The file is never stored on the filesystem,
+   it is parsed in the browser and sent to the server in one request.
+   Set to ``false`` to remove the import feature from the Import/Export tab.
+
+.. confval:: calendar.import.max_size
+
+   Largest ``.ics`` file for the import, in bytes. Default: ``2097152``
+   (2 MB). Larger files are rejected before they are read. Note: The file is
+   sent as request body, so a value above the PHP setting
+   ``post_max_size`` (default 8 MB) needs a larger ``post_max_size`` too.
+
+.. confval:: calendar.import.max_events
+
+   Number of maximum events in one ``.ics`` file for the import. Default: ``1000``.
+   A recurring event with its changed repetitions counts as one event.
 
 .. confval:: calendar.sharing.permissions
 

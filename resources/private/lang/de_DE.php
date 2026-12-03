@@ -142,6 +142,12 @@ $translations = [
     'labels.export' => 'Export',
     'labels.export_hint' => 'Alle Termine dieses Kalenders als .ics-Datei herunterladen',
     'labels.export_download' => '.ics herunterladen',
+    'labels.import' => 'Import',
+    'labels.import_hint' => 'Die Termine einer .ics-Datei zu diesem Kalender hinzufügen',
+    'labels.import_file' => '.ics-Datei (max. %size MB)',
+    'labels.import_start' => 'Importieren',
+    'messages.info_import_result' => '%imported importiert, %skipped übersprungen, %failed fehlgeschlagen.',
+    'messages.info_import_attendees' => 'Teilnehmer aus %count Terminen entfernt.',
 
     'labels.access' => 'Zugriff',
     'labels.readonly' => 'Nur Lesen',
@@ -253,6 +259,9 @@ $translations = [
     'messages.error_shareunknownusers' => 'Einige der Benutzer, die Sie angegeben haben existieren nicht.',
     'messages.error_empty_fields' => 'Einige Pflichtfelder sind leer.',
     'messages.error_calendar_readonly' => 'Kalender ist schreibgeschützt',
+    'messages.error_import_too_large' => 'Die Datei ist zu groß, die Grenze liegt bei %size MB',
+    'messages.error_import_too_many' => 'Die Datei enthält zu viele Termine, die Grenze liegt bei %count',
+    'messages.error_import_invalid' => 'Die Datei ist keine gültige .ics-Datei',
 
     'messages.help_defaultcalendar' => 'Neue Einträge werden standardmässig in diesem Kalender angelegt. Geben Sie hier den Kalender an, den Sie am Meisten verwenden.',
     'messages.help_default_view' => 'Default view when you access your calendar',

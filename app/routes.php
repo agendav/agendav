@@ -41,6 +41,7 @@ return function (App $app) {
         $g->post('/calendars/delete', Calendars\Delete::class)->setName('calendars.delete');
         $g->post('/calendars/save', Calendars\Save::class)->setName('calendars.save');
         $g->get('/calendars/export', Calendars\Export::class)->setName('calendars.export');
+        $g->post('/calendars/import', Calendars\Import::class)->setName('calendars.import');
 
         $g->get('/events', Event\Listing::class)->setName('events.list');
         $g->get('/events/definition', Event\Definition::class)->setName('events.definition');

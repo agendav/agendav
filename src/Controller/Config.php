@@ -71,6 +71,8 @@ class Config
             'enable_calendar_sharing' => $this->container->get('calendar.sharing'),
             'enable_calendar_subscriptions' => $this->container->get('calendar.subscriptions'),
             'enable_calendar_export' => $this->container->get('calendar.export') === true,
+            'enable_calendar_import' => $this->container->get('calendar.import') === true,
+            'calendar_import_max_size' => (int) $this->container->get('calendar.import.max_size'),
             'calendar_colors' => array_map(
                 fn ($c) => '#' . ltrim($c, '#'),
                 $this->container->get('calendar.colors')

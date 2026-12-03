@@ -929,6 +929,8 @@ class ApiTest extends TestCase
             'calendar.sharing' => true,
             'calendar.subscriptions' => false,
             'calendar.export' => true,
+            'calendar.import' => true,
+            'calendar.import.max_size' => 2097152,
             'calendar.colors' => ['3a89c9', '#ff0000'],
             'caldav.publicurls' => false,
             'calendar.read_only' => false,
@@ -949,6 +951,7 @@ class ApiTest extends TestCase
             [
                 'base_url', 'base_app_url', 'agendav_version', 'enable_calendar_sharing',
                 'enable_calendar_subscriptions', 'enable_calendar_export',
+                'enable_calendar_import', 'calendar_import_max_size',
                 'calendar_colors', 'default_calendar_color',
                 'show_public_caldav_url', 'calendar_read_only', 'calendar_kiosk_mode',
                 'calendar_start_hidden',

@@ -256,6 +256,40 @@ Response: ``text/calendar`` with ``Content-Disposition: attachment``, the file
 name is the calendar name. Errors use the envelope, 403 if the setting
 ``calendar.export`` is disabled.
 
+``POST /calendars/import``
+**************************
+
+Adds the events of an iCalendar file to a calendar. The browser sends the file content
+as text, AgenDAV parses it in memory and never stores it.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Parameter
+     - Required
+     - Description
+   * - ``calendar``
+     - yes
+     - Calendar URL, a path on the CalDAV server. The calendar must be writable
+   * - ``ics``
+     - yes
+     - Content of the ``.ics`` file
+
+Each event is saved as a new calendar object. A recurring event with its changed
+repetitions is one event. Attendees, the organizer and ``METHOD`` are removed, so the
+CalDAV server sends no invitations. Only reminders with ``ACTION:DISPLAY`` are kept. The
+object name is the SHA-1 hash of the UID: an event that exists already (same UID) is
+skipped, so importing the same file twice adds nothing.
+
+Response: envelope, ``data`` is
+``{"imported": 42, "skipped": 3, "failed": 0, "attendees_removed": 5}``. ``skipped``
+counts existing events and tasks or journal entries of the file, ``attendees_removed``
+the imported events that had attendees or an organizer.
+
+Errors: ``400`` if the file is larger than ``calendar.import.max_size``, has more events
+than ``calendar.import.max_events`` or is no iCalendar file. ``403`` if the calendar is
+read-only or the setting ``calendar.import`` is disabled.
+
 Events
 ------
 
@@ -552,6 +586,8 @@ Response:
        "enable_calendar_sharing": true,
        "enable_calendar_subscriptions": true,
        "enable_calendar_export": true,
+       "enable_calendar_import": true,
+       "calendar_import_max_size": 2097152,
        "calendar_colors": ["#3a89c9", "#ff0000"],
        "default_calendar_color": "#3a89c9",
        "show_public_caldav_url": false,

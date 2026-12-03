@@ -177,6 +177,16 @@ return [
     // One export loads all events of the calendar from the CalDAV server
     'calendar.export' => true,
 
+    // Allow users to upload an .ics file into a calendar (Import/Export tab)
+    // Each event of the file is saved with one request to the CalDAV server
+    'calendar.import' => true,
+
+    // Largest .ics file for the import, in bytes (default: 2 MB)
+    'calendar.import.max_size' => 2 * 1024 * 1024,
+
+    // Most events in one .ics file for the import
+    'calendar.import.max_events' => 1000,
+
     // Calendar sharing permissions (deprecated - only relevant when calendar.sharing is enabled)
     // These defaults are only useful for DAViCal (http://wiki.davical.org/index.php/Permissions)
     'calendar.sharing.permissions' => [

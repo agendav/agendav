@@ -1,7 +1,7 @@
 <!--
   Modifies a calendar: name, color and, for own calendars, the shares.
-  Calendars that are not subscriptions also get an Import/Export tab, if the
-  export is enabled.
+  Calendars that are not subscriptions also get an Import/Export tab, if
+  export or import is enabled.
   Opened by the gear icon of a calendar in the sidebar.
 -->
 <script>
@@ -33,9 +33,12 @@
 
   // Sharing only for own calendars, and only if enabled
   let canShare = $derived(config.enable_calendar_sharing === true && calendar?.is_shared !== true);
-  // Subscriptions have their own feed URL, admins can disable the export
+  // Subscriptions have their own feed URL, admins can disable export and
+  // import, the import needs a writable calendar
   let canTransfer = $derived(
-    calendar !== null && calendar.is_subscribed !== true && config.enable_calendar_export === true
+    calendar !== null &&
+      calendar.is_subscribed !== true &&
+      (config.enable_calendar_export === true || (config.enable_calendar_import === true && calendar.writable !== false))
   );
 
   let publicUrl = $derived.by(() => {
@@ -191,7 +194,10 @@
     <!-- Outside the form, the tab has its own actions and no Save -->
     {#if canTransfer}
       <div role="tabpanel" hidden={tab !== 'transfer'}>
-        <CalendarTransferPanel {calendar} {config} />
+        <!-- New for every opening: no file or result of the last calendar -->
+        {#key calendar}
+          <CalendarTransferPanel {calendar} {config} onclose={() => (open = false)} />
+        {/key}
       </div>
     {/if}
   {/if}
