@@ -408,6 +408,18 @@ else
   fail "GET /calendars/export: $EXPORT_HEADERS $EXPORT_ICS"
 fi
 
+# 11e2. GET /events/export downloads the single event as .ics
+EVENT_ICS=$(curl -s -b "$JAR" "http://localhost:8080/events/export?calendar=%2Fdav.php%2Fcalendars%2Ftest%2Fdefault%2F&uid=$EVT_UID")
+if echo "$EVENT_ICS" | grep -q 'SUMMARY:Smoke event UPDATED' \
+  && [[ $(echo "$EVENT_ICS" | grep -c '^BEGIN:VEVENT') == "1" ]]; then
+  pass "GET /events/export"
+else
+  fail "GET /events/export: $EVENT_ICS"
+fi
+
+# 11e3. GET /events/export with a part of the UID finds nothing (UID filter is a substring match)
+assert_status "GET /events/export (partial UID)" "http://localhost:8080/events/export?calendar=%2Fdav.php%2Fcalendars%2Ftest%2Fdefault%2F&uid=${EVT_UID:0:8}" 404 -b "$JAR"
+
 # 11f. GET /calendars/export rejects a full URL (credentials must not leave the CalDAV server)
 assert_status "GET /calendars/export (full URL)" "http://localhost:8080/calendars/export?calendar=http%3A%2F%2Fexample.com%2F" 400 -b "$JAR"
 

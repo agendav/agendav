@@ -29,7 +29,7 @@ sends your changes back to the CalDAV server.
 - Event colors - per-event colors on top of calendar colors
 - Calendar delegations - access calendars delegated by other users (read or read/write)
 - iCal subscriptions - subscribe to external iCal feeds
-- Calendar export - download a calendar as .ics file
+- Calendar export - download a calendar or a single event as .ics file
 - User preferences - each user may set language, timezone, week start, hide weekends and working hours
 - Dark mode - light, dark or automatic following system preference
 - Kiosk mode - read-only calendar view for unattended wall screens

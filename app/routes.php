@@ -44,6 +44,7 @@ return function (App $app) {
 
         $g->get('/events', Event\Listing::class)->setName('events.list');
         $g->get('/events/definition', Event\Definition::class)->setName('events.definition');
+        $g->get('/events/export', Event\Export::class)->setName('events.export');
         $g->post('/events/drop', Event\Drop::class)->setName('events.drop');
         $g->post('/events/resize', Event\Resize::class)->setName('events.resize');
         $g->post('/events/delete', Event\Delete::class)->setName('events.delete');

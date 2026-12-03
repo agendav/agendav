@@ -340,6 +340,18 @@ Parameters: ``calendar``, ``uid``, ``timezone`` (all required).
 
 Response: a single event object.
 
+``GET /events/export``
+**********************
+
+Downloads one event as iCalendar file, to share it with someone else. The file contains
+exactly the event with this UID: a recurrent event with all repetitions and their
+exceptions. Reminders (``VALARM``), attendees and the organizer are removed.
+
+Parameters: ``calendar`` (a path on the CalDAV server), ``uid`` (both required).
+
+Response: ``text/calendar`` with ``Content-Disposition: attachment``, the file name is the
+event title. Errors use the envelope, ``404`` if no event has exactly this UID.
+
 ``POST /events/save``
 *********************
 

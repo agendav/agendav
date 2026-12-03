@@ -27,6 +27,7 @@ use AgenDAV\Event\RecurrenceId;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Sabre\VObject\Component\VCalendar;
 use Sabre\VObject\InvalidDataException;
 use Symfony\Component\HttpFoundation\ParameterBag;
 
@@ -309,6 +310,31 @@ abstract class JSONController
             $response = $response->withHeader($name, $value);
         }
         return $response;
+    }
+
+    /**
+    * iCalendar file download, used by the calendar and the event export
+    *
+    * @param string $name File name without extension, for example the calendar name
+    * @param string $fallback File name if $name has no safe characters
+    */
+    protected function icsDownload(
+        ResponseInterface $response,
+        VCalendar $vcalendar,
+        string $name,
+        string $fallback
+    ): ResponseInterface {
+        // Only safe characters, the name goes into a header
+        $filename = trim(preg_replace('/[^A-Za-z0-9_-]+/', '-', $name), '-');
+        if ($filename === '') {
+            $filename = $fallback;
+        }
+
+        $response->getBody()->write($vcalendar->serialize());
+
+        return $response
+            ->withHeader('Content-Type', 'text/calendar; charset=utf-8')
+            ->withHeader('Content-Disposition', 'attachment; filename="' . $filename . '.ics"');
     }
 
     /**

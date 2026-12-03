@@ -100,29 +100,6 @@ class Export extends JSONController
             }
         }
 
-        $response->getBody()->write($export->serialize());
-
-        return $response
-            ->withHeader('Content-Type', 'text/calendar; charset=utf-8')
-            ->withHeader(
-                'Content-Disposition',
-                'attachment; filename="' . $this->buildFilename($calendar) . '"'
-            );
-    }
-
-    /**
-    * Calendar name for the download, only safe characters
-    */
-    protected function buildFilename(Calendar $calendar): string
-    {
-        $name = (string) $calendar->getProperty(Calendar::DISPLAYNAME);
-        $name = preg_replace('/[^A-Za-z0-9_-]+/', '-', $name);
-        $name = trim($name, '-');
-
-        if ($name === '') {
-            $name = 'calendar';
-        }
-
-        return $name . '.ics';
+        return $this->icsDownload($response, $export, $displayname, 'calendar');
     }
 }

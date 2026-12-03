@@ -2,6 +2,7 @@
   Creates or modifies an event: "General", "Repeat", "Reminders" and
   "Privacy" tabs. Replaces open_event_edit_dialog(), handle_date_and_time()
   and their templates. Defaults and the data sent are in lib/eventForm.js.
+  Existing events get a "Download .ics" button in the footer (events/export).
 -->
 <script>
   import Dialog from './Dialog.svelte';
@@ -33,7 +34,16 @@
   // Duration in minutes, kept when the start time changes
   let duration = 0;
 
+  let baseAppUrl = $state('');
+
   let calendarColor = $derived(calendars.find((calendar) => calendar.calendar === form?.calendar)?.color);
+
+  // Saved version of an existing event, without reminders and attendees
+  let exportUrl = $derived(
+    form === null || form.isNew
+      ? null
+      : baseAppUrl + 'events/export?calendar=' + encodeURIComponent(form.originalCalendar) + '&uid=' + encodeURIComponent(form.uid)
+  );
 
   /**
    * @param {object} event See prepareEvent() in lib/eventForm.js
@@ -44,6 +54,7 @@
     dateFormat = preferences.date_format;
     timeFormat = String(preferences.time_format);
     colors = config.calendar_colors;
+    baseAppUrl = config.base_app_url;
 
     // Writable calendars of the calendar list (not the ones hidden in the preferences)
     const hidden = preferences.hidden_calendars ?? {};
@@ -211,6 +222,9 @@
   {/if}
 
   {#snippet footer()}
+    {#if exportUrl}
+      <a href={exportUrl} download role="button" class="secondary outline export">{t('labels.export_download')}</a>
+    {/if}
     <button type="button" class="secondary" disabled={busy} onclick={() => (open = false)}>{t('labels.cancel')}</button>
     <button type="submit" form="event-form" disabled={busy} aria-busy={busy}>{t('labels.save')}</button>
   {/snippet}
@@ -240,6 +254,11 @@
   .tabs button.active {
     border-color: var(--pico-muted-border-color) var(--pico-muted-border-color) var(--pico-card-background-color);
     opacity: 1;
+  }
+
+  /* Export stays on the left, away from Save */
+  .export {
+    margin-right: auto !important;
   }
 
   .date-time {
