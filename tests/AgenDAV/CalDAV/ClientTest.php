@@ -693,12 +693,12 @@ BODY;
             Utils::streamFor($body)
         );
 
+        $event = $this->createMock(\AgenDAV\Event::class);
+        $event->method('getUid')->willReturn('c160fd13-829d-4d59-96d2-92fc0f9e6787');
         $this->event_parser
         ->expects($this->once())
         ->method('parse')
-        ->willReturn(
-            $this->createMock(\AgenDAV\Event::class)
-        );
+        ->willReturn($event);
 
         $client = $this->createCalDAVClient($response);
         $calendar = new Calendar('/cal.php/calendars/demo/fake');
@@ -710,6 +710,78 @@ BODY;
         $this->assertInstanceOf('\AgenDAV\Event', $object->getEvent());
 
         $this->validateFetchObjectsRequest($calendar, new Uid('c160fd13-829d-4d59-96d2-92fc0f9e6787'));
+    }
+
+    public function testFetchObjectByUidIgnoresSubstringMatches()
+    {
+        $body = <<<BODY
+<?xml version="1.0" encoding="utf-8"?>
+<d:multistatus xmlns:d="DAV:" xmlns:cal="urn:ietf:params:xml:ns:caldav">
+  <d:response>
+    <d:href>/cal.php/calendars/demo/fake/xabc-1.ics</d:href>
+    <d:propstat>
+      <d:prop>
+        <cal:calendar-data>BEGIN:VCALENDAR
+END:VCALENDAR</cal:calendar-data>
+        <d:getetag>"first"</d:getetag>
+      </d:prop>
+      <d:status>HTTP/1.1 200 OK</d:status>
+    </d:propstat>
+  </d:response>
+  <d:response>
+    <d:href>/cal.php/calendars/demo/fake/abc.ics</d:href>
+    <d:propstat>
+      <d:prop>
+        <cal:calendar-data>BEGIN:VCALENDAR
+END:VCALENDAR</cal:calendar-data>
+        <d:getetag>"second"</d:getetag>
+      </d:prop>
+      <d:status>HTTP/1.1 200 OK</d:status>
+    </d:propstat>
+  </d:response>
+</d:multistatus>
+BODY;
+        $response = new Response(207, [], Utils::streamFor($body));
+
+        $substring_event = $this->createMock(\AgenDAV\Event::class);
+        $substring_event->method('getUid')->willReturn('xabc-1');
+        $exact_event = $this->createMock(\AgenDAV\Event::class);
+        $exact_event->method('getUid')->willReturn('abc');
+        $this->event_parser->method('parse')->willReturn($substring_event, $exact_event);
+
+        $client = $this->createCalDAVClient($response);
+        $object = $client->fetchObjectByUid(new Calendar('/cal.php/calendars/demo/fake/'), 'abc');
+
+        $this->assertSame('"second"', $object->getEtag());
+    }
+
+    public function testFetchObjectByUidOnlySubstringMatchesIsNotFound()
+    {
+        $this->expectException(\AgenDAV\Exception\NotFound::class);
+        $body = <<<BODY
+<?xml version="1.0" encoding="utf-8"?>
+<d:multistatus xmlns:d="DAV:" xmlns:cal="urn:ietf:params:xml:ns:caldav">
+  <d:response>
+    <d:href>/cal.php/calendars/demo/fake/xabc-1.ics</d:href>
+    <d:propstat>
+      <d:prop>
+        <cal:calendar-data>BEGIN:VCALENDAR
+END:VCALENDAR</cal:calendar-data>
+        <d:getetag>"first"</d:getetag>
+      </d:prop>
+      <d:status>HTTP/1.1 200 OK</d:status>
+    </d:propstat>
+  </d:response>
+</d:multistatus>
+BODY;
+        $response = new Response(207, [], Utils::streamFor($body));
+
+        $substring_event = $this->createMock(\AgenDAV\Event::class);
+        $substring_event->method('getUid')->willReturn('xabc-1');
+        $this->event_parser->method('parse')->willReturn($substring_event);
+
+        $client = $this->createCalDAVClient($response);
+        $client->fetchObjectByUid(new Calendar('/cal.php/calendars/demo/fake/'), 'abc');
     }
 
     public function testPutObjectNew()

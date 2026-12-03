@@ -395,16 +395,16 @@ class Client
         $xml_body = $this->xml_toolkit->generateRequestBody('REPORT-CALENDAR', $uid_filter);
         $data = $this->report($calendar->getUrl(), $xml_body);
 
-        if (count($data) === 0) {
-            throw new \AgenDAV\Exception\NotFound('Object '.$uid.' not found at ' . $calendar->getUrl());
+        // The CalDAV UID filter is a substring match (RFC 4791, text-match),
+        // meaning that a search for "abc" also finds "xabc-1".
+        // Walk through the results and return the expected uid only.
+        foreach ($this->buildObjectCollection($data, $calendar) as $calendar_object) {
+            if ($calendar_object->getEvent()->getUid() === $uid) {
+                return $calendar_object;
+            }
         }
 
-        $result = $this->buildObjectCollection($data, $calendar);
-
-        reset($result);
-        $calendar_object = current($result);
-
-        return $calendar_object;
+        throw new \AgenDAV\Exception\NotFound('Object ' . $uid . ' not found at ' . $calendar->getUrl());
     }
 
     /**

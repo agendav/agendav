@@ -471,13 +471,16 @@ class VObjectEvent implements Event
     */
     protected function findUid()
     {
-        $base_component = $this->vcalendar->getBaseComponent('VEVENT');
+        // An event object may contain only changed repetitions (RECURRENCE-ID),
+        // for example an invitation to one date of a series. Since all VEVENTs of
+        // an object share the same UID, the first one is used as a fallback then.
+        $vevent = $this->vcalendar->getBaseComponent('VEVENT') ?? $this->vcalendar->VEVENT;
 
-        if ($base_component === null) {
+        if ($vevent === null) {
             return null;
         }
 
-        return (string) $base_component->UID;
+        return (string) $vevent->UID;
     }
 
     /**
