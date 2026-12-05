@@ -211,7 +211,7 @@ return [
         }
 
         if ($key === null) {
-            $keyFile = dirname(rtrim($c->get('log.path'), '/')) . '/session.key';
+            $keyFile = __DIR__ . '/../var/session.key';
 
             if (is_readable($keyFile)) {
                 $key = file_get_contents($keyFile);
