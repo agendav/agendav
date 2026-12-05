@@ -71,6 +71,37 @@ Reference
 
    Text to be placed in the footer.
 
+.. confval:: app.base_path
+
+   Base path when AgenDAV is served from a subdirectory, for example
+   ``/agendav`` behind a reverse proxy. Empty (the default) means AgenDAV is
+   served at the root of the domain. Set it as environment variable
+   ``AGENDAV_BASE_PATH``. Example::
+
+    AGENDAV_BASE_PATH=/agendav
+
+.. confval:: stylesheets
+
+   List of CSS files loaded on every page, from ``public/assets/dist/css/``.
+   Add your own file after ``agendav.css`` to change the look without
+   modifying AgenDAV files. The list replaces the default, so keep
+   ``agendav.css``. Example::
+
+    'stylesheets' => ['agendav.css', 'custom.css'],
+
+.. confval:: print.stylesheets
+
+   List of CSS files used when printing, from ``public/assets/dist/css/``.
+   Defaults to ``['agendav.print.css']``.
+
+.. confval:: scripts
+
+   List of additional JavaScript files loaded on every page, from
+   ``public/assets/dist/js/``. The calendar itself is always loaded. Empty by
+   default. Example::
+
+    'scripts' => ['custom.js'],
+
 .. confval:: proxies
 
    Array of IPs of trusted proxies, on which the HTTP_X_FORWARDED_FOR header will be honored.
@@ -165,6 +196,21 @@ Reference
    Make sure the user that runs your web server has write permission on the
    file and its directory.
 
+.. confval:: debug
+
+   Shows the error details (class, message, file and line) on error pages.
+   Enabled in the development environment (``AGENDAV_ENVIRONMENT=dev``),
+   disabled otherwise. Never enable it on a public server, see
+   :ref:`development_environment`.
+
+.. confval:: http.debug
+
+   Writes every request to the CalDAV server and its response, including
+   the bodies, to :confval:`log.file` (lines marked with ``http:``). For
+   debugging CalDAV problems only: the log grows fast and contains the
+   calendar data of all users. Enabled in the development environment,
+   disabled otherwise.
+
 .. confval:: caldav.baseurl
 
    Base CalDAV URL used to build all CalDAV URLs. Set it as
@@ -243,6 +289,12 @@ Reference
 
     # Do not verify SSL certificate, it is self signed
     AGENDAV_CALDAV_CERTIFICATE_VERIFY=0
+
+.. confval:: principal.email.attribute
+
+   WebDAV property of a principal (user) holding its email address. Defaults
+   to ``{DAV:}email``. Change it if your CalDAV server stores the email in a
+   different property.
 
 .. confval:: calendar.sharing
 
@@ -327,6 +379,14 @@ Reference
    :confval:`defaults.default_view`.
    Fullscreen view is handled by the browser, e.g. ``chromium --kiosk``.
 
+.. confval:: calendar.colors
+
+   List of colors offered when creating or editing a calendar, as hex codes.
+   The first color is the default for new calendars. The list replaces the
+   default palette. Example::
+
+    'calendar.colors' => ['#03A9F4', '#4CAF50', '#F44336', '#FFC107'],
+
 .. confval:: autologin.username
 
    Username for the automatic login, set it as environment variable
@@ -339,6 +399,26 @@ Reference
 
    Password for :confval:`autologin.username`, set it as environment variable
    ``AGENDAV_AUTOLOGIN_PASSWORD``.
+
+.. confval:: auth.methods
+
+   List of additional login methods, as class names implementing
+   ``AgenDAV\Authentication\AuthenticationMethodInterface``. Empty by
+   default, which means only the login form. Add HTTP Basic authentication,
+   for example for scripts using the API::
+
+    'auth.methods' => [\AgenDAV\Authentication\HttpBasic::class],
+
+.. confval:: languages
+
+   Languages users can choose in their preferences, as code and name.
+   Defaults to all shipped languages. The list replaces the default, so set
+   it to offer fewer languages. Example::
+
+    'languages' => [
+        'de_DE' => 'Deutsch (Deutschland)',
+        'en' => 'English',
+    ],
 
 .. confval:: defaults.timezone
 
@@ -432,3 +512,37 @@ traffic instance::
         'gc_divisor' => 10,
         'gc_maxlifetime' => 1200,
     ],
+
+.. confval:: session.storage.options
+
+   Options of the PHP session, see above. Defaults set by AgenDAV:
+
+   - ``name``: ``agendav_sess``, name of the session cookie
+   - ``cookie_lifetime``: ``0``, the cookie is deleted when the browser closes
+   - ``cookie_httponly``: ``true``, JavaScript cannot read the cookie
+   - ``cookie_secure``: ``true``, the cookie is only sent over HTTPS (``false``
+     in the development environment). Set it to ``false`` only if AgenDAV is
+     intentionally served over plain HTTP, otherwise the login does not work
+     over HTTP
+   - ``cookie_samesite``: ``Lax``, blocks cross-site form submissions
+   - ``use_strict_mode``: ``1``, refuses session IDs the server did not create
+
+.. confval:: session.handler
+
+   Where sessions are stored: ``pdo`` (default) stores them in the database,
+   ``native`` uses the PHP file sessions. Use ``native`` on hosts where the
+   MariaDB function ``GET_LOCK()`` is not available.
+
+Cache
+-----
+
+.. confval:: orm.cache
+
+   Cache of the database layer (Doctrine ORM metadata and queries).
+   ``filesystem`` (default) writes to ``var/cache/``, ``redis`` uses the Redis
+   server at :confval:`orm.cache.redis.dsn`.
+
+.. confval:: orm.cache.redis.dsn
+
+   Connection to the Redis server, used when :confval:`orm.cache` is
+   ``redis``. Default: ``redis://localhost:6379``.
