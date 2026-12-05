@@ -59,6 +59,15 @@ return [
     // random string. Generate with: php -r 'echo bin2hex(random_bytes(32))."\n";'
     'csrf.secret' => getenv('AGENDAV_CSRF_SECRET') ?: '',
 
+    // Key to encrypt CalDAV passwords of the users in the session store,
+    // 64 hex characters (generate one with: php -r 'echo bin2hex(random_bytes(32));')
+    // When empty (the default), then AgenDAV generates a key and stores
+    // it in `var/session.key`. Set it in containers without a persistent
+    // var volume, or when several servers share the sessions.
+    // Every change of the key invalidates all existing sessions.
+    // (environment variable `AGENDAV_SESSION_ENCRYPTION_KEY`).
+    'session.encryption.key' => getenv('AGENDAV_SESSION_ENCRYPTION_KEY') ?: '',
+
     // Languages
     'languages' => [
         'br'    => 'Brezhoneg',

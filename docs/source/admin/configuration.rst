@@ -154,6 +154,17 @@ Reference
    commit it, do not share it, and rotate it if you suspect a leak (rotation
    invalidates outstanding sessions and CSRF tokens).
 
+.. confval:: session.encryption.key
+
+   Key to encrypt the CalDAV passwords of the users in the session store,
+   64 hex characters (generate one with ``php -r 'echo bin2hex(random_bytes(32));'``).
+   Set it as environment variable ``AGENDAV_SESSION_ENCRYPTION_KEY``.
+
+   Optional: when empty (the default), the AgenDAV generates a key and
+   stores it in ``var/session.key``. Set it in containers without a persistent
+   var volume, or when several servers share the sessions.
+   Every change of the key invalidates all existing sessions.
+
 .. confval:: log.level
 
    Level of logging. Can be one from DEBUG, INFO, WARNING, ERROR.

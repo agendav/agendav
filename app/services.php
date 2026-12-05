@@ -177,20 +177,18 @@ return [
 
     // Password cipher used to encrypt CalDAV credentials at rest in the
     // session store. The key is read from 'session.encryption.key' (hex-
-    // encoded 32 bytes) when set in settings.php, otherwise generated and
+    // encoded 32 bytes, AGENDAV_SESSION_ENCRYPTION_KEY) when set, otherwise generated and
     // persisted to var/session.key on first use.
     'password.cipher' => function (ContainerInterface $c) {
         $key = null;
 
-        if ($c->has('session.encryption.key')) {
-            $hex = $c->get('session.encryption.key');
-            if (is_string($hex) && $hex !== '') {
-                $key = hex2bin($hex);
-                if ($key === false || strlen($key) !== 32) {
-                    throw new \RuntimeException(
-                        "'session.encryption.key' must be a hex-encoded 32-byte string (64 hex chars)"
-                    );
-                }
+        $hex = (string) $c->get('session.encryption.key');
+        if ($hex !== '') {
+            $key = ctype_xdigit($hex) ? hex2bin($hex) : false;
+            if ($key === false || strlen($key) !== 32) {
+                throw new \RuntimeException(
+                    "'session.encryption.key' must be a hex-encoded 32-byte string (64 hex chars)"
+                );
             }
         }
 

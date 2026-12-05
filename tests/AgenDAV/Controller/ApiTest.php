@@ -571,6 +571,24 @@ class ApiTest extends TestCase
         $this->assertSame(['result' => $result, 'message' => 'Translated'], $this->decode($response));
     }
 
+    public function testRejectedCredentialsEndTheSession()
+    {
+        $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
+        $client->method('deleteCalendar')
+            ->willThrowException(new \AgenDAV\Exception\NotAuthenticated('rejected'));
+        $session = $this->createMock(\Symfony\Component\HttpFoundation\Session\SessionInterface::class);
+        $session->expects($this->once())->method('invalidate');
+
+        $controller = new Calendars\Delete($this->makeContainer($client, ['session' => $session]));
+        $response = $controller->__invoke(
+            $this->makeRequest('POST', ['calendar' => '/cal/']),
+            $this->makeResponse()
+        );
+
+        $this->assertSame(401, $response->getStatusCode());
+        $this->assertSame(['result' => 'EXCEPTION', 'message' => 'Translated'], $this->decode($response));
+    }
+
     public function testSuccessReturnsSuccessEnvelope()
     {
         $client = $this->createMock(\AgenDAV\CalDAV\Client::class);

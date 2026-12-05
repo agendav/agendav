@@ -100,6 +100,12 @@ abstract class JSONController
 
         try {
             return $this->execute($input, $request, $response);
+        } catch (\AgenDAV\Exception\NotAuthenticated $exception) {
+            // The CalDAV server rejects the stored credentials: the password
+            // was changed on the server, or the session encryption key was
+            // replaced. End the session, the frontend shows the login page
+            $this->container->get('session')->invalidate();
+            return $this->generateException($response, $translator->trans('messages.error_sessexpired'), 401);
         } catch (\AgenDAV\Exception\PermissionDenied $exception) {
             return $this->generateException($response, $translator->trans('messages.error_denied'), 403);
         } catch (\AgenDAV\Exception\NotFound $exception) {
