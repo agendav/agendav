@@ -6,8 +6,9 @@
  * Do not modify default.settings.php - it is overwritten on upgrades.
  *
  * This file holds the general settings of your organisation, commit it to
- * your own repository. Secrets and per-server values (database, CalDAV URLs,
- * csrf.secret, autologin) belong in environment variables, see .env.template.
+ * your own repository. Secrets and per-server values (database, CalDAV
+ * server, csrf.secret, autologin, logging, base path) belong in environment
+ * variables, see .env.template.
  *
  * Only settings that differ from the defaults need to be included here.
  * See default.settings.php for the full list with documentation.
@@ -37,18 +38,12 @@ return [
     // CalDAV server
     // ------------------------------------------------------------------
 
-    // URLs are merged with the environment variables,
-    // see »AGENDAV_CALDAV_*« in .env / .env.template
-
-    // Authentication method: 'basic' or 'digest'
-    // 'caldav.authmethod' => 'basic',
+    // URLs and the authentication method are set with the environment
+    // variables, see »AGENDAV_CALDAV_*« in .env / .env.template
 
     // ------------------------------------------------------------------
     // Features
     // ------------------------------------------------------------------
-
-    // Whether to show CalDAV URLs to users
-    // 'caldav.publicurls' => true,
 
     // Calendar sharing (deprecated - only works with DAViCal)
     // 'calendar.sharing' => true,
@@ -56,6 +51,14 @@ return [
     // iCal feed subscriptions, the server fetches external feeds
     // given by the users (SSRF risk, see default.settings.php)
     // 'calendar.subscriptions' => true,
+
+    // Download a calendar as .ics file
+    // 'calendar.export' => false,
+
+    // Upload an .ics file into a calendar
+    // 'calendar.import' => false,
+    // 'calendar.import.max_size' => 2 * 1024 * 1024,
+    // 'calendar.import.max_events' => 1000,
 
     // ------------------------------------------------------------------
     // User defaults (users can override these in their preferences)

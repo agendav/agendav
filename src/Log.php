@@ -1,9 +1,10 @@
 <?php
 namespace AgenDAV;
 
+use Monolog\Level;
 use Monolog\Logger;
+use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
-use Monolog\Processor\IntrospectionProcessor;
 use Monolog\Processor\WebProcessor;
 use Monolog\Formatter\LineFormatter;
 
@@ -33,28 +34,71 @@ class Log
 {
 
     /**
+    * Generates the application logger
+    *
+    * @param string|null $log_file  {date} is replaced, empty = no logs
+    * @param string $level  Monolog level name, e.g. INFO
+    * @return \Monolog\Logger
+    */
+    public static function generateAppLogger($log_file, $level)
+    {
+        return self::createLogger('agendav', $log_file, Logger::toMonologLevel($level));
+    }
+
+    /**
     * Generates a new HTTP logger
     *
-    * @param string $log_file
+    * @param string|null $log_file  {date} is replaced, empty = no logs
     * @return \Monolog\Logger
     */
     public static function generateHttpLogger($log_file)
     {
-        $logger = new \Monolog\Logger('http');
-        $handler = new \Monolog\Handler\StreamHandler(
-            $log_file,
-            \Monolog\Logger::DEBUG
-        );
-        $formatter = new \Monolog\Formatter\LineFormatter(
-            "[%datetime%] %extra% %message%\n",
+        $formatter = new LineFormatter(
+            "[%datetime%] %channel%: %extra% %message%\n",
             null,                                           // Default date format
             true,                                           // Allow line breaks
             true                                            // Ignore empty contexts/extra
         );
-        $handler->setFormatter($formatter);
-        $logger->pushHandler($handler);
+        $logger = self::createLogger('http', $log_file, Level::Debug, $formatter);
         $logger->pushProcessor(self::hideAuthorizationHeader());
-        $logger->pushProcessor(new \Monolog\Processor\WebProcessor);
+        $logger->pushProcessor(new WebProcessor());
+
+        return $logger;
+    }
+
+    /**
+    * Creates a logger writing to the log file
+    *
+    * @param string $name  Channel name
+    * @param string|null $log_file  {date} is replaced, empty = no logs
+    * @param \Monolog\Level $level
+    * @param \Monolog\Formatter\LineFormatter|null $formatter
+    * @return \Monolog\Logger
+    */
+    private static function createLogger($name, $log_file, $level, $formatter = null)
+    {
+        $logger = new Logger($name);
+
+        $log_file = str_replace('{date}', date('Y-m-d'), (string) $log_file);
+
+        // Don't log anything if the logfile setting is empty
+        if ($log_file === '') {
+            $logger->pushHandler(new NullHandler());
+            return $logger;
+        }
+
+        // Create the directory of a log file, streams like php://stdout have none
+        $log_dir = dirname($log_file);
+        $is_stream = str_starts_with($log_file, 'php://');
+        if (!$is_stream && !is_dir($log_dir) && !mkdir($log_dir, 0750, true) && !is_dir($log_dir)) {
+            throw new \RuntimeException('Cannot create log directory: ' . $log_dir);
+        }
+
+        $handler = new StreamHandler($log_file, $level);
+        if ($formatter !== null) {
+            $handler->setFormatter($formatter);
+        }
+        $logger->pushHandler($handler);
 
         return $logger;
     }

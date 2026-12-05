@@ -37,7 +37,8 @@ return [
     // Base path when AgenDAV is served from a subdirectory (e.g. '/agendav').
     // Empty string means it is served at the root of the domain. Used to set
     // Slim's base path (routing + url_for) and to prefix generated asset URLs.
-    'app.base_path' => '',
+    // (environment variable AGENDAV_BASE_PATH)
+    'app.base_path' => getenv('AGENDAV_BASE_PATH') ?: '',
 
     // Trusted proxy ips
     'proxies' => [],
@@ -120,15 +121,17 @@ return [
         'debug' => $isDevelopment,
     ],
 
-    // Log path
-    'log.path' => __DIR__ . '/../var/log/',
+    // Log file (environment variable AGENDAV_LOG_FILE). {date} is replaced
+    // with the current date (one file per day). Set to 'php://stdout' to send
+    // logs to standard output in containers, or to an empty string to write
+    // no logs at all. An empty environment variable disables logs as well.
+    'log.file' => getenv('AGENDAV_LOG_FILE') !== false
+        ? getenv('AGENDAV_LOG_FILE')
+        : __DIR__ . '/../var/log/agendav-{date}.log',
 
-    // Log file. Empty = auto-generate dated file inside log.path.
-    // Set to 'php://stdout' to send logs to standard output in containers.
-    'log.file' => '',
-
-    // Logging level (DEBUG in the development environment)
-    'log.level' => $isDevelopment ? 'DEBUG' : 'INFO',
+    // Logging level (environment variable AGENDAV_LOG_LEVEL, DEBUG in the
+    // development environment, INFO otherwise)
+    'log.level' => getenv('AGENDAV_LOG_LEVEL') ?: ($isDevelopment ? 'DEBUG' : 'INFO'),
 
     // Write the stack trace of errors to the log
     'log.trace' => true,
@@ -138,15 +141,13 @@ return [
     'caldav.baseurl' => getenv('AGENDAV_CALDAV_BASEURL') ?: 'http://localhost:81/',
 
     // Authentication method required by CalDAV server (basic or digest)
-    'caldav.authmethod' => 'basic',
+    // (environment variable AGENDAV_CALDAV_AUTHMETHOD)
+    'caldav.authmethod' => getenv('AGENDAV_CALDAV_AUTHMETHOD') ?: 'basic',
 
-    // Whether to show public CalDAV urls
-    'caldav.publicurls' => true,
-
-    // If public CalDAV urls are enabled, this is the base URL shown to users.
-    // The calendar path sent by the CalDAV server is added to it
+    // Base URL of the CalDAV server shown to users, the calendar path sent by
+    // the CalDAV server is added to it. Empty = no CalDAV URLs are shown
     // (environment variable AGENDAV_CALDAV_BASEURL_PUBLIC)
-    'caldav.baseurl.public' => getenv('AGENDAV_CALDAV_BASEURL_PUBLIC') ?: 'https://caldav.server.com',
+    'caldav.baseurl.public' => getenv('AGENDAV_CALDAV_BASEURL_PUBLIC') ?: '',
 
     // Connection timeout in seconds for CalDAV requests and subscribed
     // calendar feeds, 0 waits forever
@@ -156,8 +157,10 @@ return [
     // feed, including the response, 0 waits forever
     'caldav.response.timeout' => 30,
 
-    // Whether to verify the SSL certificate (default: true)
-    'caldav.certificate.verify' => true,
+    // Whether to verify the SSL certificate of the CalDAV server
+    // (environment variable AGENDAV_CALDAV_CERTIFICATE_VERIFY, '0' or 'false'
+    // disables it, for an internal server with a self-signed certificate)
+    'caldav.certificate.verify' => !in_array(getenv('AGENDAV_CALDAV_CERTIFICATE_VERIFY'), ['0', 'false'], true),
 
     // Email attribute name
     'principal.email.attribute' => '{DAV:}email',
@@ -277,7 +280,8 @@ return [
     'autologin.username' => getenv('AGENDAV_AUTOLOGIN_USERNAME') ?: '',
     'autologin.password' => getenv('AGENDAV_AUTOLOGIN_PASSWORD') ?: '',
 
-    // HTTP debug logging (true in the development environment)
+    // Log every request to the CalDAV server and its response to log.file
+    // For debugging CalDAV only, true in the development environment
     'http.debug' => $isDevelopment,
 
     // Session storage backend. 'pdo' uses the database (default); 'native' uses

@@ -78,15 +78,11 @@ class Config
                 $this->container->get('calendar.colors')
             ),
             'default_calendar_color' => '#' . ltrim($this->container->get('calendar.colors')[0], '#'),
-            'show_public_caldav_url' => $this->container->get('caldav.publicurls'),
+            'caldav_public_base_url' => (string) $this->container->get('caldav.baseurl.public'),
             'calendar_read_only' => $this->container->get('calendar.read_only') === true,
             'calendar_kiosk_mode' => $this->container->get('calendar.kiosk_mode') === true,
             'calendar_start_hidden' => $this->container->get('calendar.start_hidden') === true,
         ];
-
-        if ($this->container->get('caldav.publicurls')) {
-            $settings['caldav_public_base_url'] = $this->container->get('caldav.baseurl.public');
-        }
 
         return $settings;
     }

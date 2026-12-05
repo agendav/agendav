@@ -35,8 +35,8 @@ The development environment changes these defaults (listed at the top of
 
 - Error pages show the error details
 - The log level is ``DEBUG``
-- All requests to the CalDAV server and their responses are written to a
-  separate HTTP log (``http-YYYY-MM-DD.log`` in ``log.path``)
+- All requests to the CalDAV server and their responses are written to the
+  log (:confval:`log.file`), marked with ``http:``
 - The Twig template cache is disabled
 
 Note that your application will be slower and logs will grow really fast. The

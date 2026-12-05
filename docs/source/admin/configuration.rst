@@ -3,7 +3,8 @@
 Configuration
 =============
 
-AgenDAV is configured in two places:
+AgenDAV provides a list of default settings which may be overwritten
+in two places:
 
 - ``config/settings.php`` holds the general settings of your organisation.
   It is the same on all servers, so commit it to your own repository.
@@ -12,10 +13,15 @@ AgenDAV is configured in two places:
   the database credentials, the CalDAV URLs and the autologin credentials.
   Never commit them.
 
-Set the environment variables in your web server or Docker configuration, or
-in a ``.env`` file in the AgenDAV root directory. Variables set by the web
-server or Docker take precedence over ``.env``. The ``.env`` file is not read
-at all when the environment variable ``APP_ENV`` is set.
+The settings in ``settings.php`` are merged over the defaults in
+``default.settings.php``. Nested settings with named keys
+(like ``session.storage.options``) are merged key by key, so you only
+need the keys you change. Lists (like ``stylesheets`` or ``calendar.colors``)
+are replaced as a whole.
+
+The default settings may be overwritten by environment variables.
+Set the environment variables in your web server or Docker configuration,
+or in a ``.env`` file in the AgenDAV root directory.
 
 The quickest way to get started is to copy the provided templates::
 
@@ -25,35 +31,12 @@ The quickest way to get started is to copy the provided templates::
 You only need to set ``AGENDAV_CSRF_SECRET``, the ``AGENDAV_DB_*`` values and
 ``AGENDAV_CALDAV_BASEURL`` to get a working installation.
 
-``settings.php`` is a PHP file, so it can read your own environment variables
-as well, for example to enable a feature on the test server only::
-
-    'calendar.sharing' => getenv('APP_SHARING') === 'true',
-
-The environment variables map to these settings:
-
-- ``AGENDAV_ENVIRONMENT`` - ``prod`` (default) or ``dev``, see
-  :ref:`development_environment`
-- ``AGENDAV_CSRF_SECRET`` - :confval:`csrf.secret`
-- ``AGENDAV_DB_DRIVER``, ``AGENDAV_DB_HOST``, ``AGENDAV_DB_NAME``,
-  ``AGENDAV_DB_USER``, ``AGENDAV_DB_PASSWORD``, ``AGENDAV_DB_CHARSET``,
-  ``AGENDAV_DB_PATH`` - :confval:`db.options`
-- ``AGENDAV_CALDAV_BASEURL`` - :confval:`caldav.baseurl`
-- ``AGENDAV_CALDAV_BASEURL_PUBLIC`` - :confval:`caldav.baseurl.public`
-- ``AGENDAV_AUTOLOGIN_USERNAME``, ``AGENDAV_AUTOLOGIN_PASSWORD`` -
-  :confval:`autologin.username`, :confval:`autologin.password`
-
-Values set in ``settings.php`` win over the environment variables, so do not
-set these settings there.
-
 All available settings with full documentation are listed in
 ``default.settings.php``. Do not modify ``default.settings.php`` - it is
 overwritten on upgrades.
 
-``settings.php`` is merged over the defaults. Nested settings with named keys
-(like ``session.storage.options``) are merged key by key, so you only need the
-keys you change. Lists (like ``proxies`` or ``calendar.colors``) are replaced
-as a whole.
+Reference
+---------
 
 .. confval:: site.title
 
@@ -145,9 +128,10 @@ as a whole.
    Level of logging. Can be one from DEBUG, INFO, WARNING, ERROR.
 
    Server errors are logged at level ERROR, client errors (like 404 or a
-   missing CSRF token) at level DEBUG. Each logged error gets a short error
-   ID, which the error page shows to the user. Search the log for it, for
-   example ``grep b7c16b98 var/log/*.log``. Default setting::
+   missing CSRF token) at level DEBUG. Each logged error gets a short error ID,
+   which the error page shows to the user. Search the log for it, for
+   example ``grep b7c16b98 var/log/*.log``. Set it as environment variable
+   ``AGENDAV_LOG_LEVEL``. Default setting::
 
     'log.level' => 'INFO',
 
@@ -158,27 +142,28 @@ as a whole.
 
     'log.trace' => true,
 
-.. confval:: log.path
-
-   Directory where log files are created. Add a trailing slash. Example::
-
-    'log.path' => '/var/log/agendav/',
-
-   Make sure the user that runs your web server has write permission on that
-   directory.
-
 .. confval:: log.file
 
-   Full path to the log file. When left empty (the default), AgenDAV generates
-   a dated file inside ``log.path`` (e.g. ``2024-01-15.log``).
+   Target of the log. Set it as environment variable ``AGENDAV_LOG_FILE``.
+   The string accepts a placeholder ``{date}`` which is replaced
+   with the current date.
 
-   Set to ``php://stdout`` to write logs to standard output instead of a file,
-   which is the recommended approach for container and Docker deployments::
+   ================================ ==========================================
+   Value                            Result
+   ================================ ==========================================
+   ``var/log/agendav-{date}.log``   One file per day in ``var/log`` (default)
+   ``/var/log/agendav/{date}.log``  One file per day in another directory
+   ``/var/log/agendav.log``         One file, for example rotated by logrotate
+   ``php://stdout``                 Standard output, for containers (default
+                                    in the Docker image)
+   empty string                     No logs at all
+   ================================ ==========================================
 
-    'log.file' => 'php://stdout',
+   An empty environment variable (``AGENDAV_LOG_FILE=``) disables the logs as
+   well. Errors of PHP itself still end up in the log of the web server.
 
-   When set to a file path, make sure the web server user has write permission
-   on that file.
+   Make sure the user that runs your web server has write permission on the
+   file and its directory.
 
 .. confval:: caldav.baseurl
 
@@ -209,27 +194,17 @@ as a whole.
 
 .. confval:: caldav.authmethod
 
-   You have to specify which HTTP authentication method does your CalDAV server
-   require. Both basic and digest authentication methods are supported.
+   The HTTP authentication method your CalDAV server requires, ``basic``
+   (default) or ``digest``. Set it as environment variable
+   ``AGENDAV_CALDAV_AUTHMETHOD``. Example::
 
-   Example::
-
-    // SabreDAV
-    $app['caldav.authmethod'] = 'digest';
-
-    // DAViCal
-    $app['caldav.authmethod'] = 'basic';
-
-.. confval:: caldav.publicurls
-
-   Whether to show CalDAV URL links or not in the edit dialog
-
-   .. seealso:: :confval:`caldav.baseurl.public`
+    AGENDAV_CALDAV_AUTHMETHOD=digest
 
 .. confval:: caldav.baseurl.public
 
-   The base URL that will be shown to users if :confval:`caldav.publicurls` is
-   enabled. It's not used for internal connections.
+   The base URL of the CalDAV server shown to users in the calendar dialog.
+   It's not used for internal connections. Leave it empty (the default) to show
+   no CalDAV URLs.
 
    Do not add a trailing slash. The calendar path sent by the CalDAV server
    (for example ``/dav.php/calendars/user/default/``) is added to it.
@@ -261,13 +236,13 @@ as a whole.
 .. confval:: caldav.certificate.verify
 
    Whether to verify the SSL certificate using available CA bundles. Defaults to yes, which is
-   recommended, but can be disabled if the CalDAV server is using a self-signed certificate or a
-   certificate issued by a non-trusted CA.
+   recommended of course. May be disabled if the CalDAV server is using a self-signed
+   certificate etc.
 
    Example::
 
-    // Do not verify SSL certificate, it is self signed
-    $app['caldav.certificate.verify'] = false;
+    # Do not verify SSL certificate, it is self signed
+    AGENDAV_CALDAV_CERTIFICATE_VERIFY=0
 
 .. confval:: calendar.sharing
 

@@ -590,7 +590,7 @@ Response:
        "calendar_import_max_size": 2097152,
        "calendar_colors": ["#3a89c9", "#ff0000"],
        "default_calendar_color": "#3a89c9",
-       "show_public_caldav_url": false,
+       "caldav_public_base_url": "https://caldav.example.com",
        "calendar_read_only": false,
        "calendar_kiosk_mode": false,
        "calendar_start_hidden": false
@@ -599,8 +599,8 @@ Response:
      "csrf_token": "…"
    }
 
-- ``config`` is a fixed list of site settings. ``caldav_public_base_url`` is added when
-  ``caldav.publicurls`` is enabled. Secrets like autologin credentials are never included
+- ``config`` is a fixed list of site settings. ``caldav_public_base_url`` is empty when
+  no CalDAV URLs are shown. Secrets like autologin credentials are never included
 - ``preferences`` are the preferences of the current user
 - ``csrf_token`` is the token for ``POST`` requests (see CSRF protection)
 

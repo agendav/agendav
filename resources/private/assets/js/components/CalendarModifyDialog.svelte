@@ -42,7 +42,8 @@
 	);
 
 	let publicUrl = $derived.by(() => {
-		if (config.show_public_caldav_url !== true || calendar === null) {
+		// An empty base URL means no CalDAV URLs are shown
+		if (!config.caldav_public_base_url || calendar === null) {
 			return null;
 		}
 		// The URL of a subscription is already absolute

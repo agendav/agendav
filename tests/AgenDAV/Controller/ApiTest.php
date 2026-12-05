@@ -932,7 +932,7 @@ class ApiTest extends TestCase
             'calendar.import' => true,
             'calendar.import.max_size' => 2097152,
             'calendar.colors' => ['3a89c9', '#ff0000'],
-            'caldav.publicurls' => false,
+            'caldav.baseurl.public' => '',
             'calendar.read_only' => false,
             'calendar.kiosk_mode' => false,
             'calendar.start_hidden' => true,
@@ -953,7 +953,7 @@ class ApiTest extends TestCase
                 'enable_calendar_subscriptions', 'enable_calendar_export',
                 'enable_calendar_import', 'calendar_import_max_size',
                 'calendar_colors', 'default_calendar_color',
-                'show_public_caldav_url', 'calendar_read_only', 'calendar_kiosk_mode',
+                'caldav_public_base_url', 'calendar_read_only', 'calendar_kiosk_mode',
                 'calendar_start_hidden',
             ],
             array_keys($body['config'])
@@ -963,6 +963,7 @@ class ApiTest extends TestCase
         $this->assertSame(['#3a89c9', '#ff0000'], $body['config']['calendar_colors']);
         $this->assertSame('#3a89c9', $body['config']['default_calendar_color']);
         $this->assertTrue($body['config']['calendar_start_hidden']);
+        $this->assertSame('', $body['config']['caldav_public_base_url']);
         $this->assertSame('Europe/Berlin', $body['preferences']['timezone']);
         $this->assertSame('token-value', $body['csrf_token']);
     }
