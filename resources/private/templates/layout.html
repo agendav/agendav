@@ -23,5 +23,10 @@
     <body{% if calendar_kiosk_mode %} class="kiosk-mode"{% endif %}>
         {% block content %}{% endblock %}
         {% block bottom %}{% endblock %}
+        {% if scripts is defined %}
+          {% for script in scripts %}
+          <script src="{{ asset(script, 'js') }}"></script>
+          {% endfor %}
+        {% endif %}
     </body>
 </html>

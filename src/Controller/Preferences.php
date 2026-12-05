@@ -57,7 +57,6 @@ class Preferences
         $body = $this->container->get('twig')->render(
             'preferences.html',
             [
-                'scripts' => ['preferences.js'],
                 'available_views' => \AgenDAV\Data\Preferences::VIEWS,
                 'available_list_days' => \AgenDAV\Data\Preferences::LIST_DAYS,
                 'available_reminder_units' => \AgenDAV\Data\Preferences::REMINDER_UNITS,
