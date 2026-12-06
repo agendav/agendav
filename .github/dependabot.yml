@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # Updates the actions pinned to commit hashes in the workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "development"
+    schedule:
+      interval: "quarterly"
+
+  # Updates PHP packages - one PR for all minor & patch, one PR for each major release
+  - package-ecosystem: "composer"
+    directory: "/"
+    target-branch: "development"
+    schedule:
+      interval: "monthly"
+    groups:
+      php:
+        update-types: [ "minor", "patch" ]
