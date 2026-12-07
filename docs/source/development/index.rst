@@ -10,13 +10,22 @@ Local environment
 Docker Compose (recommended)
 ****************************
 
-The repository ships a ``docker-compose.yml`` that brings up the full stack:
+The repository ships a ``docker-compose.yml`` that brings up the full development stack.
 
-* ``web`` — Apache + PHP 8.5 (built from ``docker/agendav/Dockerfile``), serving AgenDAV from
+.. warning::
+
+   The development stack and its scripts (``docker/reset-events.sh``,
+   ``docker/smoke-test.sh``) are for local development only: debug output,
+   default passwords, and the scripts delete the calendars of the test user
+   and the volumes. They are not part of the production image. To run
+   AgenDAV on a server, see :doc:`/admin/docker`.
+
+The stack has these services:
+
+* ``web`` — Apache + PHP (built from ``docker/agendav/Dockerfile``), serving AgenDAV from
   ``public/`` with the source tree bind-mounted at ``/app`` so edits are picked up live
-* ``db`` — MariaDB 10.11, pre-provisioned with database ``agendav`` and user
-  ``agendav``/``agendav``
-* ``baikal`` — a CalDAV server (``ckulka/baikal:nginx``) with persistent ``baikal-config`` and
+* ``db`` — MariaDB, pre-provisioned with database ``agendav`` and user ``agendav``/``agendav``
+* ``baikal`` — a CalDAV server (``ckulka/baikal``) with persistent ``baikal-config`` and
   ``baikal-data`` volumes
 
 Requirements: Docker Engine and the Compose v2 plugin.
@@ -74,7 +83,7 @@ persistence, CSRF rejection, and the 404 path::
    $ bash docker/smoke-test.sh --down    # tear the stack down
 
 Exit code 0 means every assertion passed; failed assertions print to stdout and are also
-written to ``var/log/<today>.log``.
+written to ``var/log/agendav-<today>.log``.
 
 Unit tests
 ----------

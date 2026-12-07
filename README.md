@@ -64,18 +64,13 @@ https://agendav.readthedocs.io/
 
 See [installation guide](https://agendav.readthedocs.io/en/latest/admin/index.html)
 
-### Docker Image
-
-Agendav offers no official Docker image.
-
-A `docker-compose.yml` is provided in this repository for _local
-development_ though. Run `docker compose up` from the repository root
-to bring up AgenDAV (PHP-Apache, on port 8080), MariaDB,
-and a Baikal CalDAV server (on port 8081).
-
-The asset build the first time the stack starts. Run
-`bash docker/reset-events.sh` to reset the docker calendars with
-example events.
+- Just want to try out AgenDAV? Run the Docker based demo locally, see the
+  [development guide](https://agendav.readthedocs.io/en/latest/development/index.html)
+- Want to quickly set up a complete, self-hosted calendar stack? See the
+  [quickstart guide](https://agendav.readthedocs.io/en/latest/admin/quickstart.html)
+- Prefer containers? See the
+  [Docker image](https://agendav.readthedocs.io/en/latest/admin/docker.html)
+  (experimental: it may change or be removed again)
 
 ## Source
 
