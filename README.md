@@ -103,6 +103,10 @@ choose to prioritize stability and compatibility over new features for now.
   are welcome and will be reviewed & merged
 - Critical security concerns will be addressed
 
+**TL;DR** AgenDAV is safe to use and will most likely stay compatible
+with new PHP versions. Critical security issues get fixed. Bugfixes and
+new features mostly come from contributions, not from a roadmap.
+
 ## Contribution
 
 [Contributions](./CONTRIBUTING.md) are welcome!

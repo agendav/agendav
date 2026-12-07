@@ -12,7 +12,7 @@
 #   reminder, zero duration, status, event colors) around today
 # - "Default calendar": everyday events that fill the month view
 # - "Birthdays": yearly all-day events
-# - "Public test calendar": subscription to an iCal feed with two events
+# - "Calendar feed": subscription to an iCal feed with two events
 # Safe to re-run: events are PUT by fixed UID and overwrite existing ones.
 # If the Baikal test user does not exist yet it will be created automatically.
 
@@ -334,7 +334,7 @@ event('birthdays', 'seed-birthday-2', 'Birthday: Ben',
   all_day(today - timedelta(13)), all_day(today - timedelta(12)),
   extra=['RRULE:FREQ=YEARLY'])
 
-# ----- iCal feed of the subscription "Public test calendar" -----
+# ----- iCal feed of the subscription "Calendar feed" -----
 # Served by the web container as http://localhost/test-calendar.ics
 
 feed = [
@@ -375,7 +375,7 @@ DELETE FROM subscriptions WHERE owner='/dav.php/principals/test/';
 INSERT INTO subscriptions (owner, calendar, options) VALUES (
   '/dav.php/principals/test/',
   'http://localhost/test-calendar.ics',
-  '{"{DAV:}displayname":"Public test calendar","{http://apple.com/ns/ical/}calendar-color":"#F0B44C"}'
+  '{"{DAV:}displayname":"Calendar feed","{http://apple.com/ns/ical/}calendar-color":"#F0B44C"}'
 );
 SQL
 

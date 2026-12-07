@@ -44,8 +44,8 @@ There are some facts that will help you when contributing code to AgenDAV:
 - A docker development instance is provided with AgenDAV
   and Baikal as CalDAV server. Run `docker compose up`
   from the repository root to start it up.
-  - A `web-builder` service runs `npm install`, `composer install`,
-    and the asset build on first start, then exits.
+  - A `web-builder` service fetches alls packages and runs
+    the asset build on first start, then exits.
   - AgenDAV is then served at <http://localhost:8080> and Baikal at
     <http://localhost:8081>.
   - The example calendar is named `default`, and the calendar URL is
@@ -59,8 +59,11 @@ There are some facts that will help you when contributing code to AgenDAV:
   end-to-end regression check covering login, calendar/event CRUD against
   Baikal, preferences persistence, CSRF, 404 handling, and HTTP Basic auth.
   Run it before submitting a PR.
-- Use the projects base PHP version, stored in the [.php-version](https://packagist.org/packages/webit-de/php-version-pickup)
-  file (or run `php-version-pickup use`)
+- If you develop locally make sure to use the same PHP and Node.js versions
+  as the Docker image - eg. run `php-version-pickup use` for the pinned
+  [.php-version](https://packagist.org/packages/webit-de/php-version-pickup) and `nvm use` for the pinned [.nvmrc](.nvmrc) Node.js version.
+- To rebuild assets after changes run `docker compose run --rm -e FORCE=1 web-builder`,
+  or build locally with `npm ci & npm run build`.
 - AgenDAV includes unit tests as well, run via `./vendor/bin/phpunit tests`
 - AgenDAV repository uses [nvie's git flow](http://nvie.com/posts/a-successful-git-branching-model/)
 
