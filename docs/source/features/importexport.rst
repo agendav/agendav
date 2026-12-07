@@ -54,5 +54,11 @@ are kept.
 
 Events that already exist in the calendar (same UID) are skipped.
 
+Some calendar softwares (Outlook) export a single repetition of a
+recurring event without the recurring event itself. Strictly speaking,
+such incorrect events should not be displayed. However, since users
+expect an import, AgenDAV converts these events into as a single event
+instead and writes a note to the log.
+
 Note: The target calendar must be writable. The filesize and the number of
 events are limited. And the import feature may be disabled by the administrator.

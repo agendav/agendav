@@ -15,6 +15,13 @@ class ImportTest extends TestCase
     /** @var CalendarObject[] Uploaded objects */
     private array $uploaded = [];
 
+    private \Psr\Log\LoggerInterface&\PHPUnit\Framework\MockObject\MockObject $logger;
+
+    protected function setUp(): void
+    {
+        $this->logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+    }
+
     private function makeIcs(string ...$components): string
     {
         return 'BEGIN:VCALENDAR' . PHP_EOL
@@ -40,7 +47,8 @@ class ImportTest extends TestCase
         array $body,
         bool $writable = true,
         array $settings = [],
-        ?\Throwable $upload_exception = null
+        ?\Throwable $upload_exception = null,
+        string $controller_class = Import::class
     ) {
         $calendar = new Calendar('/cal/');
         $calendar->setWritable($writable);
@@ -71,7 +79,7 @@ class ImportTest extends TestCase
             ['caldav.client', $client],
             ['translator', $translator],
             ['session', $this->createMock(\Symfony\Component\HttpFoundation\Session\SessionInterface::class)],
-            ['monolog', $this->createMock(\Psr\Log\LoggerInterface::class)],
+            ['monolog', $this->logger],
             ['calendar.read_only', false],
             ['calendar.import', $settings['calendar.import']],
             ['calendar.import.max_size', $settings['calendar.import.max_size']],
@@ -82,7 +90,7 @@ class ImportTest extends TestCase
             ->createServerRequest('POST', '/calendars/import')
             ->withParsedBody($body);
 
-        $response = (new Import($container))->__invoke($request, (new ResponseFactory())->createResponse());
+        $response = (new $controller_class($container))->__invoke($request, (new ResponseFactory())->createResponse());
         return [$response, json_decode((string) $response->getBody(), true)];
     }
 
@@ -109,6 +117,54 @@ class ImportTest extends TestCase
         $series = Reader::read($this->uploaded[0]->getRenderedEvent());
         $this->assertCount(2, $series->select('VEVENT'));
         $this->assertNull($series->METHOD);
+    }
+
+    public function testImportSavesRepetitionWithoutSeriesAsSingleEvent()
+    {
+        $ics = $this->makeIcs($this->makeEvent('uid1', 'RECURRENCE-ID:20260608T100000Z' . PHP_EOL));
+
+        $this->logger->expects($this->once())->method('info')->with(
+            $this->stringContains('repetition without its recurring event'),
+            $this->callback(fn($context) => $context['uid'] === 'uid1'
+                && $context['recurrence_id'] === '20260608T100000Z')
+        );
+
+        [, $body] = $this->invoke(['calendar' => '/cal/', 'ics' => $ics]);
+
+        $this->assertSame(1, $body['data']['imported']);
+        $this->assertSame('/cal/' . sha1('uid1-20260608T100000Z') . '.ics', $this->uploaded[0]->getUrl());
+
+        $vevent = Reader::read($this->uploaded[0]->getRenderedEvent())->VEVENT;
+        $this->assertNull($vevent->{'RECURRENCE-ID'});
+        $this->assertSame('uid1-20260608T100000Z', (string) $vevent->UID);
+    }
+
+    public function testImportSavesRepetitionsWithoutSeriesSeparately()
+    {
+        $ics = $this->makeIcs(
+            $this->makeEvent('uid1', 'RECURRENCE-ID:20260608T100000Z' . PHP_EOL),
+            $this->makeEvent('uid1', 'RECURRENCE-ID:20260615T100000Z' . PHP_EOL)
+        );
+
+        $this->logger->expects($this->exactly(2))->method('info');
+
+        [, $body] = $this->invoke(['calendar' => '/cal/', 'ics' => $ics]);
+
+        $this->assertSame(2, $body['data']['imported']);
+        $this->assertNotSame($this->uploaded[0]->getUrl(), $this->uploaded[1]->getUrl());
+    }
+
+    public function testImportKeepsRepetitionWithoutSeriesWhenConversionIsOff()
+    {
+        $ics = $this->makeIcs($this->makeEvent('uid1', 'RECURRENCE-ID:20260608T100000Z' . PHP_EOL));
+
+        $this->logger->expects($this->never())->method('info');
+
+        $this->invoke(['calendar' => '/cal/', 'ics' => $ics], true, [], null, ImportWithoutConversion::class);
+
+        $vevent = Reader::read($this->uploaded[0]->getRenderedEvent())->VEVENT;
+        $this->assertSame('20260608T100000Z', (string) $vevent->{'RECURRENCE-ID'});
+        $this->assertSame('uid1', (string) $vevent->UID);
     }
 
     public function testImportRemovesAttendeesAndUnsafeReminders()
@@ -242,4 +298,9 @@ class ImportTest extends TestCase
             $this->assertSame(400, $response->getStatusCode(), $url);
         }
     }
+}
+
+class ImportWithoutConversion extends Import
+{
+    protected const CONVERT_REPETITIONS_WITHOUT_SERIES = false;
 }

@@ -46,12 +46,26 @@ use Symfony\Component\HttpFoundation\ParameterBag;
  * - The object name is derived from the UID, the UID comes from the file
  *   and may contain characters like "/". Importing the same file twice
  *   skips the events that exist already.
+ * - A changed repetition without its recurring event (RECURRENCE-ID without
+ *   a master event, exported by Outlook for a single repetition) is saved
+ *   as a single event, see CONVERT_REPETITIONS_WITHOUT_SERIES
  *
  * Admins can disable it with the setting calendar.import and limit it with
  * calendar.import.max_size and calendar.import.max_events.
  */
 class Import extends JSONController
 {
+    /**
+     * Outlook exports a single repetition of a recurring event as a VEVENT
+     * with RECURRENCE-ID, but without the recurring event itself. Such a
+     * repetition is valid iCalendar, but has no meaning without its series,
+     * so neither AgenDAV nor most other calendars display it.
+     *
+     * true: remove the RECURRENCE-ID and save the repetition as a single event
+     * false: save it unchanged (it will not show up)
+     */
+    protected const CONVERT_REPETITIONS_WITHOUT_SERIES = true;
+
     protected function validateInput(ParameterBag $input)
     {
         return $this->hasStrings($input, ['calendar', 'ics'])
@@ -93,6 +107,9 @@ class Import extends JSONController
         }
 
         $events = $this->groupEventsByUid($source);
+        if (static::CONVERT_REPETITIONS_WITHOUT_SERIES) {
+            $events = $this->convertRepetitionsWithoutSeries($events, $calendar);
+        }
 
         // Tasks and journal entries are not imported
         $skipped = count($source->getComponents())
@@ -178,6 +195,62 @@ class Import extends JSONController
         }
 
         return $events;
+    }
+
+    /**
+    * Saves repetitions without their recurring event as single events
+    *
+    * A UID group is a series if one of its events has no RECURRENCE-ID.
+    * Otherwise each repetition becomes a single event. Its UID gets the
+    * RECURRENCE-ID as suffix: several repetitions of one series stay
+    * separate events, and a later import of the whole series does not
+    * collide with them.
+    *
+    * @param array<string, VEvent[]> $events
+    * @return array<string, VEvent[]>
+    */
+    protected function convertRepetitionsWithoutSeries(array $events, Calendar $calendar): array
+    {
+        $result = [];
+
+        foreach ($events as $uid => $vevents) {
+            if ($this->hasSeries($vevents)) {
+                $result[$uid] = $vevents;
+                continue;
+            }
+
+            foreach ($vevents as $vevent) {
+                $recurrence_id = (string) $vevent->{'RECURRENCE-ID'};
+                $new_uid = $uid . '-' . $recurrence_id;
+
+                $vevent->remove('RECURRENCE-ID');
+                $vevent->UID = $new_uid;
+                $result[$new_uid] = [$vevent];
+
+                // UID comes from the file, pass it as context to prevent forged log lines
+                $this->container->get('monolog')->info(
+                    'Import: repetition without its recurring event saved as single event',
+                    ['uid' => $uid, 'recurrence_id' => $recurrence_id, 'calendar' => $calendar->getUrl()]
+                );
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+    * @param VEvent[] $vevents Events with the same UID
+    * @return bool true if one event has no RECURRENCE-ID
+    */
+    protected function hasSeries(array $vevents): bool
+    {
+        foreach ($vevents as $vevent) {
+            if (!isset($vevent->{'RECURRENCE-ID'})) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
