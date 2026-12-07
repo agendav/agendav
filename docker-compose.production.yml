@@ -1,0 +1,69 @@
+# Production example: AgenDAV with MariaDB
+#
+# Usage:
+#   1. Put this file and .env.template into an empty directory, rename
+#      .env.template to .env and set at least AGENDAV_DB_PASSWORD,
+#      AGENDAV_CSRF_SECRET and AGENDAV_CALDAV_BASEURL
+#   2. docker compose -f docker-compose.production.yml up -d
+#
+# AgenDAV listens on 127.0.0.1:8080 only. Put a reverse proxy with TLS in
+# front of it (Caddy, Traefik, nginx): the session cookie is sent over
+# HTTPS only, the login does not work over plain HTTP.
+#
+# The CalDAV server is not part of this stack, use your existing one. To
+# start an additional Baikal server, set AGENDAV_CALDAV_BASEURL to
+# http://baikal/dav.php and run:
+#   docker compose -f docker-compose.production.yml --profile baikal up -d
+# Then finish the Baikal setup wizard at http://127.0.0.1:8081/ and create
+# the users (see the quickstart in the AgenDAV docs).
+services:
+  agendav:
+    # :4 gets all 4.x releases, pin e.g. :4.0 or :4.0.0 to control upgrades
+    image: ghcr.io/agendav/agendav:4
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    env_file: .env
+    environment:
+      AGENDAV_DB_HOST: db
+    volumes:
+      - agendav-var:/app/var
+      # Optional: settings which are no environment variables (languages,
+      # calendar features, …), copy config/settings.template.php
+      # - ./settings.php:/app/config/settings.php:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: ${AGENDAV_DB_NAME:-agendav}
+      MARIADB_USER: ${AGENDAV_DB_USER:-agendav}
+      MARIADB_PASSWORD: ${AGENDAV_DB_PASSWORD:?Set AGENDAV_DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Optional CalDAV server, only started with --profile baikal
+  baikal:
+    image: ckulka/baikal:0.10.1-nginx
+    profiles: [baikal]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      - baikal-config:/var/www/baikal/config
+      - baikal-data:/var/www/baikal/Specific
+
+volumes:
+  agendav-var:
+  db-data:
+  baikal-config:
+  baikal-data:
