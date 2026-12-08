@@ -221,3 +221,38 @@ this::
   $ php bin/agendavcli migrations:migrate
 
 Confirm the operation, and your database should be ready.
+
+Deployment with PAP (optional)
+------------------------------
+
+Use any deployment tool you like. If you don't want to think about it,
+the repository ships a configuration for `PAP <https://github.com/pixelbrackets/pap>`_
+in ``build/pap.yml``. It builds the assets, syncs the application files via
+rsync and runs Composer on the server.
+
+Create ``build/pap.local.yml`` (ignored by Git) with the SSH host, user and
+path of your server::
+
+  settings:
+    default-stage: live
+
+  stages:
+    live:
+      user: deploy
+      host: calendar.example.com
+      origin: https://calendar.example.com/
+      working-directory: /var/www/agendav/
+
+Then install PAP (it has its own ``build/composer.json``, apart from the app
+dependencies) and deploy::
+
+  $ cd build/
+  $ composer install
+  $ ./vendor/bin/pap deploy
+
+Only the application files are synced. Your ``.env``, ``config/settings.php``
+and ``var/`` on the server stay untouched. After an update, run the database
+migrations and clear the cache on the server::
+
+  $ php bin/agendavcli migrations:migrate
+  $ php bin/agendavcli cache:clear

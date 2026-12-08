@@ -1,0 +1,9 @@
+{
+    "name": "agendav/agendav-deployment",
+    "description": "AgenDAV deployment with PAP",
+    "type": "project",
+    "license": "GPL-3.0-or-later",
+    "require-dev": {
+        "pixelbrackets/pap": "^9.0"
+    }
+}

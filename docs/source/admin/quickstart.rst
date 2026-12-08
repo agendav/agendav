@@ -3,7 +3,7 @@ Quickstart
 
 This guide walks you through the fastest path to a working, self-hosted
 calendar stack: `Baikal <https://sabre.io/baikal/>`_ as the CalDAV server,
-a MariaDB database, and AgenDAV as the web frontend.
+MariaDB as database, and AgenDAV as the web frontend.
 
 .. note::
 
@@ -73,6 +73,11 @@ adjust the values for your setup:
 
   $ cp config/settings.template.php config/settings.php
   $ cp .env.template .env
+
+The most important values are the URL of your CalDAV server (Baikal,
+``AGENDAV_CALDAV_BASEURL``) and the database connection (``AGENDAV_DB_*``),
+both set via environment variables preferably. Everything else is optional,
+all values are described in the two mentioned files.
 
 See :doc:`configuration` for a full description of every option.
 
