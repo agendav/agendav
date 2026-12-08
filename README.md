@@ -34,6 +34,7 @@ sends your changes back to the CalDAV server.
 - User preferences - each user may set language, timezone, week start, hide weekends and working hours
 - Dark mode - light, dark or automatic following system preference
 - Kiosk mode - read-only calendar view for unattended wall screens
+- Installable web app - add AgenDAV to the home screen of a phone
 - Multi-language - localized UI with fallback to English
 - Multiple CalDAV backends - works with Baikal, DAViCal, Radicale, Nextcloud, and others
 - Interoperable - the same calendars stay usable from other CalDAV apps

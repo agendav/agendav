@@ -4,6 +4,7 @@ use AgenDAV\Controller\Authentication;
 use AgenDAV\Controller\Calendars;
 use AgenDAV\Controller\Event;
 use AgenDAV\Controller\Config;
+use AgenDAV\Controller\Manifest;
 use AgenDAV\Controller\Preferences;
 use AgenDAV\Controller\Principals;
 use AgenDAV\Controller\Translations;
@@ -22,6 +23,7 @@ return function (App $app) {
     $app->post('/login', Authentication::class . ':loginAction');
     $app->get('/logout', Authentication::class . ':logoutAction')->setName('logout');
     $app->get('/translations/{language}', Translations::class)->setName('translations');
+    $app->get('/manifest.webmanifest', Manifest::class)->setName('manifest');
 
     // Authenticated routes
     $app->group('', function (RouteCollectorProxy $g) use ($container) {

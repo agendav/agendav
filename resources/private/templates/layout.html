@@ -5,6 +5,9 @@
         {# Pages can put their own name in front: "Preferences - AgenDAV" #}
         <title>{% block title %}{{ title }}{% endblock %}</title>
         <link rel="shortcut icon" href="{{ asset(favicon, 'img') }}" />
+        <link rel="manifest" href="{{ url_for('manifest') }}" />
+        <link rel="apple-touch-icon" href="{{ asset('app-icon-180.png', 'img') }}" />
+        <meta name="theme-color" content="#6550b9" />
         <meta http-equiv="content-type" content="text/html; charset=utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {% if stylesheets is defined %}
