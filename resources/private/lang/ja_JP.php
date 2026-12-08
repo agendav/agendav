@@ -83,7 +83,7 @@ $translations = [
 
     'labels.generaloptions' => '一般設定',
     'labels.repeatoptions' => '繰返し',
-    'labels.workgroupoptions' => 'グループ',
+    'labels.visibility' => '公開設定',
     'labels.shareoptions' => '共有',
 
     'labels.newcalendar' => '新規カレンダー',

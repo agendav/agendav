@@ -83,7 +83,7 @@ $translations = [
 
     'labels.generaloptions' => '常规选项',
     'labels.repeatoptions' => '重复选项',
-    'labels.workgroupoptions' => '群组选项',
+    'labels.visibility' => '可见性',
     'labels.shareoptions' => '分享选项',
 
     'labels.newcalendar' => '新日历',

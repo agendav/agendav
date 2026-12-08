@@ -83,7 +83,7 @@ $translations = [
 
     'labels.generaloptions' => 'Opće opcije',
     'labels.repeatoptions' => 'Ponavljanje',
-    'labels.workgroupoptions' => 'Radna grupa',
+    'labels.visibility' => 'Vidljivost',
     'labels.shareoptions' => 'Dijeli',
 
     'labels.newcalendar' => 'Novi kalendar',

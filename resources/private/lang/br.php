@@ -83,7 +83,7 @@ $translations = [
 
     'labels.generaloptions' => 'Dibarzhioù hollek',
     'labels.repeatoptions' => 'Adneveziñ',
-    'labels.workgroupoptions' => 'Strollad labour',
+    'labels.visibility' => 'Gwelusted',
     'labels.shareoptions' => 'Rannañ',
 
     'labels.newcalendar' => 'Deizataer nevez',

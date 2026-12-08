@@ -85,7 +85,7 @@ $translations = [
 
     'labels.generaloptions' => 'Allgemeine Einstellungen',
     'labels.repeatoptions' => 'Wiederholungen',
-    'labels.workgroupoptions' => 'Arbeitsgruppe',
+    'labels.visibility' => 'Sichtbarkeit',
     'labels.shareoptions' => 'Teilen',
 
     'labels.newcalendar' => 'Neuer Kalender',

@@ -83,7 +83,7 @@ $translations = [
 
     'labels.generaloptions' => 'Yleiset valinnat',
     'labels.repeatoptions' => 'Toista',
-    'labels.workgroupoptions' => 'Työryhmä',
+    'labels.visibility' => 'Näkyvyys',
     'labels.shareoptions' => 'Jaa',
 
     'labels.newcalendar' => 'Uusi kalenteri',

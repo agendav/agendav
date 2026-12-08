@@ -83,7 +83,7 @@ $translations = [
 
     'labels.generaloptions' => 'Genel Ayarlar',
     'labels.repeatoptions' => 'Tekrar',
-    'labels.workgroupoptions' => 'Çalışma Grubu',
+    'labels.visibility' => 'Görünürlük',
     'labels.shareoptions' => 'Paylaş',
 
     'labels.newcalendar' => 'Yeni Takvim',

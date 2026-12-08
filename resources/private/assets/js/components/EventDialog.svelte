@@ -116,7 +116,7 @@
 		['general', 'labels.generaloptions'],
 		['repeat', 'labels.repeatoptions'],
 		['reminders', 'labels.remindersoptions'],
-		['privacy', 'labels.workgroupoptions'],
+		['privacy', 'labels.visibility'],
 	];
 </script>
 

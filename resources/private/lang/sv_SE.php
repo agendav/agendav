@@ -83,7 +83,7 @@ $translations = [
 
     'labels.generaloptions' => 'Allmänna inställningar',
     'labels.repeatoptions' => 'Upprepa',
-    'labels.workgroupoptions' => 'Arbetsgrupp',
+    'labels.visibility' => 'Synlighet',
     'labels.shareoptions' => 'Dela',
 
     'labels.newcalendar' => 'Ny kalender',

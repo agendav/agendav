@@ -83,7 +83,7 @@ $translations = [
 
     'labels.generaloptions' => 'General options',
     'labels.repeatoptions' => 'Opakovať',
-    'labels.workgroupoptions' => 'Skupina',
+    'labels.visibility' => 'Viditeľnosť',
     'labels.shareoptions' => 'Zdieľať',
 
     'labels.newcalendar' => 'Nový kalendár',
