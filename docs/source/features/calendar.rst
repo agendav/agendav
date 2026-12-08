@@ -38,8 +38,9 @@ Editing events
 **Click an event** to open a details popover with a quick summary. From there
 you can open the full editor or delete the event.
 
-Links in the description are clickable. Descriptions with HTML formatting
-(e.g. from Outlook) are shown as plain text.
+Links in the location and description are clickable, e.g. to join an
+online meeting. Descriptions with HTML formatting (e.g. from Outlook)
+are shown as plain text and stored as such again.
 
 In the full editor you can change the title, calendar, time, description,
 reminders, and recurrence settings.

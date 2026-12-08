@@ -71,6 +71,9 @@
 	</div>
 {/snippet}
 
+<!-- Text with clickable http(s) links, see lib/description.js -->
+{#snippet linkedText(text)}{#each linkParts(text) as part}{#if part.url}<a href={part.url} target="_blank" rel="noopener noreferrer">{part.text}</a>{:else}{part.text}{/if}{/each}{/snippet}
+
 {#if event !== null}
 	<div
 		class="event-details"
@@ -99,15 +102,18 @@
 					<dd><span class="calendar-color" style:background-color={event.calendar_color}></span> {event.calendar_name}</dd>
 				</div>
 
+				<!-- Location and description with clickable links, never rendered as HTML -->
 				{#if event.location}
-					{@render detail(faLocationDot, t('labels.location'), event.location)}
+					<div class="detail">
+						<dt title={t('labels.location')}><Icon icon={faLocationDot} /><span class="sr-only">{t('labels.location')}</span></dt>
+						<dd>{@render linkedText(event.location)}</dd>
+					</div>
 				{/if}
 
-				<!-- Cleaned up text with clickable links, never rendered as HTML -->
 				{#if event.description}
 					<div class="detail">
 						<dt title={t('labels.description')}><Icon icon={faAlignLeft} /><span class="sr-only">{t('labels.description')}</span></dt>
-						<dd class="description">{#each linkParts(cleanDescription(event.description)) as part}{#if part.url}<a href={part.url} target="_blank" rel="noopener noreferrer">{part.text}</a>{:else}{part.text}{/if}{/each}</dd>
+						<dd class="description">{@render linkedText(cleanDescription(event.description))}</dd>
 					</div>
 				{/if}
 
