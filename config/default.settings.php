@@ -138,6 +138,13 @@ return [
         ? getenv('AGENDAV_LOG_FILE')
         : __DIR__ . '/../var/log/agendav-{date}.log',
 
+    // Days with log entries to keep (environment variable
+    // AGENDAV_LOG_RETENTION_DAYS), older files are deleted. Only applies when
+    // log.file contains {date}. 0 keeps all files.
+    'log.retention_days' => getenv('AGENDAV_LOG_RETENTION_DAYS') !== false
+        ? (int) getenv('AGENDAV_LOG_RETENTION_DAYS')
+        : 7,
+
     // Logging level (environment variable AGENDAV_LOG_LEVEL, DEBUG in the
     // development environment, INFO otherwise)
     'log.level' => getenv('AGENDAV_LOG_LEVEL') ?: ($isDevelopment ? 'DEBUG' : 'INFO'),

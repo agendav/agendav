@@ -125,7 +125,7 @@ class ImportTest extends TestCase
 
         $this->logger->expects($this->once())->method('info')->with(
             $this->stringContains('repetition without its recurring event'),
-            $this->callback(fn($context) => $context['uid'] === 'uid1'
+            $this->callback(fn ($context) => $context['uid'] === 'uid1'
                 && $context['recurrence_id'] === '20260608T100000Z')
         );
 

@@ -85,12 +85,16 @@ return [
 
     // Monolog logger
     'monolog' => function (ContainerInterface $c) {
-        return \AgenDAV\Log::generateAppLogger($c->get('log.file'), $c->get('log.level'));
+        return \AgenDAV\Log::generateAppLogger(
+            $c->get('log.file'),
+            $c->get('log.level'),
+            (int) $c->get('log.retention_days')
+        );
     },
 
     // HTTP traffic logger (used by Guzzle middleware in dev), same target
     'monolog.http' => function (ContainerInterface $c) {
-        return \AgenDAV\Log::generateHttpLogger($c->get('log.file'));
+        return \AgenDAV\Log::generateHttpLogger($c->get('log.file'), (int) $c->get('log.retention_days'));
     },
 
     // Translator

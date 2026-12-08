@@ -187,8 +187,9 @@ Reference
 .. confval:: log.file
 
    Target of the log. Set it as environment variable ``AGENDAV_LOG_FILE``.
-   The string accepts a placeholder ``{date}`` which is replaced
-   with the current date.
+   The string accepts a placeholder ``{date}`` in the file name which is
+   replaced with the current date. Old files are deleted, see
+   :confval:`log.retention_days`.
 
    ================================ ==========================================
    Value                            Result
@@ -206,6 +207,34 @@ Reference
 
    Make sure the user that runs your web server has write permission on the
    file and its directory.
+
+.. confval:: log.retention_days
+
+   The log may contain personal data like user names and IP addresses,
+   or it may grow very large on a busy server, so you should only keep
+   these files for a limited time. AgenDAV provides a simple logrotation
+   for this, and keeps the log files of the last N days with log entries
+   and deletes older ones, if the log file name contains the ``{date}``
+   placeholder. Days without log entries have no file and are not counted.
+   Set it as environment variable ``AGENDAV_LOG_RETENTION_DAYS``. Default setting::
+
+    'log.retention_days' => 7,
+
+   Old files are deleted when the first entry of a new day is written. On an
+   low traffic instance this means that old files may stay on disc until then.
+
+   Without the ``{date}`` placeholder (log written to one file or ``php://stdout``)
+   nothing is deleted. Use a tool like logrotate or the log retention of your
+   container platform instead.
+   Example for ``/var/log/agendav.log`` in ``/etc/logrotate.d/agendav``::
+
+    /var/log/agendav.log {
+        daily
+        rotate 7
+        missingok
+        notifempty
+        copytruncate
+    }
 
 .. confval:: debug
 

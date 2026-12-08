@@ -45,6 +45,26 @@ class LogTest extends TestCase
         rmdir($logDir);
     }
 
+    public function testOldDatedLogFilesAreDeleted(): void
+    {
+        $logDir = sys_get_temp_dir() . '/agendav-log-' . bin2hex(random_bytes(4));
+        mkdir($logDir);
+        foreach (['2026-01-01', '2026-01-02', '2026-01-03'] as $day) {
+            touch($logDir . '/agendav-' . $day . '.log');
+        }
+        touch($logDir . '/other.log');
+
+        $logger = Log::generateAppLogger($logDir . '/agendav-{date}.log', 'INFO', 2);
+        $logger->info('first entry of the day');
+        $logger->close();
+
+        $files = array_values(array_diff(scandir($logDir), ['.', '..']));
+        $this->assertSame(['agendav-2026-01-03.log', 'agendav-' . date('Y-m-d') . '.log', 'other.log'], $files);
+
+        array_map('unlink', glob($logDir . '/*'));
+        rmdir($logDir);
+    }
+
     public function testLogLevelFiltersMessages(): void
     {
         $logger = Log::generateAppLogger('php://memory', 'WARNING');

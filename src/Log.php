@@ -4,6 +4,7 @@ namespace AgenDAV;
 use Monolog\Level;
 use Monolog\Logger;
 use Monolog\Handler\NullHandler;
+use Monolog\Handler\RotatingFileHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Processor\WebProcessor;
 use Monolog\Formatter\LineFormatter;
@@ -38,20 +39,22 @@ class Log
     *
     * @param string|null $log_file  {date} is replaced, empty = no logs
     * @param string $level  Monolog level name, e.g. INFO
+    * @param int $retention_days  Days with log entries to keep, 0 = keep all
     * @return \Monolog\Logger
     */
-    public static function generateAppLogger($log_file, $level)
+    public static function generateAppLogger($log_file, $level, $retention_days = 0)
     {
-        return self::createLogger('agendav', $log_file, Logger::toMonologLevel($level));
+        return self::createLogger('agendav', $log_file, Logger::toMonologLevel($level), $retention_days);
     }
 
     /**
     * Generates a new HTTP logger
     *
     * @param string|null $log_file  {date} is replaced, empty = no logs
+    * @param int $retention_days  Days with log entries to keep, 0 = keep all
     * @return \Monolog\Logger
     */
-    public static function generateHttpLogger($log_file)
+    public static function generateHttpLogger($log_file, $retention_days = 0)
     {
         $formatter = new LineFormatter(
             "[%datetime%] %channel%: %extra% %message%\n",
@@ -59,7 +62,7 @@ class Log
             true,                                           // Allow line breaks
             true                                            // Ignore empty contexts/extra
         );
-        $logger = self::createLogger('http', $log_file, Level::Debug, $formatter);
+        $logger = self::createLogger('http', $log_file, Level::Debug, $retention_days, $formatter);
         $logger->pushProcessor(self::hideAuthorizationHeader());
         $logger->pushProcessor(new WebProcessor());
 
@@ -72,14 +75,14 @@ class Log
     * @param string $name  Channel name
     * @param string|null $log_file  {date} is replaced, empty = no logs
     * @param \Monolog\Level $level
+    * @param int $retention_days  Days with log entries to keep, 0 = keep all
     * @param \Monolog\Formatter\LineFormatter|null $formatter
     * @return \Monolog\Logger
     */
-    private static function createLogger($name, $log_file, $level, $formatter = null)
+    private static function createLogger($name, $log_file, $level, $retention_days, $formatter = null)
     {
         $logger = new Logger($name);
-
-        $log_file = str_replace('{date}', date('Y-m-d'), (string) $log_file);
+        $log_file = (string) $log_file;
 
         // Don't log anything if the logfile setting is empty
         if ($log_file === '') {
@@ -94,13 +97,40 @@ class Log
             throw new \RuntimeException('Cannot create log directory: ' . $log_dir);
         }
 
-        $handler = new StreamHandler($log_file, $level);
+        if (str_contains(basename($log_file), '{date}')) {
+            $handler = self::createDatedFileHandler($log_file, $level, $retention_days);
+        } else {
+            $handler = new StreamHandler($log_file, $level);
+        }
         if ($formatter !== null) {
             $handler->setFormatter($formatter);
         }
         $logger->pushHandler($handler);
 
         return $logger;
+    }
+
+    /**
+    * Creates a handler writing one file per day, with the placeholder
+    * {date} in the filename beeing replaced with the current date.
+    * Only the files of the last $retention_days days with log entries are kept,
+    * older files are deleted when the first entry of a day is written.
+    *
+    * @param string $log_file  For example var/log/agendav-{date}.log
+    * @param \Monolog\Level $level
+    * @param int $retention_days  Days with log entries to keep, 0 = keep all
+    * @return \Monolog\Handler\RotatingFileHandler
+    */
+    private static function createDatedFileHandler($log_file, $level, $retention_days)
+    {
+        $path = pathinfo($log_file);
+        $file = $path['dirname'] . '/agendav' . (isset($path['extension']) ? '.' . $path['extension'] : '');
+
+        // One file per day: the number of files to keep is the number of days
+        $handler = new RotatingFileHandler($file, $retention_days, $level);
+        $handler->setFilenameFormat($path['filename'], 'Y-m-d');
+
+        return $handler;
     }
 
     /**

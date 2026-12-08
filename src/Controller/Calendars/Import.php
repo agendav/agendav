@@ -56,14 +56,14 @@ use Symfony\Component\HttpFoundation\ParameterBag;
 class Import extends JSONController
 {
     /**
-     * Outlook exports a single repetition of a recurring event as a VEVENT
-     * with RECURRENCE-ID, but without the recurring event itself. Such a
-     * repetition is valid iCalendar, but has no meaning without its series,
-     * so neither AgenDAV nor most other calendars display it.
-     *
-     * true: remove the RECURRENCE-ID and save the repetition as a single event
-     * false: save it unchanged (it will not show up)
-     */
+    * Outlook exports a single repetition of a recurring event as a VEVENT
+    * with RECURRENCE-ID, but without the recurring event itself. Such a
+    * repetition is valid iCalendar, but has no meaning without its series,
+    * so neither AgenDAV nor most other calendars display it.
+    *
+    * true: remove the RECURRENCE-ID and save the repetition as a single event
+    * false: save it unchanged (it will not show up)
+    */
     protected const CONVERT_REPETITIONS_WITHOUT_SERIES = true;
 
     protected function validateInput(ParameterBag $input)
