@@ -8,3 +8,4 @@ Features
    subscriptions
    importexport
    reminders
+   kiosk

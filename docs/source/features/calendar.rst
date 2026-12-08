@@ -36,7 +36,8 @@ Editing events
 --------------
 
 **Click an event** to open a details popover with a quick summary. From there
-you can open the full editor or delete the event.
+you can open the full editor (**Modify**), copy the event (**Duplicate**) or
+delete the event.
 
 Links in the location and description are clickable, e.g. to join an
 online meeting. Descriptions with HTML formatting (e.g. from Outlook)
@@ -44,6 +45,38 @@ are shown as plain text and stored as such again.
 
 In the full editor you can change the title, calendar, time, description,
 reminders, and recurrence settings.
+
+Duplicating events
+------------------
+
+**Duplicate** in the details popover opens the editor with a copy of the
+event: same title, calendar, time, description and reminders. Change what
+differs, e.g. the date, and save. The original event stays unchanged.
+
+The copy is a single event: duplicating a repetition does not copy the
+repeat rule.
+
+Recurring events
+----------------
+
+Open the **Repeat** tab in the editor to repeat an event:
+
+- **Daily**, **Weekly**, **Monthly** or **Yearly**, every one or more days,
+  weeks, months or years
+- Weekly: pick the weekdays (**Repeat on**)
+- Monthly: pick the day of the month (**Day of month**)
+- **Ends**: never, after a number of occurrences, or on a date
+
+**Editing** a repetition asks whether to change only this one or all
+repetitions. A change to only one repetition becomes an exception of the
+series. Editing all repetitions removes such exceptions again.
+
+**Deleting** a repetition asks whether to remove only this one or the whole
+series. Deleting the first repetition deletes the whole series.
+
+Some repeat rules created by other calendar apps cannot be edited in AgenDAV.
+The editor then shows the rule as text and keeps it unchanged
+(**Keep original repeat rule**).
 
 Moving events
 -------------

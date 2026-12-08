@@ -402,22 +402,16 @@ Reference
    Makes the whole instance read-only for every session, regardless of the
    login method: disables creating, editing and deleting events and
    calendars, and hides the preferences page. Useful for a team calendar
-   where users can see their own calendars but not change them.
+   where users can see their own calendars but not change them. See
+   :ref:`kiosk`.
 
 .. confval:: calendar.kiosk_mode
 
    Kiosk mode for an unattended wall screen: hides the navbar, the sidebar
    and the calendar controls, disables clicks on events and reloads the
    page every night shortly after midnight. Always enables
-   :confval:`calendar.read_only` automatically.
-
-   Recommended setup: a dedicated AgenDAV instance with
-   :confval:`autologin.username` and :confval:`autologin.password`, using
-   a low-privilege CalDAV account that only has read access to the calendars to show,
-   since all calendars of this account are shown. Set the default view and other
-   preferences with the ``defaults.*`` settings, e.g.
-   :confval:`defaults.default_view`.
-   Fullscreen view is handled by the browser, e.g. ``chromium --kiosk``.
+   :confval:`calendar.read_only` automatically. See :ref:`kiosk` for the
+   recommended setup.
 
 .. confval:: calendar.colors
 
