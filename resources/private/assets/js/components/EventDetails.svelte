@@ -12,6 +12,7 @@
 	import { faAlignLeft, faLocationDot, faRotateRight } from '@fortawesome/free-solid-svg-icons';
 	import Icon from './Icon.svelte';
 	import { popupPosition } from '../lib/popup.js';
+	import { cleanDescription, linkParts } from '../lib/description.js';
 
 	/** @type {{ ondelete: function(object), onmodify: function(object), onduplicate: function(object) }} */
 	let { ondelete, onmodify, onduplicate } = $props();
@@ -102,8 +103,12 @@
 					{@render detail(faLocationDot, t('labels.location'), event.location)}
 				{/if}
 
+				<!-- Cleaned up text with clickable links, never rendered as HTML -->
 				{#if event.description}
-					{@render detail(faAlignLeft, t('labels.description'), event.description)}
+					<div class="detail">
+						<dt title={t('labels.description')}><Icon icon={faAlignLeft} /><span class="sr-only">{t('labels.description')}</span></dt>
+						<dd class="description">{#each linkParts(cleanDescription(event.description)) as part}{#if part.url}<a href={part.url} target="_blank" rel="noopener noreferrer">{part.text}</a>{:else}{part.text}{/if}{/each}</dd>
+					</div>
 				{/if}
 
 				{#if event.rrule}
@@ -195,6 +200,13 @@
 	dd {
 		margin: 0;
 		overflow-wrap: anywhere;
+	}
+
+	/* Keep the line breaks, long descriptions scroll */
+	.description {
+		max-height: 15rem;
+		overflow-y: auto;
+		white-space: pre-line;
 	}
 
 	.calendar-color {

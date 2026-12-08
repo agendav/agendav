@@ -302,6 +302,22 @@ class VObjectEventInstanceTest extends TestCase
         );
     }
 
+    public function testSetDescriptionRemovesOutdatedHtmlDescription()
+    {
+        $vevent = $this->vcalendar->add('VEVENT', [
+            'DESCRIPTION' => 'Old text',
+            'X-ALT-DESC' => '<p>Old text</p>',
+        ]);
+        $instance = new VObjectEventInstance($vevent);
+
+        $instance->setDescription('Old text');
+        $this->assertNotNull($vevent->{'X-ALT-DESC'});
+
+        $instance->setDescription('New text');
+        $this->assertNull($vevent->{'X-ALT-DESC'});
+        $this->assertSame('New text', (string) $vevent->DESCRIPTION);
+    }
+
     public function testGetStatus()
     {
         $vevent = $this->vcalendar->add('VEVENT', ['STATUS' => 'CANCELLED']);

@@ -304,6 +304,13 @@ class VObjectEventInstance implements EventInstance
     */
     public function setDescription($description)
     {
+        // Outlook carries plain text in DESCRIPTION and HTML
+        // in X-ALT-DESC - when a user edits the description in AgenDAV then the copy
+        // in the HTML field is outdated and we remove it instead
+        if ((string) $description !== $this->getDescription()) {
+            $this->vevent->remove('X-ALT-DESC');
+        }
+
         $this->setProperty('DESCRIPTION', $description);
     }
 
