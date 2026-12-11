@@ -351,6 +351,7 @@ most of them inside `settings.php` by using the `session.storage.options`. Just 
 The following example makes sessions expire after 20 minutes of closing your browser in a low
 traffic instance::
 
+<<<<<<< HEAD
     $app['session.storage.options'] = [
        'name' => 'agendav_sess',
        'cookie_lifetime' => 0,
@@ -360,3 +361,47 @@ traffic instance::
        'gc_maxlifetime' => 1200,
        'lifetime' => 1200,
     ];
+=======
+    'session.storage.options' => [
+        // Every request has 10% chance of triggering session GC
+        'gc_probability' => 1,
+        'gc_divisor' => 10,
+        'gc_maxlifetime' => 1200,
+    ],
+
+.. confval:: session.storage.options
+
+   Options of the PHP session, see above. Defaults set by AgenDAV:
+
+   - ``name``: ``agendav_sess``, name of the session cookie
+   - ``cookie_lifetime``: ``0``, the cookie is deleted when the browser closes
+   - ``cookie_httponly``: ``true``, JavaScript cannot read the cookie
+   - ``cookie_secure``: ``true``, the cookie is only sent over HTTPS (``false``
+     in the development environment). Set it to ``false`` only if AgenDAV is
+     intentionally served over plain HTTP, otherwise the login does not work
+     over HTTP
+   - ``cookie_samesite``: ``Lax``, blocks cross-site form submissions
+   - ``use_strict_mode``: ``1``, refuses session IDs the server did not create
+
+.. confval:: session.handler
+
+   Where sessions are stored: ``pdo`` (default) stores them in the database,
+   ``native`` uses the PHP file sessions. Use ``native`` on hosts where the
+   MariaDB function ``GET_LOCK()`` is not available. See "Sessions" in
+   :doc:`installation` for the downsides of ``native`` and the session
+   locking on SQLite.
+
+Cache
+-----
+
+.. confval:: orm.cache
+
+   Cache of the database layer (Doctrine ORM metadata and queries).
+   ``filesystem`` (default) writes to ``var/cache/``, ``redis`` uses the Redis
+   server at :confval:`orm.cache.redis.dsn`.
+
+.. confval:: orm.cache.redis.dsn
+
+   Connection to the Redis server, used when :confval:`orm.cache` is
+   ``redis``. Default: ``redis://localhost:6379``.
+>>>>>>> 8c5fab56 (fix: Disable session locking on SQLite)

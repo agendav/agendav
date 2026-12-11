@@ -131,6 +131,25 @@ You will need a dedicated directory for the database::
   # touch database/agendav.sqlite
   # chown -R www-data:www-data database/
 
+Sessions
+--------
+
+Note that AgenDAV stores sessions in the database by default
+(``session.handler`` is ``pdo``). MySQL and PostgreSQL lock a session while a
+request is running, SQLite does not support this. So in rare cases two
+requests of the same user at the same time may overwrite each other's session
+data when using SQLite for sessions.
+
+To avoid this, switch the session handler to ``native``. It stores sessions
+as PHP files with proper locking. Use it as well if your database offers no
+locking at all (e.g. some managed MariaDB hosts disable ``GET_LOCK()`` as well),
+or if parallel requests of the same user cause trouble. Downsides:
+
+- ``cache:purge`` does not end these sessions
+- Sessions are stored in PHP's ``session.save_path``, outside of AgenDAV, and
+  are cleaned up by PHP's garbage collection, not by AgenDAV
+- Multiple web servers need a shared session directory
+
 
 .. _webserver:
 
