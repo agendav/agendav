@@ -565,7 +565,9 @@ traffic instance::
 
    Where sessions are stored: ``pdo`` (default) stores them in the database,
    ``native`` uses the PHP file sessions. Use ``native`` on hosts where the
-   MariaDB function ``GET_LOCK()`` is not available.
+   MariaDB function ``GET_LOCK()`` is not available. See "Sessions" in
+   :doc:`installation` for the downsides of ``native`` and the session
+   locking on SQLite.
 
 Cache
 -----

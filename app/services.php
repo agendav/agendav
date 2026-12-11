@@ -43,16 +43,26 @@ return [
         return new \Symfony\Component\HttpFoundation\Session\Session($storage);
     },
 
+    // Database session handler, only used with session.handler 'pdo' (see above)
     'session.storage.handler' => function (ContainerInterface $c) {
-        // PdoSessionHandler uses its own options (db_table, db_id_col, ...).
-        // session.storage.options carries cookie_* options that belong to
-        // NativeSessionStorage, so we don't forward them here.
-        // lock_mode: LOCK_ADVISORY uses MySQL GET_LOCK() instead of a
-        // transaction so the session connection doesn't collide with
-        // Doctrine ORM (which begins its own transaction on flush()).
+        // Stores sessions in the database table "sessions" with the default
+        // table and column names.
+        // Switches the lock mode depending on the database type. Locking
+        // prevents parallel requests of the same user from overwriting each
+        // other's session data.
+        // - MySQL and PostgreSQL use named locks (e.g. GET_LOCK()).
+        //   Symfony's default transaction lock would collide with Doctrine,
+        //   which shares the connection and starts its own transactions.
+        // - SQLite has no named locks, so its sessions are not locked.
+        // Note: Some hosters disable GET_LOCK in MySQL, these users have
+        // to switch to the native session handler instead.
+        $pdo = $c->get('db')->getNativeConnection();
+        $lockMode = $pdo->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite'
+            ? \Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler::LOCK_NONE
+            : \Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler::LOCK_ADVISORY;
         return new \Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler(
-            $c->get('db')->getNativeConnection(),
-            ['lock_mode' => \Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler::LOCK_ADVISORY]
+            $pdo,
+            ['lock_mode' => $lockMode]
         );
     },
 
