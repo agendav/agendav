@@ -5,6 +5,7 @@ Installation and configuration
 
    quickstart
    installation
+   docker
    upgrading
    configuration
    troubleshooting

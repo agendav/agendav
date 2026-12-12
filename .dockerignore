@@ -1,23 +1,10 @@
+# Keeps the build context small and secrets out of it. Which files end up
+# in the image is defined by the COPY lines in the Dockerfile
 .git
-.github
-.gitignore
-.dockerignore
-Dockerfile
-README.md
-CONTRIBUTING.md
-HISTORY
-LICENSE
-ansible
-doc
-tests
+.env
+config/settings*.php
+!config/settings.template.php
 node_modules
 vendor
-config/settings.php
-config/settings.*.php
-!config/settings.template.php
-.env
-*.log
-.idea
-.vscode
-var/*
-!var/.gitkeep
+var
+resources/public/assets/dist

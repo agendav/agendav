@@ -22,7 +22,7 @@ services:
       retries: 20
 
   baikal:
-    image: ckulka/baikal:nginx
+    image: ckulka/baikal:0.10.1-nginx
     ports:
       - "127.0.0.1:8081:80"
     volumes:
