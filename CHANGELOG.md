@@ -1,5 +1,14 @@
 # Changelog
 
+
+## [3.5.0] - 2026-12-20
+
+- BUGFIX Disable session locking on SQLite (#405)
+- BUGFIX Log unhandled server errors again
+- BUGFIX Fetch events only by their exact UID
+- TASK Add Dependabot configuration
+- TASK Update Slim framework & dependencies to the latest security release
+
 ## [3.4.0] - 2026-11-22
 
 - FEATURE Add dark mode with light/dark/auto color scheme preference (#325)
