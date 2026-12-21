@@ -44,8 +44,8 @@ class Save extends JSONController
     }
 
     /**
-    * Shares are optional. If set, "with" (principal URLs) and "rw" (booleans)
-    * are lists of the same length.
+	* Shares are optional. If set, "with" (principal URLs if using ACLs, emails
+	* if using WebDAV) and "rw" (booleans) are lists of the same length.
     */
     private function isOptionalShares(mixed $shares): bool
     {
@@ -67,7 +67,15 @@ class Save extends JSONController
             if (!is_string($principal) || $principal === '' || $this->parseBool($rw[$i]) === null) {
                 return false;
             }
+
+			// if using WebDAV sharing, $principal must be a valid email
+			if ($this->container->get('calendar.sharing') === "webdav") {
+				if (!filter_var($principal, FILTER_VALIDATE_EMAIL)) {
+					return false;
+				}
+			}
         }
+
         return true;
     }
 
@@ -98,7 +106,7 @@ class Save extends JSONController
             return $this->generateSuccess($response);
         }
 
-        if ($this->container->get('calendar.sharing') === false) {
+        if ($this->container->get('calendar.sharing') === "") {
             return $this->updateCalDAV($calendar, $response);
         }
 
@@ -145,7 +153,15 @@ class Save extends JSONController
             $shares_repository->remove($removed_share);
         }
 
-        $this->client->applyACL($calendar, $acl);
+		if ($this->container->get('calendar.sharing') === "acl") {
+        	$this->client->applyACL($calendar, $acl);
+		} elseif ($this->container->get('calendar.sharing') === "webdav") {
+			// TODO: validate the shares
+        	$this->client->shareWebDAV($calendar, $shares_diff);
+		} else {
+			throw new \Exception("Unsupported calendar sharing option");
+		}
+
         return $this->updateCalDAV($calendar, $response);
     }
 

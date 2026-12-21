@@ -67,6 +67,15 @@ class Calendar
     protected $owner;
 
     /**
+    * Whether this calendar was shared with the owner.
+    *
+    * Required on shared calendars
+    *
+    * @var boolean
+    */
+    protected $shared;
+
+    /**
     * Shares for this calendar, when working on shared calendars
     *
     * @var \AgenDAV\Data\Share[]
@@ -231,6 +240,22 @@ class Calendar
     public function setOwner(Principal $owner)
     {
         $this->owner = $owner;
+    }
+
+    /*
+    * Getter for shared
+    */
+    public function isShared()
+    {
+        return $this->shared;
+    }
+
+    /*
+    * Setter for shared
+    */
+    public function setShared(bool $shared)
+    {
+        $this->shared = $shared;
     }
 
     /*

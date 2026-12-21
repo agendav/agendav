@@ -60,7 +60,7 @@ class CalendarTransformer extends Fractal\TransformerAbstract
             'order' => (int) $calendar->getProperty(Calendar::ORDER),
             'ctag' => $calendar->getProperty(Calendar::CTAG),
             'is_owned' => ($owner_url === $this->principal_url),
-            'is_shared' => ($owner_url !== $this->principal_url),
+            'is_shared' => (bool) ($calendar->isShared()),
             'is_subscribed' => (bool) $calendar->isSubscribed(),
             'owner' => $owner_url,
             'writable' => $calendar->isWritable(),

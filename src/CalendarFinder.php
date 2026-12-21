@@ -96,6 +96,16 @@ class CalendarFinder
         $calendars = $this->client->getCalendars($calendar_home_set);
         foreach ($calendars as $calendar) {
             $calendar->setOwner($this->current_principal);
+
+			if (in_array("{http://calendarserver.org/ns/}shared", $calendar->getProperty("{DAV:}resourcetype")->getValue())) {
+				// when using WebDAV sharing, the shared calendars is owned by
+				// the sharee, but this property gets set to let us know that
+				// it's a shared calendar and not an owned one
+				$calendar->setShared(true);
+			} else {
+				// TODO: check if this assumption stands in a non Baikal/Davis setting
+				$calendar->setShared(false);
+			}
         }
 
         // Find additional proxied calendars

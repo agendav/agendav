@@ -98,6 +98,8 @@ class Toolkit
                 return $this->generator->principalPropertySearchBody($parameters);
             case 'ACL':
                 return $this->generator->aclBody($parameters);
+            case 'WEBDAV-SHARE':
+                return $this->generator->webDAVShareBody($parameters);
             default:
                 throw new \InvalidArgumentException(
                     'Unrecognized REQUEST type ' . $request . '. Could not generate body'

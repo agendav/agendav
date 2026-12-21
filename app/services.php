@@ -377,7 +377,7 @@ return [
     // Calendar finder
     'calendar.finder' => function (ContainerInterface $c) {
         $finder = new \AgenDAV\CalendarFinder($c->get('session'), $c->get('caldav.client'));
-        if ($c->get('calendar.sharing') === true) {
+        if ($c->get('calendar.sharing') !== "") {
             $finder->setSharesRepository($c->get('shares.repository'));
         }
         $finder->setSubscriptionsRepository($c->get('subscriptions.repository'));

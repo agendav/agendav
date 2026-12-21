@@ -23,6 +23,7 @@ namespace AgenDAV\CalDAV;
 use \AgenDAV\CalDAV\Resource\Calendar;
 use \AgenDAV\CalDAV\Resource\CalendarObject;
 use \AgenDAV\Data\Principal;
+use AgenDAV\Data\Helper\SharesDiff;
 use \AgenDAV\CalDAV\Share\ACL;
 use \AgenDAV\CalDAV\Filter\Uid;
 use \AgenDAV\CalDAV\Filter\TimeRange;
@@ -464,6 +465,26 @@ class Client
         $body = $this->xml_toolkit->generateRequestBody('ACL', $acl);
 
         return $this->http_client->request('ACL', $url, $body);
+    }
+
+    /**
+    * Apply the shares to a calendar for WebDAV sharing
+    *
+    * @param \AgenDAV\CalDAV\Resource\Calendar $calendar
+    * @param \AgenDAV\Data\Helper\SharesDiff $shares_diff Shares to be created or removed
+    * @return \GuzzleHttp\Psr7\Response
+    */
+    public function shareWebDAV(Calendar $calendar, SharesDiff $shares_diff)
+    {
+		if (count($shares_diff->getKeptShares()) === 0 && count($shares_diff->getMarkedForRemoval()) === 0) {
+			return;
+		}
+
+        $url = $calendar->getUrl();
+        $this->http_client->setContentTypeXML();
+        $body = $this->xml_toolkit->generateRequestBody('WEBDAV-SHARE', $shares_diff);
+
+        return $this->http_client->request('POST', $url, $body);
     }
 
     /**
