@@ -156,7 +156,6 @@ class Save extends JSONController
         if ($this->container->get('calendar.sharing') === "acl") {
             $this->client->applyACL($calendar, $acl);
         } elseif ($this->container->get('calendar.sharing') === "webdav") {
-            // TODO: validate the shares
             $this->client->shareWebDAV($calendar, $shares_diff);
         } else {
             throw new \Exception("Unsupported calendar sharing option");
