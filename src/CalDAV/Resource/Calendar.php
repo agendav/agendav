@@ -243,22 +243,6 @@ class Calendar
     }
 
     /*
-    * Getter for shared
-    */
-    public function isShared()
-    {
-        return $this->shared;
-    }
-
-    /*
-    * Setter for shared
-    */
-    public function setShared(bool $shared)
-    {
-        $this->shared = $shared;
-    }
-
-    /*
     * Getter for shares
     *
     * @return \AgenDAV\Data\Share[]

@@ -220,6 +220,7 @@ class Client
             '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set',
             '{http://apple.com/ns/ical/}calendar-color',
             '{http://apple.com/ns/ical/}calendar-order',
+            '{http://calendarserver.org/ns/}invite',
             ]
         );
 

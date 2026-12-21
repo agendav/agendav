@@ -98,13 +98,19 @@ class CalendarFinder
             $calendar->setOwner($this->current_principal);
 
             if (in_array("{http://calendarserver.org/ns/}shared", $calendar->getProperty("{DAV:}resourcetype")->getValue())) {
-                // when using WebDAV sharing, the shared calendars is owned by
-                // the sharee, but this property gets set to let us know that
-                // it's a shared calendar and not an owned one
-                $calendar->setShared(true);
-            } else {
-                // TODO: check if this assumption stands in a non Baikal/Davis setting
-                $calendar->setShared(false);
+				// when using WebDAV sharing, the shared calendars is
+				// tecnically owned by the sharee, but this property gets set
+				// to let us know that it's a shared calendar and not an
+				// actually owned one
+				//
+				// in the invite property, we get the url of the original sharer
+				// XXX: this is a little convoluted
+				$invite = $calendar->getProperty("{http://calendarserver.org/ns/}invite");
+				foreach ($invite as $prop) {
+					if ($prop["name"] === "{http://calendarserver.org/ns/}organizer") {
+                		$calendar->setOwner(new Principal($prop["value"][0]["value"]));
+					}
+				}
             }
         }
 
