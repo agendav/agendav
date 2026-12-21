@@ -67,15 +67,6 @@ class Calendar
     protected $owner;
 
     /**
-    * Whether this calendar was shared with the owner.
-    *
-    * Required on shared calendars
-    *
-    * @var boolean
-    */
-    protected $shared;
-
-    /**
     * Shares for this calendar, when working on shared calendars
     *
     * @var \AgenDAV\Data\Share[]
