@@ -318,6 +318,7 @@ BODY;
             '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set',
             '{http://apple.com/ns/ical/}calendar-color',
             '{http://apple.com/ns/ical/}calendar-order',
+            '{http://calendarserver.org/ns/}invite',
         ],
             '/calendar-home',
             1
@@ -385,6 +386,7 @@ BODY;
             '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set',
             '{http://apple.com/ns/ical/}calendar-color',
             '{http://apple.com/ns/ical/}calendar-order',
+            '{http://calendarserver.org/ns/}invite',
         ],
             $fake_calendar_url,
             0
