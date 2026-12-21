@@ -50,7 +50,10 @@ class ColorTest extends TestCase
             'hex with alpha' => ['#ff6347ff', 'tomato'],
             'short hex with alpha' => ['#f008', 'red'],
             'invalid length' => ['#f00ff', '#f00ff'],
-            'nearest' => ['#03A9F4', 'deepskyblue'],
+            'nearest' => ['#03A9F5', 'deepskyblue'],
+            'former palette' => ['#795548', 'sienna'],
+            'former palette, lowercase' => ['#c8e6c9', 'lightgreen'],
+            'former palette with alpha' => ['#D7CCC8FF', 'lightgray'],
             'unknown' => ['transparent', 'transparent'],
         ];
     }

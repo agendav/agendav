@@ -261,13 +261,19 @@ return [
     // Logout redirection. Optional
     'logout.redirection' => '',
 
-    // Calendar colors (hex codes)
-    // @deprecated Bare hex without '#' (e.g. '03A9F4') is still accepted but deprecated
+    // Calendar and event colors (hex codes). The defaults are CSS3 compliant colors,
+    // so the 'css3' option in calendar.event_color_format writes them
+    // without any change.
+    // @deprecated Bare hex without '#' (e.g. '00bfff') is still accepted but deprecated
     'calendar.colors' => [
-        '#03A9F4', '#3F51B5', '#F44336', '#E91E63', '#9C27B0', '#673AB7',
-        '#B3E5FC', '#C5CAE9', '#FFCDD2', '#F8BBD0', '#E1BEE7', '#D1C4E9',
-        '#4CAF50', '#FFC107', '#CDDC39', '#FF9800', '#795548', '#9E9E9E',
-        '#C8E6C9', '#FFF9C4', '#F0F4C3', '#FFE0B2', '#D7CCC8', '#F5F5F5',
+        // deepskyblue, royalblue, tomato, crimson, darkorchid, slateblue
+        '#00bfff', '#4169e1', '#ff6347', '#dc143c', '#9932cc', '#6a5acd',
+        // lightblue, lightsteelblue, mistyrose, pink, thistle, lavender
+        '#add8e6', '#b0c4de', '#ffe4e1', '#ffc0cb', '#d8bfd8', '#e6e6fa',
+        // mediumseagreen, gold, yellowgreen, darkorange, sienna, darkgray
+        '#3cb371', '#ffd700', '#9acd32', '#ff8c00', '#a0522d', '#a9a9a9',
+        // lightgreen, lemonchiffon, lightgoldenrodyellow, moccasin, lightgray, whitesmoke
+        '#90ee90', '#fffacd', '#fafad2', '#ffe4b5', '#d3d3d3', '#f5f5f5',
     ],
 
     // Format used to write event colors (COLOR property): 'hex' (#rrggbb) or

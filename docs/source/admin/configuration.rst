@@ -425,11 +425,11 @@ Reference
 
 .. confval:: calendar.colors
 
-   List of colors offered when creating or editing a calendar, as hex codes.
-   The first color is the default for new calendars. The list replaces the
-   default palette. Example::
+   List of colors offered when creating or editing a calendar or an event,
+   as hex codes. The first color is the default for new calendars. The list
+   replaces the default palette. Example::
 
-    'calendar.colors' => ['#03A9F4', '#4CAF50', '#F44336', '#FFC107'],
+    'calendar.colors' => ['#00bfff', '#3cb371', '#ff6347', '#ffd700'],
 
 .. confval:: autologin.username
 
