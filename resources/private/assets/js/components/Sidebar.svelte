@@ -12,6 +12,8 @@
 	/** @type {{ config: object, preferences: object, oncreateevent: function, oncreatecalendar: function, onsubscribe: function, onmodify: function(object) }} */
 	let { config, preferences, oncreateevent, oncreatecalendar, onsubscribe, onmodify } = $props();
 
+	// Read once, config does not change while the page is open
+	// svelte-ignore state_referenced_locally
 	const readOnly = config.calendar_read_only === true;
 
 	let own = $derived(calendarList.calendars.filter((calendar) => calendar.is_shared !== true && calendar.is_subscribed !== true));
@@ -40,9 +42,10 @@
 {#snippet entry(calendar)}
 	<li
 		data-calendar-url={calendar.url}
-		class="available_calendar"
-		class:default_calendar={calendar.calendar === preferences.default_calendar}
-		class:hidden_calendar={isHidden(calendar.calendar)}
+		class={['available_calendar', {
+			default_calendar: calendar.calendar === preferences.default_calendar,
+			hidden_calendar: isHidden(calendar.calendar),
+		}]}
 	>
 		<button
 			type="button"

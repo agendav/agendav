@@ -124,8 +124,7 @@
 
 {#if event !== null}
 	<div
-		class="quick-create"
-		class:positioned
+		class={['quick-create', { positioned }]}
 		style:top="{top}px"
 		style:left="{left}px"
 		bind:this={popup}

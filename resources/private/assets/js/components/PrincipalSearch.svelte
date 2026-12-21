@@ -111,7 +111,7 @@
 		<ul id="principal-search-results" role="listbox">
 			{#each results as principal, index}
 				<li role="option" aria-selected={index === active}>
-					<button type="button" class:active={index === active} onclick={() => choose(principal)}>
+					<button type="button" class={{ active: index === active }} onclick={() => choose(principal)}>
 						{principal.displayname}
 						{#if principal.email}<em>&lt;{principal.email}&gt;</em>{/if}
 					</button>

@@ -22,6 +22,8 @@
 	*/
 	let { type, value = $bindable(''), format, id = undefined, label = undefined, required = false, min = '', onchange = undefined } = $props();
 
+	// Read once, type and format do not change while the field is shown
+	// svelte-ignore state_referenced_locally
 	const isDate = type === 'date';
 	const toText = (iso) => (isDate ? formatDateField(iso, format) : formatTimeField(iso, format));
 	const toIso = (text) => (isDate ? parseDateField(text, format) : parseTimeField(text));
@@ -93,6 +95,7 @@
 		onchange?.();
 	}
 
+	// svelte-ignore state_referenced_locally
 	const placeholder = isDate ? datePattern(format) : String(format) === '12' ? 'h:mm AM' : 'hh:mm';
 </script>
 

@@ -69,8 +69,7 @@
 			{#each colors as color}
 				<button
 					type="button"
-					class="swatch"
-					class:selected={color.toLowerCase() === (value ?? '').toLowerCase()}
+					class={['swatch', { selected: color.toLowerCase() === (value ?? '').toLowerCase() }]}
 					style:background-color={color}
 					aria-label={color}
 					onclick={() => choose(color)}

@@ -27,9 +27,11 @@
 	const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 	// Form state of the original rule (read once when the dialog opens)
+	// svelte-ignore state_referenced_locally
 	const initial = original ? parseRule(original, { allDay, startTime, timeZone }) : { ...emptyRule(), reproducible: true };
 	let rule = $state(initial);
 	// Rules the form can not show can be kept as they are
+	// svelte-ignore state_referenced_locally
 	const canKeep = original !== '' && !initial.reproducible;
 	let frequency = $state(canKeep ? 'keep-original' : initial.frequency);
 
@@ -157,8 +159,7 @@
 		align-items: start;
 	}
 
-	.ends select,
-	.ends input {
+	.ends select {
 		width: auto;
 	}
 
