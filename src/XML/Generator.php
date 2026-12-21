@@ -41,7 +41,7 @@ class Generator
         'DAV:' => 'd',
         'urn:ietf:params:xml:ns:caldav' => 'C',
         'http://apple.com/ns/ical/' => 'A',
-		'http://calendarserver.org/ns/' => 'CS'
+        'http://calendarserver.org/ns/' => 'CS'
     ];
 
     /**
@@ -334,11 +334,11 @@ class Generator
         $writer->startElement('{http://calendarserver.org/ns/}set');
 
         $writer->write([ '{DAV:}href' => $mailto ]);
-		if ($readwrite) {
-        	$writer->write([ 'name' => '{http://calendarserver.org/ns/}read-write' ]);
-		} else {
-        	$writer->write([ 'name' => '{http://calendarserver.org/ns/}read' ]);
-		}
+        if ($readwrite) {
+            $writer->write([ 'name' => '{http://calendarserver.org/ns/}read-write' ]);
+        } else {
+            $writer->write([ 'name' => '{http://calendarserver.org/ns/}read' ]);
+        }
 
         $writer->endElement(); // CS:set
     }

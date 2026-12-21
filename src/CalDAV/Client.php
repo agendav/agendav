@@ -476,9 +476,9 @@ class Client
     */
     public function shareWebDAV(Calendar $calendar, SharesDiff $shares_diff)
     {
-		if (count($shares_diff->getKeptShares()) === 0 && count($shares_diff->getMarkedForRemoval()) === 0) {
-			return;
-		}
+        if (count($shares_diff->getKeptShares()) === 0 && count($shares_diff->getMarkedForRemoval()) === 0) {
+            return;
+        }
 
         $url = $calendar->getUrl();
         $this->http_client->setContentTypeXML();
