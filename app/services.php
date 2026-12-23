@@ -316,8 +316,11 @@ return [
 
     // Guzzle HTTP client
     'guzzle' => function (ContainerInterface $c) {
-        $stack = \GuzzleHttp\HandlerStack::create();
+        // Optional handler to simulate network requests
+        $handler = $c->has('http.handler') ? $c->get('http.handler') : null;
+        $stack = \GuzzleHttp\HandlerStack::create($handler);
 
+        // Debug http requests in monolog
         if ($c->has('http.debug') && $c->get('http.debug') === true) {
             $stack->push(\GuzzleHttp\Middleware::log(
                 $c->get('monolog.http'),
