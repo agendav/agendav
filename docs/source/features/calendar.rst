@@ -71,8 +71,9 @@ Open the **Repeat** tab in the editor to repeat an event:
 repetitions. A change to only one repetition becomes an exception of the
 series. Editing all repetitions removes such exceptions again.
 
-**Deleting** a repetition asks whether to remove only this one or the whole
-series. Deleting the first repetition deletes the whole series.
+**Deleting** a repetition asks whether to remove only this one, this and all
+following ones, or the whole series. Earlier repetitions and their exceptions
+are kept when you delete this and the following ones.
 
 Some repeat rules created by other calendar apps cannot be edited in AgenDAV.
 The editor then shows the rule as text and keeps it unchanged

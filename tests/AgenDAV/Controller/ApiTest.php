@@ -507,6 +507,58 @@ class ApiTest extends TestCase
         $this->assertSame(['result' => 'SUCCESS', 'message' => '', 'data' => ['etag' => '"e2"']], $this->decode($response));
     }
 
+    public function testEventDeleteFollowingEndsSeries()
+    {
+        $uploaded = null;
+        $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
+        $client->method('getCalendarByUrl')->willReturn($this->makeWritableCalendar('/cal/'));
+        $client->method('fetchObjectByUid')->willReturn($this->makeEventObject('/cal/', 'FREQ=DAILY'));
+        $client->expects($this->never())->method('deleteCalendarObject');
+        $client->expects($this->once())->method('uploadCalendarObject')->willReturnCallback(
+            function ($object) use (&$uploaded) {
+                $uploaded = $object;
+                return new \GuzzleHttp\Psr7\Response(204, ['ETag' => '"e2"']);
+            }
+        );
+
+        $response = (new Event\Delete($this->makeContainer($client)))->__invoke(
+            $this->makeRequest('POST', $this->deleteFollowingInput('20261125T100000Z')),
+            $this->makeResponse()
+        );
+
+        $this->assertSame(['result' => 'SUCCESS', 'message' => '', 'data' => ['etag' => '"e2"']], $this->decode($response));
+        $this->assertSame('FREQ=DAILY;UNTIL=20261125T095959Z', $uploaded->getEvent()->getRepeatRule());
+    }
+
+    public function testEventDeleteFollowingFromFirstInstanceDeletesObject()
+    {
+        $client = $this->makeEventClient(['/cal/' => $this->makeWritableCalendar('/cal/')]);
+        $client->method('fetchObjectByUid')->willReturn($this->makeEventObject('/cal/', 'FREQ=DAILY'));
+        $client->expects($this->once())->method('deleteCalendarObject');
+        $client->expects($this->never())->method('uploadCalendarObject');
+
+        $response = (new Event\Delete($this->makeContainer($client)))->__invoke(
+            $this->makeRequest('POST', $this->deleteFollowingInput('20261123T100000Z')),
+            $this->makeResponse()
+        );
+
+        $this->assertSame(['result' => 'SUCCESS', 'message' => '', 'data' => []], $this->decode($response));
+    }
+
+    public function testEventDeleteFollowingNeedsRecurrenceId()
+    {
+        $client = $this->makeEventClient(['/cal/' => $this->makeWritableCalendar('/cal/')]);
+        $client->expects($this->never())->method('deleteCalendarObject');
+        $client->expects($this->never())->method('uploadCalendarObject');
+
+        $response = (new Event\Delete($this->makeContainer($client)))->__invoke(
+            $this->makeRequest('POST', $this->deleteFollowingInput('')),
+            $this->makeResponse()
+        );
+
+        $this->assertSame(400, $response->getStatusCode());
+    }
+
     public function testEventDefinitionReturnsSingleEventObject()
     {
         $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
@@ -1154,6 +1206,18 @@ class ApiTest extends TestCase
         $object = new \AgenDAV\CalDAV\Resource\CalendarObject($calendarUrl . 'uid1.ics', $event);
         $object->setEtag('"e1"');
         return $object;
+    }
+
+    private function deleteFollowingInput(string $recurrenceId): array
+    {
+        return [
+            'calendar' => '/cal/',
+            'uid' => 'uid1',
+            'href' => '/cal/uid1.ics',
+            'etag' => '"e1"',
+            'recurrence_id' => $recurrenceId,
+            'following' => true,
+        ];
     }
 
     private function modifyInput(string $originalCalendar, string $calendar): array

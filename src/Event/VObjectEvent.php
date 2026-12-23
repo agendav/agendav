@@ -29,6 +29,8 @@ use AgenDAV\Exception\NotFound;
 use Sabre\VObject\Component\VCalendar;
 use Sabre\VObject\Component\VEvent;
 use Sabre\VObject\DateTimeParser;
+use Sabre\VObject\Recur\EventIterator;
+use Sabre\VObject\Recur\NoInstancesException;
 
 /**
  * VObject implementation of Events
@@ -358,6 +360,36 @@ class VObjectEvent implements Event
     }
 
     /**
+    * Ends the series before the given repetition: removes this repetition
+    * and all following ones
+    *
+    * @param \AgenDAV\Event\RecurrenceId $recurrence_id
+    * @return bool false if no repetition is left, the whole event should be
+    *              deleted then
+    * @throws \LogicException if this event is not recurrent
+    */
+    public function removeInstancesFrom(RecurrenceId $recurrence_id): bool
+    {
+        if (!$this->isRecurrent()) {
+            throw new \LogicException('Tried to remove instances from a non recurrent event');
+        }
+
+        $base = $this->vcalendar->getBaseComponent('VEVENT');
+        $from = $recurrence_id->getDateTime();
+
+        if ($from <= $base->DTSTART->getDateTime()) {
+            return false;
+        }
+
+        VObjectHelper::endRepeatRuleBefore($base, $from);
+        VObjectHelper::removeDatesFrom($base, $from);
+        VObjectHelper::removeExceptionsFrom($this->vcalendar, $from);
+        $this->updateRecurrentStatus();
+
+        return $this->hasInstances();
+    }
+
+    /**
     * Gets the base EventInstance for this event if $recurrence_id is null,
     * or the EventInstance for the recurrence exception identified by
     * $recurrence_id.
@@ -543,6 +575,21 @@ class VObjectEvent implements Event
         return $vevent;
     }
 
+
+    /**
+    * Checks if the repeat rule still results in any repetition, all of them
+    * may be removed (EXDATE)
+    */
+    private function hasInstances(): bool
+    {
+        try {
+            new EventIterator($this->vcalendar, $this->uid);
+        } catch (NoInstancesException $exception) {
+            return false;
+        }
+
+        return true;
+    }
 
     /**
     * Checks if current event is recurrent. In case it is, sets required properties

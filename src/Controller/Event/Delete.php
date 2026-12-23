@@ -23,6 +23,7 @@ namespace AgenDAV\Controller\Event;
 
 use AgenDAV\Controller\JSONController;
 use AgenDAV\CalDAV\Resource\CalendarObject;
+use AgenDAV\Event;
 use AgenDAV\Event\RecurrenceId;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -33,7 +34,8 @@ class Delete extends JSONController
     protected function validateInput(ParameterBag $input)
     {
         return $this->hasStrings($input, ['calendar', 'uid', 'href', 'etag'])
-            && $this->isOptionalRecurrenceId($input->get('recurrence_id'));
+            && $this->isOptionalRecurrenceId($input->get('recurrence_id'))
+            && $this->isValidFollowing($input);
     }
 
     protected function execute(
@@ -52,11 +54,29 @@ class Delete extends JSONController
         $object = $this->client->fetchObjectByUid($calendar, $uid);
         $object->setEtag($input->get('etag'));
 
+        if ($this->parseBool($input->get('following')) === true) {
+            return $this->removeInstancesFrom($object, $input->get('recurrence_id'), $response);
+        }
+
         if (!empty($input->get('recurrence_id'))) {
             return $this->removeInstance($object, $input->get('recurrence_id'), $response);
         }
 
         return $this->removeObject($object, $response);
+    }
+
+    /**
+    * "following" needs a repetition to start from. Without this check a
+    * missing recurrence_id would delete the whole series
+    */
+    protected function isValidFollowing(ParameterBag $input): bool
+    {
+        if (!$this->hasOptionalBools($input, ['following'])) {
+            return false;
+        }
+
+        return $this->parseBool($input->get('following')) !== true
+            || $this->hasStrings($input, ['recurrence_id']);
     }
 
     protected function removeObject(CalendarObject $object, ResponseInterface $response): ResponseInterface
@@ -74,6 +94,30 @@ class Delete extends JSONController
 
         $event = $object->getEvent();
         $event->removeInstance($recurrence_id);
+
+        return $this->saveEvent($object, $event, $response);
+    }
+
+    protected function removeInstancesFrom(
+        CalendarObject $object,
+        string $recurrence_id_string,
+        ResponseInterface $response
+    ): ResponseInterface {
+        $recurrence_id = RecurrenceId::buildFromString($recurrence_id_string);
+
+        $event = $object->getEvent();
+        if (!$event->removeInstancesFrom($recurrence_id)) {
+            return $this->removeObject($object, $response);
+        }
+
+        return $this->saveEvent($object, $event, $response);
+    }
+
+    protected function saveEvent(
+        CalendarObject $object,
+        Event $event,
+        ResponseInterface $response
+    ): ResponseInterface {
         $object->setEvent($event);
 
         $caldavResponse = $this->client->uploadCalendarObject($object);

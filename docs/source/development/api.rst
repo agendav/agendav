@@ -499,9 +499,14 @@ Response: envelope, ``data`` is ``{"etag": "…"}``.
    * - ``recurrence_id``
      - no
      - Delete only this instance
+   * - ``following``
+     - no
+     - Boolean, needs ``recurrence_id``. ``true`` deletes this instance and all following
+       ones
 
-Response: envelope, ``data`` is ``{}``, or ``{"etag": "…"}`` when a single instance was
-removed.
+Response: envelope, ``data`` is ``{"etag": "…"}`` when instances remain, or ``{}`` when the
+whole event was deleted. This is also the case for ``following`` if no earlier instance is
+left.
 
 Preferences
 -----------

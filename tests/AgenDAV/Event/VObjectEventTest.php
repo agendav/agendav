@@ -447,6 +447,106 @@ class VObjectEventTest extends TestCase
         $event->removeInstance($recurrence_id);
     }
 
+    /**
+    * @dataProvider provideRemoveInstancesFrom
+    */
+    public function testRemoveInstancesFrom(string $dtstart, string $rrule, string $from, string $expected, int $count)
+    {
+        $event = $this->readSeries([$dtstart, 'RRULE:' . $rrule]);
+
+        $this->assertTrue($event->removeInstancesFrom(RecurrenceId::buildFromString($from)));
+
+        $this->assertSame($expected, $event->getRepeatRule());
+        $this->assertCount($count, $this->expandAll($event));
+    }
+
+    public static function provideRemoveInstancesFrom(): array
+    {
+        return [
+            'endless' => [
+                'DTSTART:20261201T100000Z', 'FREQ=DAILY',
+                '20261204T100000Z', 'FREQ=DAILY;UNTIL=20261204T095959Z', 3,
+            ],
+            'COUNT is replaced' => [
+                'DTSTART:20261201T100000Z', 'FREQ=DAILY;COUNT=10',
+                '20261204T100000Z', 'FREQ=DAILY;UNTIL=20261204T095959Z', 3,
+            ],
+            'UNTIL is replaced, other parts are kept' => [
+                'DTSTART:20261201T100000Z', 'FREQ=WEEKLY;UNTIL=20270201T100000Z;BYDAY=TU,TH',
+                '20261210T100000Z', 'FREQ=WEEKLY;UNTIL=20261210T095959Z;BYDAY=TU,TH', 3,
+            ],
+            'all-day' => [
+                'DTSTART;VALUE=DATE:20261201', 'FREQ=DAILY',
+                '20261204', 'FREQ=DAILY;UNTIL=20261203', 3,
+            ],
+            'time zone, after change to summer time' => [
+                'DTSTART;TZID=Europe/Berlin:20270327T100000', 'FREQ=DAILY',
+                '20270329T080000Z', 'FREQ=DAILY;UNTIL=20270329T075959Z', 2,
+            ],
+            'floating' => [
+                'DTSTART:20261201T100000', 'FREQ=DAILY',
+                '20261204T100000Z', 'FREQ=DAILY;UNTIL=20261204T095959', 3,
+            ],
+        ];
+    }
+
+    public function testRemoveInstancesFromKeepsEarlierExceptions()
+    {
+        $event = $this->readSeries(
+            [
+                'DTSTART:20261201T100000Z',
+                'RRULE:FREQ=DAILY',
+                'EXDATE:20261202T100000Z,20261206T100000Z',
+                'EXDATE:20261207T100000Z',
+            ],
+            [
+                ['RECURRENCE-ID:20261203T100000Z', 'DTSTART:20261203T150000Z'],
+                // Moved before the split, but belongs to a later repetition
+                ['RECURRENCE-ID:20261205T100000Z', 'DTSTART:20261202T150000Z'],
+            ]
+        );
+
+        $this->assertTrue($event->removeInstancesFrom(RecurrenceId::buildFromString('20261205T100000Z')));
+
+        $starts = array_map(
+            fn ($instance) => $instance->getStart()->format('Y-m-d H:i'),
+            $this->expandAll($event)
+        );
+        $this->assertSame(['2026-12-01 10:00', '2026-12-03 15:00', '2026-12-04 10:00'], $starts);
+
+        $this->assertTrue($event->isException(RecurrenceId::buildFromString('20261203T100000Z')));
+        $this->assertFalse($event->isException(RecurrenceId::buildFromString('20261205T100000Z')));
+        $this->assertTrue($event->isRemovedInstance(RecurrenceId::buildFromString('20261202T100000Z')));
+        $this->assertStringNotContainsString('20261206', $event->render());
+        $this->assertStringNotContainsString('20261207', $event->render());
+    }
+
+    public function testRemoveInstancesFromFirstInstance()
+    {
+        $event = $this->readSeries(['DTSTART;TZID=Europe/Berlin:20261201T100000', 'RRULE:FREQ=DAILY']);
+
+        $this->assertFalse($event->removeInstancesFrom(RecurrenceId::buildFromString('20261201T090000Z')));
+    }
+
+    public function testRemoveInstancesFromWhenEarlierInstancesAreRemoved()
+    {
+        $event = $this->readSeries([
+            'DTSTART:20261201T100000Z',
+            'RRULE:FREQ=DAILY',
+            'EXDATE:20261201T100000Z,20261202T100000Z',
+        ]);
+
+        $this->assertFalse($event->removeInstancesFrom(RecurrenceId::buildFromString('20261203T100000Z')));
+    }
+
+    public function testRemoveInstancesFromNonRecurrentEvent()
+    {
+        $this->expectException(\LogicException::class);
+        $event = new VObjectEvent($this->vcalendar);
+
+        $event->removeInstancesFrom(RecurrenceId::buildFromString('20261203T100000Z'));
+    }
+
     public function testGetEventInstanceEmpty()
     {
         unset($this->vcalendar->VEVENT);
@@ -611,6 +711,27 @@ class VObjectEventTest extends TestCase
 
     }
 
+
+    /**
+    * @param string[] $base Lines of the base VEVENT
+    * @param string[][] $exceptions Lines of every exception VEVENT
+    */
+    protected function readSeries(array $base, array $exceptions = []): VObjectEvent
+    {
+        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0'];
+        foreach ([$base, ...$exceptions] as $vevent) {
+            array_push($lines, 'BEGIN:VEVENT', 'UID:123456', ...$vevent);
+            $lines[] = 'END:VEVENT';
+        }
+        $lines[] = 'END:VCALENDAR';
+
+        return new VObjectEvent(\Sabre\VObject\Reader::read(implode(PHP_EOL, $lines)));
+    }
+
+    protected function expandAll(VObjectEvent $event): array
+    {
+        return $event->expand(new \DateTimeImmutable('2026-11-01'), new \DateTimeImmutable('2027-12-31'));
+    }
 
     protected function generateRecurrentEvent()
     {

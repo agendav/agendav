@@ -127,6 +127,7 @@ $translations = [
     'labels.no' => 'Nein',
 
     'labels.delete_only_this_repetition' => 'Nur diesen Termin löschen',
+    'labels.delete_this_and_following' => 'Diesen und folgende löschen',
     'labels.delete_all_repetitions' => 'Alle Wiederholungen löschen',
 
     'labels.edit_only_this_repetition' => 'Nur diesen Termin ändern',
@@ -226,7 +227,7 @@ $translations = [
     'messages.info_confirmcaldelete' => 'Sind Sie sich sicher, dass Sie den folgenden Kalender löschen möchten?',
     'messages.info_edit_recurrent_event' => 'Dieser Termin gehört zu einer Terminserie. Wollen Sie nur diesen Termin oder alle Termine der Serie editieren?',
     'messages.info_base_event_with_exceptions_modification' => 'Diese Terminserie hat eine oder mehrere Ausnahmen in ihrer Wiederholung gesetzt. Wenn Sie "Alle Wiederholungen ändern" benutzen, werden die Ausnahmen gelöscht.',
-    'messages.info_delete_recurrent_event' => 'Dieser Termin gehört zu einer Terminserie. Wollen Sie nur diesen Termin oder alle Termine der Serie löschen?',
+    'messages.info_delete_recurrent_event' => 'Dieser Termin wiederholt sich. Welche Wiederholungen möchtest du löschen?',
     'messages.info_delete_recurrent_event_first_instance' => 'Dieser Termin gehört zu einer Terminserie und ist der erste Termin dieser Serie. Löschen dieses Termins führt zur Löschung aller Termine dieser Serie. Sind Sie sicher?',
     'messages.info_permanentremoval' => 'Ihre Informationen werden unwiderruflich gelöscht',
     'messages.info_sharedby' => 'Sie haben Zugriff auf diesen Kalender, da %user ihn mit Ihnen teilt',

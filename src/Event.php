@@ -150,4 +150,15 @@ interface Event
     * @throws \AgenDAV\Exception\NotFound if the instance was already removed
     */
     public function removeInstance(RecurrenceId $recurrence_id);
+
+    /**
+    * Ends the series before the given repetition: removes this repetition
+    * and all following ones
+    *
+    * @param \AgenDAV\Event\RecurrenceId $recurrence_id
+    * @return bool false if no repetition is left, the whole event should be
+    *              deleted then
+    * @throws \LogicException if this event is not recurrent
+    */
+    public function removeInstancesFrom(RecurrenceId $recurrence_id): bool;
 }
