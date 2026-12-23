@@ -6,6 +6,11 @@ Great to have you here. Here are a few ways you can help make this project bette
 
 ## Issues
 
+### Security Issues
+
+Do not report vulnerabilities in public issues,
+see the [security policy](./SECURITY.md) how to submit a finding.
+
 ### Bugs
 
 When reporting a bug make sure you specify the following data:
