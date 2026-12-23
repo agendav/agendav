@@ -117,6 +117,17 @@ test('eventPayload', () => {
   const sent = eventPayload(repetition, 'RRULE:FREQ=WEEKLY', TZ);
   assert.equal(sent.recurrence_id, '20261125T130000Z');
   assert.equal('rrule' in sent, false);
+  assert.equal('following' in sent, false);
+});
+
+test('this and following repetitions: a new series, calendar and repeat rule can be changed', () => {
+  const form = prepareEvent({ id: 'r', uid: 'r', calendar: '/c/', etag: '"e"', rrule: 'FREQ=WEEKLY', recurrence_id: '20261125T130000Z', following: true, start: '2026-11-25T14:00:00+01:00' }, CONTEXT);
+  assert.equal(form.fixedCalendar, false);
+  assert.equal(form.fixedRule, false);
+  const sent = eventPayload(form, 'RRULE:FREQ=DAILY', TZ);
+  assert.equal(sent.recurrence_id, '20261125T130000Z');
+  assert.equal(sent.following, true);
+  assert.equal(sent.rrule, 'RRULE:FREQ=DAILY');
 });
 
 test('duplicateEvent: a new event without identity and repeat rule', () => {

@@ -65,20 +65,6 @@ class Delete extends JSONController
         return $this->removeObject($object, $response);
     }
 
-    /**
-    * "following" needs a repetition to start from. Without this check a
-    * missing recurrence_id would delete the whole series
-    */
-    protected function isValidFollowing(ParameterBag $input): bool
-    {
-        if (!$this->hasOptionalBools($input, ['following'])) {
-            return false;
-        }
-
-        return $this->parseBool($input->get('following')) !== true
-            || $this->hasStrings($input, ['recurrence_id']);
-    }
-
     protected function removeObject(CalendarObject $object, ResponseInterface $response): ResponseInterface
     {
         $this->client->deleteCalendarObject($object);

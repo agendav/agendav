@@ -547,6 +547,72 @@ class VObjectEventTest extends TestCase
         $event->removeInstancesFrom(RecurrenceId::buildFromString('20261203T100000Z'));
     }
 
+    /**
+    * @dataProvider provideCreateFollowingEvent
+    */
+    public function testCreateFollowingEvent(array $lines, string $from, string $rrule, array $expected)
+    {
+        $event = $this->readSeries($lines);
+        $before = $event->render();
+
+        $following = $event->createFollowingEvent(RecurrenceId::buildFromString($from), 'new-uid');
+
+        $this->assertSame('new-uid', $following->getUid());
+        $this->assertSame($rrule, $following->getRepeatRule());
+        foreach ($expected as $line) {
+            $this->assertStringContainsString($line . "\r\n", $following->render());
+        }
+        $this->assertSame($before, $event->render(), 'The original event is changed');
+    }
+
+    public static function provideCreateFollowingEvent(): array
+    {
+        return [
+            'COUNT is reduced, also by removed repetitions' => [
+                ['DTSTART:20261201T100000Z', 'DTEND:20261201T110000Z', 'RRULE:FREQ=DAILY;COUNT=10', 'EXDATE:20261202T100000Z', 'X-TEST:kept'],
+                '20261204T100000Z', 'FREQ=DAILY;COUNT=7',
+                ['DTSTART:20261204T100000Z', 'DTEND:20261204T110000Z', 'X-TEST:kept'],
+            ],
+            'UNTIL is kept' => [
+                ['DTSTART:20261201T100000Z', 'DURATION:PT1H', 'RRULE:FREQ=DAILY;UNTIL=20261220T100000Z'],
+                '20261204T100000Z', 'FREQ=DAILY;UNTIL=20261220T100000Z',
+                ['DTSTART:20261204T100000Z', 'DURATION:PT1H'],
+            ],
+            'all-day' => [
+                ['DTSTART;VALUE=DATE:20261201', 'DTEND;VALUE=DATE:20261203', 'RRULE:FREQ=WEEKLY;COUNT=3'],
+                '20261208', 'FREQ=WEEKLY;COUNT=2',
+                ['DTSTART;VALUE=DATE:20261208', 'DTEND;VALUE=DATE:20261210'],
+            ],
+            'time zone, after change to summer time' => [
+                ['DTSTART;TZID=Europe/Berlin:20270327T100000', 'DTEND;TZID=Europe/Berlin:20270327T110000', 'RRULE:FREQ=DAILY;COUNT=5'],
+                '20270329T080000Z', 'FREQ=DAILY;COUNT=3',
+                ['DTSTART;TZID=Europe/Berlin:20270329T100000', 'DTEND;TZID=Europe/Berlin:20270329T110000'],
+            ],
+            'floating' => [
+                ['DTSTART:20261201T100000', 'DTEND:20261201T110000', 'RRULE:FREQ=DAILY'],
+                '20261204T100000Z', 'FREQ=DAILY',
+                ['DTSTART:20261204T100000', 'DTEND:20261204T110000'],
+            ],
+        ];
+    }
+
+    public function testCreateFollowingEventKeepsOnlyLaterRemovedInstances()
+    {
+        $event = $this->readSeries(
+            ['DTSTART:20261201T100000Z', 'RRULE:FREQ=DAILY;COUNT=7', 'EXDATE:20261202T100000Z,20261206T100000Z'],
+            [['RECURRENCE-ID:20261205T100000Z', 'DTSTART:20261205T150000Z']]
+        );
+
+        $following = $event->createFollowingEvent(RecurrenceId::buildFromString('20261204T100000Z'), 'new-uid');
+
+        $starts = array_map(
+            fn ($instance) => $instance->getStart()->format('Y-m-d H:i'),
+            $this->expandAll($following)
+        );
+        $this->assertSame(['2026-12-04 10:00', '2026-12-05 10:00', '2026-12-07 10:00'], $starts);
+        $this->assertStringNotContainsString('20261202', $following->render());
+    }
+
     public function testGetEventInstanceEmpty()
     {
         unset($this->vcalendar->VEVENT);

@@ -161,4 +161,17 @@ interface Event
     * @throws \LogicException if this event is not recurrent
     */
     public function removeInstancesFrom(RecurrenceId $recurrence_id): bool;
+
+    /**
+    * Creates a new event with the given repetition and all following ones.
+    * This event is not changed, see removeInstancesFrom() to end it there.
+    *
+    * Changed repetitions (exceptions) are not part of the new event, removed
+    * ones stay removed. COUNT is reduced to the remaining repetitions.
+    *
+    * @param \AgenDAV\Event\RecurrenceId $recurrence_id First repetition
+    * @param string $uid UID of the new event
+    * @throws \LogicException if this event is not recurrent
+    */
+    public function createFollowingEvent(RecurrenceId $recurrence_id, string $uid): Event;
 }

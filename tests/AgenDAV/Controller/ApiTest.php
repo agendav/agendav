@@ -578,6 +578,116 @@ class ApiTest extends TestCase
         $this->assertFalse($body['allDay']);
     }
 
+    public function testEventDefinitionOfFollowingInstances()
+    {
+        $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
+        $client->method('fetchObjectByUid')->willReturn($this->makeEventObject('/cal/', 'FREQ=DAILY;COUNT=5'));
+
+        $response = (new Event\Definition($this->makeContainer($client)))->__invoke(
+            $this->makeRequest('GET', [
+                'calendar' => '/cal/',
+                'uid' => 'uid1',
+                'timezone' => 'Europe/Berlin',
+                'recurrence_id' => '20261125T100000Z',
+            ]),
+            $this->makeResponse()
+        );
+
+        $body = $this->decode($response);
+        $this->assertSame('uid1', $body['uid']);
+        $this->assertSame('"e1"', $body['etag']);
+        $this->assertSame('2026-11-25T11:00:00+01:00', $body['start']);
+        $this->assertSame('FREQ=DAILY;COUNT=3', $body['rrule']);
+    }
+
+    public function testEventModifyFollowingSplitsSeries()
+    {
+        $requests = [];
+        $client = $this->makeSplitClient($requests);
+
+        $response = (new Event\Save($this->makeContainer($client)))->__invoke(
+            $this->makeRequest('POST', $this->modifyFollowingInput('20261125T100000Z')),
+            $this->makeResponse()
+        );
+
+        $this->assertSame(['result' => 'SUCCESS', 'message' => '', 'data' => ['calendars' => ['/old/', '/new/']]], $this->decode($response));
+        $this->assertSame(['PUT', 'PUT'], array_column($requests, 0));
+
+        [, $created, $createdEtag] = $requests[0];
+        $instance = $created->getEvent()->getEventInstance();
+        $this->assertStringStartsWith('/new/', $created->getUrl());
+        $this->assertNull($createdEtag);
+        $this->assertNotSame('uid1', $created->getEvent()->getUid());
+        $this->assertSame('Renamed', $instance->getSummary());
+        $this->assertSame('2026-11-25 12:00', $instance->getStart()->format('Y-m-d H:i'));
+        $this->assertSame('FREQ=DAILY;COUNT=3', $instance->getRepeatRule());
+        $this->assertNull($instance->getRecurrenceId());
+
+        [, $ended, $endedEtag] = $requests[1];
+        $this->assertSame('/old/uid1.ics', $ended->getUrl());
+        $this->assertSame('"e1"', $endedEtag);
+        $this->assertSame('Meeting', $ended->getEvent()->getEventInstance()->getSummary());
+        $this->assertSame('FREQ=DAILY;UNTIL=20261125T095959Z', $ended->getEvent()->getRepeatRule());
+    }
+
+    public function testEventModifyFollowingFromFirstInstanceReplacesSeries()
+    {
+        $requests = [];
+        $client = $this->makeSplitClient($requests);
+
+        (new Event\Save($this->makeContainer($client)))->__invoke(
+            $this->makeRequest('POST', $this->modifyFollowingInput('20261123T100000Z')),
+            $this->makeResponse()
+        );
+
+        $this->assertSame(['PUT', 'DELETE'], array_column($requests, 0));
+        $this->assertSame('/old/uid1.ics', $requests[1][1]->getUrl());
+    }
+
+    public static function splitErrors(): array
+    {
+        return [
+            'series changed meanwhile: new event is removed' => [
+                new \AgenDAV\Exception\ElementModified('changed'), 412, ['PUT', 'PUT', 'DELETE'],
+            ],
+            'unclear state: new event is kept' => [
+                new \AgenDAV\Exception\ConnectionProblem('down'), 503, ['PUT', 'PUT'],
+            ],
+        ];
+    }
+
+    /**
+    * @dataProvider splitErrors
+    */
+    public function testEventModifyFollowingErrors(\Exception $exception, int $status, array $expected)
+    {
+        $requests = [];
+        $client = $this->makeSplitClient($requests, $exception);
+
+        $response = (new Event\Save($this->makeContainer($client)))->__invoke(
+            $this->makeRequest('POST', $this->modifyFollowingInput('20261125T100000Z')),
+            $this->makeResponse()
+        );
+
+        $this->assertSame($status, $response->getStatusCode());
+        $this->assertSame($expected, array_column($requests, 0));
+        if (isset($requests[2])) {
+            $this->assertSame($requests[0][1], $requests[2][1]);
+        }
+    }
+
+    public function testEventModifyFollowingNeedsRecurrenceId()
+    {
+        $requests = [];
+        $response = (new Event\Save($this->makeContainer($this->makeSplitClient($requests))))->__invoke(
+            $this->makeRequest('POST', $this->modifyFollowingInput('')),
+            $this->makeResponse()
+        );
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame([], $requests);
+    }
+
     public function testEventDefinitionRejectsFullUrl()
     {
         $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
@@ -1218,6 +1328,46 @@ class ApiTest extends TestCase
             'recurrence_id' => $recurrenceId,
             'following' => true,
         ];
+    }
+
+    private function modifyFollowingInput(string $recurrenceId): array
+    {
+        return [
+            'recurrence_id' => $recurrenceId,
+            'following' => true,
+            'rrule' => 'RRULE:FREQ=DAILY;COUNT=3',
+            'start' => '2026-11-25T12:00:00.000Z',
+            'end' => '2026-11-25T13:00:00.000Z',
+        ] + $this->modifyInput('/old/', '/new/');
+    }
+
+    /**
+    * Client with a daily series in /old/, collects all write requests as
+    * [method, object, etag]
+    *
+    * @param \Exception|null $seriesError Thrown when the existing series is saved
+    */
+    private function makeSplitClient(array &$requests, ?\Exception $seriesError = null): \AgenDAV\CalDAV\Client
+    {
+        $client = $this->createMock(\AgenDAV\CalDAV\Client::class);
+        $client->method('getCalendarByUrl')->willReturnCallback(fn ($url) => $this->makeWritableCalendar($url));
+        $client->method('fetchObjectByUid')->willReturn($this->makeEventObject('/old/', 'FREQ=DAILY;COUNT=5'));
+        $client->method('uploadCalendarObject')->willReturnCallback(
+            function ($object) use (&$requests, $seriesError) {
+                $requests[] = ['PUT', $object, $object->getEtag()];
+                if ($seriesError !== null && $object->getUrl() === '/old/uid1.ics') {
+                    throw $seriesError;
+                }
+                return new \GuzzleHttp\Psr7\Response(201);
+            }
+        );
+        $client->method('deleteCalendarObject')->willReturnCallback(
+            function ($object) use (&$requests) {
+                $requests[] = ['DELETE', $object, $object->getEtag()];
+                return new \GuzzleHttp\Psr7\Response(204);
+            }
+        );
+        return $client;
     }
 
     private function modifyInput(string $originalCalendar, string $calendar): array

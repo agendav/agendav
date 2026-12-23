@@ -382,11 +382,41 @@ class VObjectEvent implements Event
         }
 
         VObjectHelper::endRepeatRuleBefore($base, $from);
-        VObjectHelper::removeDatesFrom($base, $from);
+        VObjectHelper::filterDates($base, fn ($date) => $date < $from);
         VObjectHelper::removeExceptionsFrom($this->vcalendar, $from);
         $this->updateRecurrentStatus();
 
         return $this->hasInstances();
+    }
+
+    /**
+    * Creates a new event with the given repetition and all following ones.
+    * This event is not changed, see removeInstancesFrom() to end it there.
+    *
+    * Changed repetitions (exceptions) are not part of the new event, removed
+    * ones stay removed. COUNT is reduced to the remaining repetitions.
+    *
+    * @param \AgenDAV\Event\RecurrenceId $recurrence_id First repetition
+    * @param string $uid UID of the new event
+    * @throws \LogicException if this event is not recurrent
+    */
+    public function createFollowingEvent(RecurrenceId $recurrence_id, string $uid): Event
+    {
+        if (!$this->isRecurrent()) {
+            throw new \LogicException('Tried to split a non recurrent event');
+        }
+
+        $from = $recurrence_id->getDateTime();
+        $vcalendar = clone $this->vcalendar;
+        VObjectHelper::removeAllExceptions($vcalendar);
+
+        $base = $vcalendar->getBaseComponent('VEVENT');
+        $base->UID = $uid;
+        VObjectHelper::reduceCount($base, $from);
+        VObjectHelper::moveStart($base, $from);
+        VObjectHelper::filterDates($base, fn ($date) => $date >= $from);
+
+        return new self($vcalendar);
     }
 
     /**

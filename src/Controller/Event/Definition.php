@@ -23,7 +23,9 @@ namespace AgenDAV\Controller\Event;
 
 use AgenDAV\CalDAV\Resource\Calendar;
 use AgenDAV\CalDAV\Resource\CalendarObject;
+use AgenDAV\Event;
 use AgenDAV\Event\FullCalendarEvent;
+use AgenDAV\Event\RecurrenceId;
 use AgenDAV\Data\Transformer\FullCalendarEventTransformer;
 use AgenDAV\Data\Serializer\PlainSerializer;
 use League\Fractal\Resource\Item;
@@ -37,7 +39,8 @@ class Definition extends Listing
     {
         return $this->hasStrings($input, ['calendar', 'uid', 'timezone'])
             && $this->isServerPath($input->get('calendar'))
-            && $this->isTimezone($input->get('timezone'));
+            && $this->isTimezone($input->get('timezone'))
+            && $this->isOptionalRecurrenceId($input->get('recurrence_id'));
     }
 
     protected function execute(
@@ -54,7 +57,12 @@ class Definition extends Listing
         $execution_fetch_end = microtime(true);
 
         $execution_parse_start = microtime(true);
-        $fullcalendar_event = $this->buildFullCalendarEvent($calendar, $object);
+        $event = $object->getEvent();
+        if (!empty($input->get('recurrence_id'))) {
+            $recurrence_id = RecurrenceId::buildFromString($input->get('recurrence_id'));
+            $event = $event->createFollowingEvent($recurrence_id, $uid);
+        }
+        $fullcalendar_event = $this->buildFullCalendarEvent($calendar, $object, $event);
         $execution_parse_end = microtime(true);
 
         $this->addPerformanceHeaders(
@@ -65,10 +73,9 @@ class Definition extends Listing
         return $this->serializeEvent($fullcalendar_event, $timezone, $response);
     }
 
-    protected function buildFullCalendarEvent(Calendar $calendar, CalendarObject $object)
+    protected function buildFullCalendarEvent(Calendar $calendar, CalendarObject $object, Event $event)
     {
-        $master_event = $object->getEvent();
-        $base_instance = [$master_event->getEventInstance()];
+        $base_instance = [$event->getEventInstance()];
         $fullcalendar_events = FullCalendarEvent::generateFrom($object, $calendar, $base_instance);
         return current($fullcalendar_events);
     }

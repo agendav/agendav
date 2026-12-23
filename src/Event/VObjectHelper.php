@@ -24,6 +24,7 @@ namespace AgenDAV\Event;
 use Sabre\VObject\Component\VCalendar;
 use Sabre\VObject\Component\VEvent;
 use Sabre\VObject\Property\ICalendar\DateTime;
+use Sabre\VObject\Recur\RRuleIterator;
 use AgenDAV\Event\RecurrenceId;
 
 /**
@@ -175,15 +176,66 @@ class VObjectHelper
     }
 
     /**
-    * Removes additional (RDATE) and removed (EXDATE) dates of a VEVENT,
-    * beginning with the given date
+    * Reduces COUNT of the repeat rule (RRULE) of a VEVENT to the repetitions
+    * that are left from the given one on
     *
     * @param VEvent $vevent
-    * @param \DateTimeImmutable $from
+    * @param \DateTimeImmutable $from Repetition, in UTC
     *
     * @return void
     */
-    public static function removeDatesFrom(VEvent $vevent, \DateTimeImmutable $from)
+    public static function reduceCount(VEvent $vevent, \DateTimeImmutable $from)
+    {
+        $rule = $vevent->RRULE->getParts();
+        if (!isset($rule['COUNT'])) {
+            return;
+        }
+
+        $earlier = 0;
+        foreach (new RRuleIterator($rule, $vevent->DTSTART->getDateTime()) as $date) {
+            if ($date >= $from) {
+                break;
+            }
+            $earlier++;
+        }
+
+        $rule['COUNT'] = max(1, (int) $rule['COUNT'] - $earlier);
+        $vevent->RRULE->setParts($rule);
+    }
+
+    /**
+    * Moves the start of a VEVENT to the given repetition. Duration, time zone
+    * and type (all-day, floating) stay the same
+    *
+    * @param VEvent $vevent
+    * @param \DateTimeImmutable $from Repetition, in UTC
+    *
+    * @return void
+    */
+    public static function moveStart(VEvent $vevent, \DateTimeImmutable $from)
+    {
+        $start = $vevent->DTSTART->getDateTime();
+
+        if (isset($vevent->DTEND)) {
+            $end = $vevent->DTEND->getDateTime();
+            $duration = $end->getTimestamp() - $start->getTimestamp();
+            $new_end = $from->modify('+' . $duration . ' seconds')->setTimezone($end->getTimezone());
+            $vevent->DTEND->setDateTime($new_end, $vevent->DTEND->isFloating());
+        }
+
+        $new_start = $from->setTimezone($start->getTimezone());
+        $vevent->DTSTART->setDateTime($new_start, $vevent->DTSTART->isFloating());
+    }
+
+    /**
+    * Filters the additional (RDATE) and removed (EXDATE) dates of a VEVENT
+    *
+    * @param VEvent $vevent
+    * @param callable $keep Gets a \DateTimeImmutable, returns false to remove it
+    *
+    * @return void
+    */
+    public static function filterDates(VEvent $vevent, callable $keep)
     {
         foreach (['RDATE', 'EXDATE'] as $name) {
             foreach ($vevent->select($name) as $property) {
@@ -192,7 +244,7 @@ class VObjectHelper
                 }
 
                 $dates = $property->getDateTimes();
-                $remaining = array_values(array_filter($dates, fn ($date) => $date < $from));
+                $remaining = array_values(array_filter($dates, $keep));
 
                 if ($remaining === []) {
                     $vevent->remove($property);
