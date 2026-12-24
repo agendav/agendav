@@ -1,7 +1,8 @@
 <!--
 	Deletes an event, started by "Delete" in the event details popup.
 	Like the old code: a single event is deleted right away, for a recurring
-	event a dialog asks whether to delete only this repetition or all of them.
+	event a dialog asks whether to delete only this repetition, this and all
+	following ones, or all of them.
 	The calendar of the event is loaded again afterwards.
 -->
 <script>
@@ -21,7 +22,7 @@
 	export function remove(data) {
 		event = data;
 		if (!data.recurrent) {
-			send(false);
+			send('all');
 			return;
 		}
 		busy = null;
@@ -29,13 +30,16 @@
 	}
 
 	/**
-	* @param {boolean} onlyThis true deletes only this repetition
+	* @param {'this'|'following'|'all'} scope Repetitions to delete
 	*/
-	async function send(onlyThis) {
-		busy = onlyThis ? 'this' : 'all';
+	async function send(scope) {
+		busy = scope;
 		const data = { calendar: event.calendar, uid: event.uid, href: event.href, etag: event.etag };
-		if (onlyThis) {
+		if (scope !== 'all') {
 			data.recurrence_id = event.recurrence_id;
+		}
+		if (scope === 'following') {
+			data.following = true;
 		}
 		try {
 			await post('events/delete', data);
@@ -57,10 +61,13 @@
 	<p>{t('messages.info_delete_recurrent_event')}</p>
 
 	{#snippet footer()}
-		<button type="button" disabled={busy !== null} aria-busy={busy === 'this'} onclick={() => send(true)}>
+		<button type="button" disabled={busy !== null} aria-busy={busy === 'this'} onclick={() => send('this')}>
 			{t('labels.delete_only_this_repetition')}
 		</button>
-		<button type="button" disabled={busy !== null} aria-busy={busy === 'all'} onclick={() => send(false)}>
+		<button type="button" disabled={busy !== null} aria-busy={busy === 'following'} onclick={() => send('following')}>
+			{t('labels.delete_this_and_following')}
+		</button>
+		<button type="button" disabled={busy !== null} aria-busy={busy === 'all'} onclick={() => send('all')}>
 			{t('labels.delete_all_repetitions')}
 		</button>
 	{/snippet}

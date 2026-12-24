@@ -185,6 +185,42 @@ class Color
     ];
 
     /**
+     * Mapping list for the former default palette (material colors of
+     * version < 4.x) and the CSS3 name of its successor.
+     * If the conversion from hex to css3 color names is used, then
+     * the legacy list led to some unexpected colors like gray tones or
+     * duplicates names for several hex codes. To avoid this a new
+     * default color palette was introduced with better attributions
+     * and this mapping list resembles the same conversion choices.
+     */
+    private const LEGACY_PALETTE_MAPPING = [
+        '#03a9f4' => 'deepskyblue',
+        '#3f51b5' => 'royalblue', // nearest: darkslateblue
+        '#f44336' => 'tomato',
+        '#e91e63' => 'crimson',
+        '#9c27b0' => 'darkorchid',
+        '#673ab7' => 'slateblue',
+        '#b3e5fc' => 'lightblue', // nearest: paleturquoise
+        '#c5cae9' => 'lightsteelblue',
+        '#ffcdd2' => 'mistyrose', // nearest: pink (duplicate)
+        '#f8bbd0' => 'pink',
+        '#e1bee7' => 'thistle',
+        '#d1c4e9' => 'lavender', // nearest: thistle (duplicate)
+        '#4caf50' => 'mediumseagreen',
+        '#ffc107' => 'gold',
+        '#cddc39' => 'yellowgreen', // nearest: greenyellow
+        '#ff9800' => 'darkorange',
+        '#795548' => 'sienna', // nearest: dimgray (!)
+        '#9e9e9e' => 'darkgray',
+        '#c8e6c9' => 'lightgreen', // nearest: lightgray (!) (duplicate)
+        '#fff9c4' => 'lemonchiffon',
+        '#f0f4c3' => 'lightgoldenrodyellow', // nearest: lemonchiffon (duplicate)
+        '#ffe0b2' => 'moccasin',
+        '#d7ccc8' => 'lightgray',
+        '#f5f5f5' => 'whitesmoke',
+    ];
+
+    /**
     * Converts a CSS3 color name to #rrggbb. Other values get a leading '#'
     * and are otherwise kept as they are (including an alpha channel).
     */
@@ -197,5 +233,51 @@ class Color
         $color = trim($color);
 
         return self::NAMES[strtolower($color)] ?? '#' . ltrim($color, '#');
+    }
+
+    /**
+     * Converts a color to the closest CSS3 color name, as defined by
+     * RFC 7986. Hex values (#rgb, #rrggbb, optionally with alpha) map to the
+     * exact name, the successor of a former palette color, or the nearest
+     * name; names are lowercased; other values are kept.
+     */
+    public static function toName(?string $color): ?string
+    {
+        if ($color === null || trim($color) === '') {
+            return $color;
+        }
+
+        $color = trim($color);
+        if (isset(self::NAMES[strtolower($color)])) {
+            return strtolower($color);
+        }
+
+        if (preg_match('/^#?(?:([0-9a-f]{3})[0-9a-f]?|([0-9a-f]{6})(?:[0-9a-f]{2})?)$/i', $color, $m) !== 1) {
+            return $color;
+        }
+
+        $hex = ($m[2] ?? '') !== ''
+            ? $m[2]
+            : $m[1][0] . $m[1][0] . $m[1][1] . $m[1][1] . $m[1][2] . $m[1][2];
+
+        $legacy = '#' . strtolower($hex);
+        if (isset(self::LEGACY_PALETTE_MAPPING[$legacy])) {
+            return self::LEGACY_PALETTE_MAPPING[$legacy];
+        }
+
+        [$r, $g, $b] = array_map('hexdec', str_split($hex, 2));
+
+        $best = null;
+        $bestDistance = PHP_INT_MAX;
+        foreach (self::NAMES as $name => $value) {
+            [$nr, $ng, $nb] = array_map('hexdec', str_split(substr($value, 1), 2));
+            $distance = ($r - $nr) ** 2 + ($g - $ng) ** 2 + ($b - $nb) ** 2;
+            if ($distance < $bestDistance) {
+                $best = $name;
+                $bestDistance = $distance;
+            }
+        }
+
+        return $best;
     }
 }

@@ -3,7 +3,84 @@
 Release notes
 =============
 
+.. _v4.0.0:
+
+4.0.0 (2026-12-21)
+------------------
+
+- FEATURE !! Replace FullCalendar with vkurko/calendar component, build the calendar page with Svelte 5 and Vite (#339, #398)
+
+  - Breaking: Build the frontend with Node 20.19+ now (``npm run build``)
+  - Breaking: Removed setting ``fullcalendar.languages``, available languages are set in ``languages`` already
+
+- FEATURE !! Replace jQuery, Moment.js and Dust.js templates (#339)
+
+  - Breaking: Port any custom frontend scripts to the new layout
+
+- FEATURE !! Replace Bootstrap with Blades CSS on all pages (#398)
+
+  - Breaking: Port any custom frontend styles to the new layout
+
+- FEATURE !! Merge all default settings into ``config/default.settings.php`` (#350)
+
+  - Breaking: Move any custom changes from ``prod.php``, ``dev.php`` and ``languages.php`` into ``config/settings.php``,
+    and remove these files afterwards
+
+- FEATURE !! Revise settings for containers
+
+  - Breaking: Removed ``log.path``, set ``log.file`` instead, e.g. ``'log.file' => '/var/log/agendav/agendav-{date}.log'``
+  - Breaking: The HTTP debug log is written to ``log.file`` with the channel "http" instead of an extra file,
+    change any watchers for this log file
+  - Breaking: Removed ``caldav.publicurls``, set ``caldav.baseurl.public`` instead, or leave it empty to disable
+
+- FEATURE Read secrets and server values from environment
+
+  - Advised: Move any secrets or per-server values into environment variables and only leave general settings
+    in the ``config/settings.php`` file - see ``.env.template`` for all available settings
+
+- FEATURE Streamline internal API endpoint naming and accept JSON in all endpoints
+- FEATURE Brush up the logo (#397)
+- FEATURE Brush up login page
+- FEATURE Group preferences
+- FEATURE Reformat nav and sidebar and add a toggle
+- FEATURE Keep error messages until closed
+- FEATURE Show an error ID on error pages
+- FEATURE Upgrade error page
+- FEATURE Catch slow ICS feed connections
+- FEATURE Show event preview as a card
+- FEATURE Swipe through the calendar views on phones
+- FEATURE Add quick-create form to calendar (#352)
+- FEATURE Validate ICS URLs (#393)
+- FEATURE Add ICS export for calendars and single events (#16, #354)
+- FEATURE Add import for ICS files (#16, #355)
+- FEATURE Show clickable links in event descriptions and locations (#257)
+- FEATURE Make AgenDAV installable as web app
+- FEATURE Add support to write event colors as CSS3 names (#328) - Thanks to @ghsioux
+- FEATURE Use CSS3 colors for the default palette (#328)
+- FEATURE Add simple log rotation (#403)
+- FEATURE Add Docker image for production (#401, #356)
+- FEATURE Docs: Document all settings
+- FEATURE Docs: Explain docker structure
+- BUGFIX Prepare var and config dir in docker image (#382) - Thanks to @ddoyaguez
+- BUGFIX Keep the last repetition of all-day events east of UTC (#394)
+- BUGFIX Keep duplicated all-day events consistent (#395)
+- BUGFIX Clean up debug mode settings
+- BUGFIX Decouple session.key storage from log.path
+- BUGFIX Import recurring events from Outlook ICS export (#404)
+
+.. _v3.4.1:
+
+3.4.1 (2026-12-20)
+------------------
+
+- BUGFIX Disable session locking on SQLite (#405)
+- BUGFIX Log unhandled server errors again
+- BUGFIX Fetch events only by their exact UID
+- TASK Add Dependabot configuration
+- TASK Update Slim framework & dependencies to the latest security release
+
 .. _v3.4.0:
+
 3.4.0 (2026-11-22)
 -------------------
 
@@ -22,6 +99,7 @@ Release notes
 - BUGFIX Switch to day view when clicking a day in the week view
 
 .. _v3.3.1:
+
 3.3.1 (2026-07-02)
 -------------------
 
@@ -35,6 +113,7 @@ Release notes
 - BUGFIX Change cursor on all action links
 
 .. _v3.3.0:
+
 3.3.0 (2026-06-29)
 -------------------
 
@@ -50,6 +129,7 @@ Release notes
 - BUGFIX Fix SSO/reverse-proxy setups broken by separate jssettings.js request - Thanks to @madtibo
 
 .. _v3.2.0:
+
 3.2.0 (2026-06-09)
 -------------------
 
@@ -66,6 +146,7 @@ Release notes
 - BUGFIX Remove duplicate sess_lifetime database migration
 
 .. _v3.1.1:
+
 3.1.1 (2026-06-05)
 -------------------
 
@@ -74,6 +155,7 @@ Release notes
 - BUGFIX Fix repetitions and keep removed events removed (#261)
 
 .. _v3.1.0:
+
 3.1.0 (2026-06-04)
 -------------------
 
@@ -88,24 +170,33 @@ Release notes
 - BUGFIX Do not leak user data to ICS subscription target
 
 .. _v3.0.0:
+
 3.0.0 (2026-06-02)
 -------------------
 
 - FEATURE !! Drop support for PHP < 8.5; PHP 8.5 is now the minimum and only supported runtime
+
   - Breaking: Upgrade to PHP 8.5
+
 - FEATURE !! Replace Silex 2 with Slim 4 + PHP-DI 7
 - FEATURE !! Flatten project structure and remove redundant web dir
-  - Breaking: Change web server document root from `web/public/` to `public/`
-  - Breaking: Move `web/config/settings.php` to `config/settings.php`
-  - Breaking: Clear the `var/` directory
-- FEATURE !! Move binary `agendavcli` to `bin/cli`
-  - Breaking: Change CLI command from `agendavcli` to `bin/agendavcli`
+
+  - Breaking: Change web server document root from ``web/public/`` to ``public/``
+  - Breaking: Move ``web/config/settings.php`` to ``config/settings.php``
+  - Breaking: Clear the ``var/`` directory
+
+- FEATURE !! Move binary ``agendavcli`` to ``bin/cli``
+
+  - Breaking: Change CLI command from ``agendavcli`` to ``bin/agendavcli``
+
 - FEATURE !! Upgrade Symfony and ORM components
-  - Breaking: Run database migrations `bin/agendavcli migrations:migrate`
-  - Breaking: Dropped support for `url` shorthand config in `db.options`,
-    replace with explicit `driver`, `host`, `dbname`, `user`, `password` keys (see example in `default.settings.php`)
+
+  - Breaking: Run database migrations ``bin/agendavcli migrations:migrate``
+  - Breaking: Dropped support for ``url`` shorthand config in ``db.options``,
+    replace with explicit ``driver``, ``host``, ``dbname``, ``user``, ``password`` keys (see example in ``default.settings.php``)
+
 - FEATURE Modernize test framework PHPUnit 5 → 9.6
-- FEATURE Drop the `mcrypt` Ansible/php.ini references (extension removed since PHP 7.2)
+- FEATURE Drop the ``mcrypt`` Ansible/php.ini references (extension removed since PHP 7.2)
 - FEATURE Drop PHP versions in CI, remove Travis
 - FEATURE Add docker stack for local development
 - TASK Drop vagrant stack for local development
@@ -114,6 +205,7 @@ Release notes
 - TASK Update upgrade & installation docs
 
 .. _v2.6.0:
+
 2.6.0 (2022-11-10)
 -------------------
 
@@ -123,6 +215,7 @@ Release notes
 * FEATURE !! Drop support for PHP < 7.2
 
 .. _v2.5.0:
+
 2.5.0 (2022-09-06)
 -------------------
 
@@ -135,6 +228,7 @@ Release notes
 * BUGFIX Restore vagrant test box
 
 .. _v2.4.0:
+
 2.4.0 (2021-04-28)
 -------------------
 
@@ -146,6 +240,7 @@ Release notes
 * FEATURE Docs: Explain maintenance mode
 
 .. _v2.3.0:
+
 2.3.0 (2021-04-27)
 -------------------
 
@@ -156,12 +251,14 @@ Release notes
 * BUGFIX Make vagrant test box startable again (#278)
 
 .. _v2.2.1:
+
 2.2.1 (2021-04-26)
 -------------------
 
 * Update display dates timezone table (#272)
 
 .. _v2.2.0:
+
 2.2.0 (2017-05-23)
 -------------------
 

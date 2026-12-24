@@ -124,7 +124,7 @@
 	{#if form}
 		<div role="tablist" class="tabs">
 			{#each TABS as [name, label]}
-				<button type="button" role="tab" class:active={tab === name} aria-selected={tab === name} onclick={() => (tab = name)}>
+				<button type="button" role="tab" class={{ active: tab === name }} aria-selected={tab === name} onclick={() => (tab = name)}>
 					{t(label)}
 				</button>
 			{/each}

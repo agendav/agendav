@@ -26,5 +26,5 @@ namespace AgenDAV;
  */
 class Version
 {
-    const V = '3.4.1';
+    const V = '4.0.0';
 }

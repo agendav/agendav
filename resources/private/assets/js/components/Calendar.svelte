@@ -411,6 +411,7 @@
 		? { hour: 'numeric', minute: '2-digit', hour12: true }
 		: { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' };
 
+	// svelte-ignore state_referenced_locally
 	let options = $state({
 		view: VIEWS[preferences.default_view] ?? 'timeGridWeek',
 		views: {
@@ -517,10 +518,11 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
 	bind:this={container}
-	class="calendar"
-	class:ec-dark={preferences.color_scheme === 'dark'}
-	class:ec-auto-dark={preferences.color_scheme === 'auto'}
-	class:kiosk
+	class={['calendar', {
+		'ec-dark': preferences.color_scheme === 'dark',
+		'ec-auto-dark': preferences.color_scheme === 'auto',
+		kiosk,
+	}]}
 	onclick={onContainerClick}
 	ontouchstart={onTouchStart}
 	ontouchend={onTouchEnd}

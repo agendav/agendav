@@ -52,6 +52,12 @@
 		gap: 0.5rem;
 	}
 
+	@media (max-width: 575px) {
+		footer {
+			flex-direction: column;
+		}
+	}
+
 	footer :global(button) {
 		width: auto;
 		margin: 0;

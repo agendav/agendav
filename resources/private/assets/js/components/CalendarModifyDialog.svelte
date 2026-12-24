@@ -123,16 +123,16 @@
 	{#if calendar}
 		{#if canShare || canTransfer}
 			<div role="tablist" class="tabs">
-				<button type="button" role="tab" class:active={tab === 'general'} aria-selected={tab === 'general'} onclick={() => (tab = 'general')}>
+				<button type="button" role="tab" class={{ active: tab === 'general' }} aria-selected={tab === 'general'} onclick={() => (tab = 'general')}>
 					{t('labels.generaloptions')}
 				</button>
 				{#if canShare}
-					<button type="button" role="tab" class:active={tab === 'share'} aria-selected={tab === 'share'} onclick={() => (tab = 'share')}>
+					<button type="button" role="tab" class={{ active: tab === 'share' }} aria-selected={tab === 'share'} onclick={() => (tab = 'share')}>
 						{t('labels.shareoptions')}
 					</button>
 				{/if}
 				{#if canTransfer}
-					<button type="button" role="tab" class:active={tab === 'transfer'} aria-selected={tab === 'transfer'} onclick={() => (tab = 'transfer')}>
+					<button type="button" role="tab" class={{ active: tab === 'transfer' }} aria-selected={tab === 'transfer'} onclick={() => (tab = 'transfer')}>
 						{t('labels.importexport')}
 					</button>
 				{/if}

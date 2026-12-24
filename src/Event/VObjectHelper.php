@@ -23,6 +23,8 @@ namespace AgenDAV\Event;
 
 use Sabre\VObject\Component\VCalendar;
 use Sabre\VObject\Component\VEvent;
+use Sabre\VObject\Property\ICalendar\DateTime;
+use Sabre\VObject\Recur\RRuleIterator;
 use AgenDAV\Event\RecurrenceId;
 
 /**
@@ -144,5 +146,132 @@ class VObjectHelper
         $vevent->EXDATE->setDateTimes($exdates);
 
         return $exdates;
+    }
+
+    /**
+    * Ends the repeat rule (RRULE) of a VEVENT before the given repetition
+    *
+    * UNTIL is inclusive and has to match the type of DTSTART (RFC 5545):
+    * a date for all-day events, local time for floating events, UTC otherwise
+    *
+    * @param VEvent $vevent
+    * @param \DateTimeImmutable $from Repetition, in UTC
+    *
+    * @return void
+    */
+    public static function endRepeatRuleBefore(VEvent $vevent, \DateTimeImmutable $from)
+    {
+        if (!$vevent->DTSTART->hasTime()) {
+            $until = $from->modify('-1 day')->format('Ymd');
+        } elseif ($vevent->DTSTART->isFloating()) {
+            $until = $from->modify('-1 second')->format('Ymd\THis');
+        } else {
+            $until = $from->modify('-1 second')->format('Ymd\THis\Z');
+        }
+
+        $rule = $vevent->RRULE->getParts();
+        unset($rule['COUNT']); // Not allowed together with UNTIL
+        $rule['UNTIL'] = $until;
+        $vevent->RRULE->setParts($rule);
+    }
+
+    /**
+    * Reduces COUNT of the repeat rule (RRULE) of a VEVENT to the repetitions
+    * that are left from the given one on
+    *
+    * @param VEvent $vevent
+    * @param \DateTimeImmutable $from Repetition, in UTC
+    *
+    * @return void
+    */
+    public static function reduceCount(VEvent $vevent, \DateTimeImmutable $from)
+    {
+        $rule = $vevent->RRULE->getParts();
+        if (!isset($rule['COUNT'])) {
+            return;
+        }
+
+        $earlier = 0;
+        foreach (new RRuleIterator($rule, $vevent->DTSTART->getDateTime()) as $date) {
+            if ($date >= $from) {
+                break;
+            }
+            $earlier++;
+        }
+
+        $rule['COUNT'] = max(1, (int) $rule['COUNT'] - $earlier);
+        $vevent->RRULE->setParts($rule);
+    }
+
+    /**
+    * Moves the start of a VEVENT to the given repetition. Duration, time zone
+    * and type (all-day, floating) stay the same
+    *
+    * @param VEvent $vevent
+    * @param \DateTimeImmutable $from Repetition, in UTC
+    *
+    * @return void
+    */
+    public static function moveStart(VEvent $vevent, \DateTimeImmutable $from)
+    {
+        $start = $vevent->DTSTART->getDateTime();
+
+        if (isset($vevent->DTEND)) {
+            $end = $vevent->DTEND->getDateTime();
+            $duration = $end->getTimestamp() - $start->getTimestamp();
+            $new_end = $from->modify('+' . $duration . ' seconds')->setTimezone($end->getTimezone());
+            $vevent->DTEND->setDateTime($new_end, $vevent->DTEND->isFloating());
+        }
+
+        $new_start = $from->setTimezone($start->getTimezone());
+        $vevent->DTSTART->setDateTime($new_start, $vevent->DTSTART->isFloating());
+    }
+
+    /**
+    * Filters the additional (RDATE) and removed (EXDATE) dates of a VEVENT
+    *
+    * @param VEvent $vevent
+    * @param callable $keep Gets a \DateTimeImmutable, returns false to remove it
+    *
+    * @return void
+    */
+    public static function filterDates(VEvent $vevent, callable $keep)
+    {
+        foreach (['RDATE', 'EXDATE'] as $name) {
+            foreach ($vevent->select($name) as $property) {
+                if (!$property instanceof DateTime) {
+                    continue; // RDATE may contain periods
+                }
+
+                $dates = $property->getDateTimes();
+                $remaining = array_values(array_filter($dates, $keep));
+
+                if ($remaining === []) {
+                    $vevent->remove($property);
+                } elseif (count($remaining) < count($dates)) {
+                    $property->setDateTimes($remaining);
+                }
+            }
+        }
+    }
+
+    /**
+    * Removes the recurrence exceptions of the given repetition and all
+    * following ones from a VCALENDAR
+    *
+    * @param \Sabre\VObject\Component\VCalendar $vcalendar
+    * @param \DateTimeImmutable $from
+    *
+    * @return void
+    */
+    public static function removeExceptionsFrom(VCalendar $vcalendar, \DateTimeImmutable $from)
+    {
+        foreach ($vcalendar->select('VEVENT') as $vevent) {
+            $recurrence_id = $vevent->{'RECURRENCE-ID'};
+
+            if ($recurrence_id !== null && $recurrence_id->getDateTime() >= $from) {
+                $vcalendar->remove($vevent);
+            }
+        }
     }
 }

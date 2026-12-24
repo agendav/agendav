@@ -76,8 +76,7 @@
 
 {#if event !== null}
 	<div
-		class="event-details"
-		class:positioned
+		class={['event-details', { positioned }]}
 		style:top="{top}px"
 		style:left="{left}px"
 		bind:this={popup}

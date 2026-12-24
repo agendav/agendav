@@ -370,7 +370,12 @@ Returns the definition of one event: the event as stored, not expanded into occu
 For a recurrent event, this is the series with its repeat rule and original start (used
 to edit all repetitions). ``GET /events`` instead returns the computed occurrences.
 
-Parameters: ``calendar``, ``uid``, ``timezone`` (all required).
+Parameters: ``calendar``, ``uid``, ``timezone`` (all required), ``recurrence_id``
+(optional).
+
+With ``recurrence_id`` the response is the rest of the series, beginning with this
+instance: start and end of this instance, ``COUNT`` of the repeat rule reduced to the
+remaining repetitions (used to edit this and all following repetitions).
 
 Response: a single event object.
 
@@ -424,6 +429,11 @@ Creates an event (no ``uid``) or modifies one (with ``uid``).
    * - ``recurrence_id``
      - no
      - Modify only this instance of a recurrent event
+   * - ``following``
+     - no
+     - Boolean, needs ``recurrence_id``. ``true`` modifies this instance and all following
+       ones: they become a new event with a new UID, the existing series ends before.
+       Changed instances (exceptions) from this one on are removed
    * - ``location``, ``description``
      - no
      - Text
@@ -447,6 +457,9 @@ Creates an event (no ``uid``) or modifies one (with ``uid``).
 
 Response: envelope, ``data`` is ``{"calendars": […]}``, the calendar URLs that changed
 (one, or two when the event was moved).
+
+``following`` creates the new event first and ends the existing series afterwards. If the
+``etag`` is outdated (``412``), the new event is removed again.
 
 ``POST /events/drop``
 *********************
@@ -499,9 +512,14 @@ Response: envelope, ``data`` is ``{"etag": "…"}``.
    * - ``recurrence_id``
      - no
      - Delete only this instance
+   * - ``following``
+     - no
+     - Boolean, needs ``recurrence_id``. ``true`` deletes this instance and all following
+       ones
 
-Response: envelope, ``data`` is ``{}``, or ``{"etag": "…"}`` when a single instance was
-removed.
+Response: envelope, ``data`` is ``{"etag": "…"}`` when instances remain, or ``{}`` when the
+whole event was deleted. This is also the case for ``following`` if no earlier instance is
+left.
 
 Preferences
 -----------

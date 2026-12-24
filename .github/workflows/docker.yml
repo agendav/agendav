@@ -1,11 +1,13 @@
 name: Docker
 
 # Publish a docker image on ghcr.io/agendav/agendav for every tag.
-# A release tag v1.2.3 publishes :1.2.3, :1.2, :1 and :latest.
-# Pull requests changing the image and manual runs only build it.
+# A release tag 1.2.3 publishes :1.2.3, :1.2, :1 and :latest.
+# A manual run with a version publishes the image of that existing tag again,
+# e.g. to add current security updates: gh workflow run docker.yml -f version=1.2.3
+# Pull requests changing the image only test the build, nothing is published.
 on:
   push:
-    tags: [ "v*" ]
+    tags: [ "[0-9]*" ]
   pull_request:
     paths:
       - "Dockerfile"
@@ -14,6 +16,11 @@ on:
       - "composer.lock"
       - "package-lock.json"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Existing release tag to publish, e.g. 1.2.3 (empty: only build)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -24,12 +31,13 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      PUBLISH: ${{ startsWith(github.ref, 'refs/tags/v') }}
+      PUBLISH: ${{ startsWith(github.ref, 'refs/tags/') || inputs.version != '' }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.version || github.ref }}
           persist-credentials: false
 
       - name: Set up QEMU
@@ -52,9 +60,9 @@ jobs:
         with:
           images: ghcr.io/agendav/agendav
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}}
+            type=semver,pattern={{version}},value=${{ inputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ inputs.version }}
+            type=semver,pattern={{major}},value=${{ inputs.version }}
 
       - name: Build and publish
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0

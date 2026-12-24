@@ -73,7 +73,7 @@ COPY --chown=www-data:www-data docker/agendav/settings.php /app/config/settings.
 COPY docker/agendav/entrypoint.sh /usr/local/bin/agendav-entrypoint
 
 # Config and runtime state readable only for www-data
-RUN chmod -R 750 /app/var /app/config
+RUN mkdir -p /app/var /app/config && chmod -R 750 /app/var /app/config
 
 # Production image: enforce production mode
 ENV AGENDAV_ENVIRONMENT=prod

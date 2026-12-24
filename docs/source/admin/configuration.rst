@@ -391,6 +391,16 @@ Reference
    Configures ACL permissions for calendar sharing. The default values will
    work with DAViCal.
 
+.. confval:: calendar.event_color_format
+
+   Format used to write the ``COLOR`` property of events. ``hex`` (default)
+   writes ``#rrggbb``. ``css3`` writes the closest CSS3 color name, as
+   defined by RFC 7986, for clients that only read color names (e.g. DAVx5,
+   and Etar through it). The color is converted when an event is saved
+   from the event form. Moving or resizing an event keeps its stored color.
+   Calendar colors are always written as hex: their property
+   (``calendar-color``) has no standard format, and clients expect hex.
+
 .. confval:: calendar.start_hidden
 
    Hides all calendars when the page loads, so no events are fetched until
@@ -415,11 +425,11 @@ Reference
 
 .. confval:: calendar.colors
 
-   List of colors offered when creating or editing a calendar, as hex codes.
-   The first color is the default for new calendars. The list replaces the
-   default palette. Example::
+   List of colors offered when creating or editing a calendar or an event,
+   as hex codes. The first color is the default for new calendars. The list
+   replaces the default palette. Example::
 
-    'calendar.colors' => ['#03A9F4', '#4CAF50', '#F44336', '#FFC107'],
+    'calendar.colors' => ['#00bfff', '#3cb371', '#ff6347', '#ffd700'],
 
 .. confval:: autologin.username
 

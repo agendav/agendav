@@ -67,12 +67,19 @@ Open the **Repeat** tab in the editor to repeat an event:
 - Monthly: pick the day of the month (**Day of month**)
 - **Ends**: never, after a number of occurrences, or on a date
 
-**Editing** a repetition asks whether to change only this one or all
-repetitions. A change to only one repetition becomes an exception of the
-series. Editing all repetitions removes such exceptions again.
+**Editing** a repetition asks whether to change only this one, this and all
+following ones, or all repetitions.
 
-**Deleting** a repetition asks whether to remove only this one or the whole
-series. Deleting the first repetition deletes the whole series.
+- Only this one: the change becomes an exception of the series.
+- This and following: the series is split. The existing series ends before
+  this repetition, a new series starts with it. Later exceptions are removed.
+  Both series are independent afterwards: editing or deleting all repetitions
+  only affects the series of the repetition you clicked.
+- All repetitions: the whole series is changed, exceptions are removed.
+
+**Deleting** a repetition asks whether to remove only this one, this and all
+following ones, or the whole series. Earlier repetitions and their exceptions
+are kept when you delete this and the following ones.
 
 Some repeat rules created by other calendar apps cannot be edited in AgenDAV.
 The editor then shows the rule as text and keeps it unchanged

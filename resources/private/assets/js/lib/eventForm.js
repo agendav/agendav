@@ -70,8 +70,9 @@ export function prepareEvent(event, { timeZone, now, defaultCalendar, defaultRem
   }
 
   // A single repetition of a recurring event: calendar and repeat rule can
-  // only be changed on the whole series
-  const isRepetition = Boolean(event.rrule) && event.recurrence_id !== undefined;
+  // only be changed on the whole series, or on this and all following ones
+  const following = event.following === true;
+  const isRepetition = Boolean(event.rrule) && event.recurrence_id !== undefined && !following;
 
   let reminders = (event.reminders ?? []).map((reminder) => ({ count: reminder.count, unit: reminder.unit }));
   if (isNew && reminders.length === 0 && defaultReminder) {
@@ -86,6 +87,7 @@ export function prepareEvent(event, { timeZone, now, defaultCalendar, defaultRem
     etag: event.etag,
     originalCalendar: event.calendar,
     recurrenceId: event.recurrence_id,
+    following,
     hasExceptions: event.has_exceptions === true,
     calendar: event.calendar ?? defaultCalendar,
     fixedCalendar: isRepetition,
@@ -144,6 +146,9 @@ export function eventPayload(form, rrule, timeZone) {
     data.original_calendar = form.originalCalendar;
     if (form.recurrenceId !== undefined) {
       data.recurrence_id = form.recurrenceId;
+    }
+    if (form.following) {
+      data.following = true;
     }
   }
   return data;

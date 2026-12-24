@@ -127,9 +127,11 @@ $translations = [
     'labels.no' => 'No',
 
     'labels.delete_only_this_repetition' => 'Delete only this one',
+    'labels.delete_this_and_following' => 'Delete this and following',
     'labels.delete_all_repetitions' => 'Delete all repetitions',
 
     'labels.edit_only_this_repetition' => 'Edit only this one',
+    'labels.edit_this_and_following' => 'Edit this and following',
     'labels.edit_all_repetitions' => 'Edit all repetitions',
 
     'labels.untitled' => 'Untitled',
@@ -225,9 +227,10 @@ $translations = [
     'messages.error_denied' => 'Server refused your request (permission forbidden)',
 
     'messages.info_confirmcaldelete' => 'Are you sure you want to delete the following calendar?',
-    'messages.info_edit_recurrent_event' => 'This event repeats. Do you want to edit just this repetition or all repetitions?',
-    'messages.info_base_event_with_exceptions_modification' => 'This recurrent event has one or more exceptions set. If you use the "Edit all repetitions" button, exceptions will be removed',
-    'messages.info_delete_recurrent_event' => 'This event repeats. Do you want to remove just this repetition or the whole event?',
+    'messages.info_edit_recurrent_event' => 'This event repeats. Which repetitions do you want to edit?',
+    'messages.info_edit_following_splits_series' => 'Note: "Edit this and following" splits the series. A later "Edit all repetitions" then only changes one of the two series.',
+    'messages.info_base_event_with_exceptions_modification' => 'This recurrent event has one or more exceptions set. "Edit all repetitions" removes all exceptions, "Edit this and following" removes them from this repetition on.',
+    'messages.info_delete_recurrent_event' => 'This event repeats. Which repetitions do you want to delete?',
     'messages.info_delete_recurrent_event_first_instance' => 'This event repeats, and this is the first repetition. Deleting this event will cause all repetitions to be deleted. Are you sure?',
     'messages.info_permanentremoval' => 'Your information will be permanently lost',
     'messages.info_sharedby' => 'You have access to this calendar because %user shared it with you',

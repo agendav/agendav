@@ -24,9 +24,12 @@ namespace AgenDAV\Controller\Event;
 use AgenDAV\Uuid;
 use AgenDAV\DateHelper;
 use AgenDAV\Controller\JSONController;
+use AgenDAV\CalDAV\Resource\Calendar;
 use AgenDAV\CalDAV\Resource\CalendarObject;
 use AgenDAV\Data\Reminder;
+use AgenDAV\Event\RecurrenceId;
 use AgenDAV\EventInstance;
+use AgenDAV\Exception\ElementModified;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Sabre\VObject\InvalidDataException;
@@ -52,6 +55,7 @@ class Save extends JSONController
             || !$this->hasOptionalBools($input, ['allday'])
             || !$this->isTimezone($input->get('timezone'))
             || !$this->isOptionalRecurrenceId($input->get('recurrence_id'))
+            || !$this->isValidFollowing($input)
             || !$this->isOptionalOneOf($input->get('class'), EventInstance::CLASSIFICATIONS)
             || !$this->isOptionalOneOf($input->get('transp'), EventInstance::TRANSPARENCIES)
             || !$this->isOptionalColor($input->get('color'))
@@ -194,6 +198,11 @@ class Save extends JSONController
 
         $uid = $input->get('uid');
         $source_object = $this->client->fetchObjectByUid($source_calendar, $uid);
+
+        if ($this->parseBool($input->get('following')) === true) {
+            return $this->modifyFollowing($input, $source_object, $destination_calendar, $response);
+        }
+
         $event = $source_object->getEvent();
 
         $instance = $this->builder->createEventInstanceWithInput($event, $input->all());
@@ -222,5 +231,53 @@ class Save extends JSONController
         }
 
         return $this->generateSuccess($response, ['calendars' => [$input->get('calendar')]]);
+    }
+
+    /**
+    * Splits a series: a new event gets the changes, beginning with the given
+    * repetition, and the existing series ends before it.
+    *
+    * The new event is created first, so no repetition gets lost if the second
+    * request fails.
+    */
+    protected function modifyFollowing(
+        ParameterBag $input,
+        CalendarObject $source_object,
+        Calendar $destination_calendar,
+        ResponseInterface $response
+    ): ResponseInterface {
+        $recurrence_id = RecurrenceId::buildFromString($input->get('recurrence_id'));
+        $source_event = $source_object->getEvent();
+
+        $uid = Uuid::generate();
+        $event = $source_event->createFollowingEvent($recurrence_id, $uid);
+
+        // The changes are for the new series itself, not for one repetition
+        $attributes = $input->all();
+        unset($attributes['recurrence_id']);
+        $event->storeInstance($this->builder->createEventInstanceWithInput($event, $attributes));
+
+        $object = CalendarObject::generateOnCalendar($destination_calendar, $uid);
+        $object->setEvent($event);
+        $this->client->uploadCalendarObject($object);
+
+        $source_object->setEtag($input->get('etag'));
+        try {
+            if ($source_event->removeInstancesFrom($recurrence_id)) {
+                $source_object->setEvent($source_event);
+                $this->client->uploadCalendarObject($source_object);
+            } else {
+                $this->client->deleteCalendarObject($source_object);
+            }
+        } catch (ElementModified $exception) {
+            // The series is unchanged for sure, take back the new event. Other
+            // errors may happen after the change, removing it could lose data
+            $this->client->deleteCalendarObject($object);
+            throw $exception;
+        }
+
+        return $this->generateSuccess($response, [
+            'calendars' => array_values(array_unique([$input->get('original_calendar'), $input->get('calendar')])),
+        ]);
     }
 }

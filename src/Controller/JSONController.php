@@ -286,6 +286,20 @@ abstract class JSONController
         return true;
     }
 
+    /**
+    * "following" needs a repetition to start from. Without this check a
+    * missing recurrence_id would change the whole series
+    */
+    protected function isValidFollowing(ParameterBag $input): bool
+    {
+        if (!$this->hasOptionalBools($input, ['following'])) {
+            return false;
+        }
+
+        return $this->parseBool($input->get('following')) !== true
+            || $this->hasStrings($input, ['recurrence_id']);
+    }
+
     protected function generateException(ResponseInterface $response, string $message, int $code = 400): ResponseInterface
     {
         return $this->jsonResponse($response, ['result' => 'EXCEPTION', 'message' => $message], $code);
