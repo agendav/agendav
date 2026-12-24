@@ -4,6 +4,7 @@ namespace AgenDAV\XML;
 
 use Sabre\Xml\Service as XMLUtil;
 use Sabre\Xml\Writer;
+use AgenDAV\Data\Helper\SharesDiff;
 use AgenDAV\CalDAV\ComponentFilter;
 use AgenDAV\CalDAV\Share\ACL;
 use AgenDAV\CalDAV\Filter\PrincipalPropertySearch;
@@ -40,6 +41,7 @@ class Generator
         'DAV:' => 'd',
         'urn:ietf:params:xml:ns:caldav' => 'C',
         'http://apple.com/ns/ical/' => 'A',
+        'http://calendarserver.org/ns/' => 'CS'
     ];
 
     /**
@@ -177,6 +179,30 @@ class Generator
     }
 
     /**
+    * Generates an XML body suitable for WebDAV sharing
+    *
+    * @param \AgenDAV\Data\Helper\SharesDiff $shares_diff Shares to be created or removed
+    * @return string XML generated body
+    */
+    public function webDAVShareBody(SharesDiff $shares_diff)
+    {
+        $writer = $this->createNewWriter();
+        $writer->startElement('{http://calendarserver.org/ns/}share');
+
+        foreach ($shares_diff->getKeptShares() as $new_share) {
+            $this->generateCSSetTag($writer, "mailto:" . $new_share->getWith(), $new_share->isWritable());
+        }
+
+        foreach ($shares_diff->getMarkedForRemoval() as $revoked_share) {
+            $this->generateCSRemoveTag($writer, "mailto:" . $revoked_share->getWith());
+        }
+
+        $writer->endElement(); // CS:share
+
+        return $writer->outputMemory();
+    }
+
+    /**
     * Generates the REPORT XML body to get a list of principals that match a given filter
     *
     * @param \AgenDAV\CalDAV\Filter\PrincipalPropertySearch $filter
@@ -292,4 +318,46 @@ class Generator
         $writer->endElement();
     }
 
+    /**
+    * Generates a <CS:set> element, which is used to create/modify WebDAV shares
+    *
+    * @param \Sabre\Xml\Writer $writer
+    * @param string $mailto a string "mailto:<email>" of the sharee account
+    * @param boolean $readwrite whether the share is readonly (0) or readwrite (1)
+    * @return void
+    */
+    protected function generateCSSetTag(
+        Writer $writer,
+        $mailto,
+        $readwrite,
+    ) {
+        $writer->startElement('{http://calendarserver.org/ns/}set');
+
+        $writer->write([ '{DAV:}href' => $mailto ]);
+        if ($readwrite) {
+            $writer->write([ 'name' => '{http://calendarserver.org/ns/}read-write' ]);
+        } else {
+            $writer->write([ 'name' => '{http://calendarserver.org/ns/}read' ]);
+        }
+
+        $writer->endElement(); // CS:set
+    }
+
+    /**
+    * Generates a <CS:set> element, which is used to revoke WebDAV shares
+    *
+    * @param \Sabre\Xml\Writer $writer
+    * @param string $mailto a string "mailto:<email>" of the sharee account
+    * @return void
+    */
+    protected function generateCSRemoveTag(
+        Writer $writer,
+        $mailto,
+    ) {
+        $writer->startElement('{http://calendarserver.org/ns/}remove');
+
+        $writer->write([ '{DAV:}href' => $mailto ]);
+
+        $writer->endElement(); // CS:remove
+    }
 }

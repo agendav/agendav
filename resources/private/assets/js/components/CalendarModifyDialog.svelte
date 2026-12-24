@@ -9,6 +9,7 @@
 	import Dialog from './Dialog.svelte';
 	import ColorPicker from './ColorPicker.svelte';
 	import PrincipalSearch from './PrincipalSearch.svelte';
+	import PrincipalInput from './PrincipalInput.svelte';
 	import CalendarTransferPanel from './CalendarTransferPanel.svelte';
 	import { t } from '../lib/i18n.js';
 	import { loadConfig } from '../lib/config.js';
@@ -33,6 +34,8 @@
 
 	// Sharing only for own calendars, and only if enabled
 	let canShare = $derived(config.enable_calendar_sharing === true && calendar?.is_shared !== true);
+	let canShareACL = $derived(config.enable_calendar_sharing_acl === true && calendar?.is_shared !== true);
+	let canShareWebDAV = $derived(config.enable_calendar_sharing_webdav === true && calendar?.is_shared !== true);
 	// Subscriptions have their own feed URL, admins can disable export and
 	// import, the import needs a writable calendar
 	let canTransfer = $derived(
@@ -66,8 +69,12 @@
 		open = true;
 	}
 
-	function addShare(principal) {
+	function addShareACL(principal) {
 		shares.push({ with: principal.url, displayname: principal.url, rw: newRw });
+	}
+
+	function addShareWebDAV(shareWith) {
+		shares.push({ with: shareWith, displayname: shareWith, rw: newRw });
 	}
 
 	function remove() {
@@ -176,7 +183,11 @@
 
 					{#if adding}
 						<div class="share">
-							<PrincipalSearch bind:this={search} onselect={addShare} />
+							{#if canShareACL}
+								<PrincipalSearch bind:this={search} onselect={addShareACL} />
+							{:else}
+								<PrincipalInput onselect={addShareWebDAV} />
+							{/if}
 							<select bind:value={newRw} aria-label={t('labels.shareoptions')}>
 								<option value="0">{t('labels.readonly')}</option>
 								<option value="1">{t('labels.readandwrite')}</option>

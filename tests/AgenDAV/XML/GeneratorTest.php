@@ -210,7 +210,7 @@ class GeneratorTest extends TestCase
 
         $expected = <<<EOXML
 <?xml version="1.0" encoding="UTF-8"?>
-<C:calendar-query xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:d="DAV:" xmlns:A="http://apple.com/ns/ical/">
+<C:calendar-query xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:d="DAV:" xmlns:A="http://apple.com/ns/ical/" xmlns:CS="http://calendarserver.org/ns/">
   <d:prop>
     <d:getetag/>
     <C:calendar-data/>
@@ -236,7 +236,7 @@ EOXML;
 
         $expected = <<<EOXML
 <?xml version="1.0" encoding="UTF-8"?>
-<C:calendar-query xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:d="DAV:" xmlns:A="http://apple.com/ns/ical/">
+<C:calendar-query xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:d="DAV:" xmlns:A="http://apple.com/ns/ical/" xmlns:CS="http://calendarserver.org/ns/">
   <d:prop>
     <d:getetag/>
     <C:calendar-data/>
@@ -271,7 +271,7 @@ EOXML;
 
         $expected_acl = <<<ACLBODY
 <?xml version="1.0" encoding="UTF-8"?>
-<d:acl xmlns:d="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:A="http://apple.com/ns/ical/">
+<d:acl xmlns:d="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:A="http://apple.com/ns/ical/" xmlns:CS="http://calendarserver.org/ns/">
   <d:ace>
     <d:principal>
     <d:property>
@@ -331,7 +331,7 @@ ACLBODY;
         $body = $generator->principalPropertySearchBody($filter);
         $expected_body = <<<BODY
 <?xml version="1.0" encoding="UTF-8"?>
-<d:principal-property-search xmlns:d="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:A="http://apple.com/ns/ical/" test="anyof">
+<d:principal-property-search xmlns:d="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:A="http://apple.com/ns/ical/" xmlns:CS="http://calendarserver.org/ns/" test="anyof">
   <d:property-search>
     <d:prop>
     <C:calendar-user-address-set/>

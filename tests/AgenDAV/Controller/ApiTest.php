@@ -1129,7 +1129,8 @@ class ApiTest extends TestCase
         // Fixed list, so new settings (and secrets) are not exposed by accident
         $this->assertSame(
             [
-                'base_url', 'base_app_url', 'agendav_version', 'enable_calendar_sharing',
+                'base_url', 'base_app_url', 'agendav_version',
+				'enable_calendar_sharing_acl', 'enable_calendar_sharing_webdav', 'enable_calendar_sharing',
                 'enable_calendar_subscriptions', 'enable_calendar_export',
                 'enable_calendar_import', 'calendar_import_max_size',
                 'calendar_colors', 'default_calendar_color',
