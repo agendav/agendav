@@ -1,0 +1,100 @@
+:root {
+  --primary: #6e56cf;
+
+  color-scheme: light dark;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  margin: 0;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  color: #fff;
+  background: var(--primary);
+}
+
+header a {
+  color: inherit;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+#intro {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: center;
+  max-width: 32rem;
+  margin: auto;
+  padding: 1rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+#status:empty {
+  display: none;
+}
+
+#reset {
+  padding: 0 0.75rem;
+  color: inherit;
+  background: none;
+  border: 1px solid;
+  border-radius: 0.25rem;
+}
+
+#start {
+  padding: 0.75rem 1.5rem;
+  color: #fff;
+  background: var(--primary);
+  border: 0;
+  border-radius: 0.25rem;
+}
+
+#start:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+}
+
+[hidden] {
+  display: none !important;
+}

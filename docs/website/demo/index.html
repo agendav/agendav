@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AgenDAV online demo - try the CalDAV web client in your browser</title>
+    <meta name="description" content="Try AgenDAV without an installation: the calendar and an example CalDAV server run completely in your browser.">
+    <link rel="icon" href="../favicon.ico">
+    <link rel="stylesheet" href="./demo.css">
+  </head>
+  <body>
+    <header>
+      <p><strong>AgenDAV demo</strong> Runs in your browser. Nothing is sent to a server, and a reload starts from scratch.</p>
+      <nav>
+        <button type="button" id="reset">Reset</button>
+        <a href="https://agendav.readthedocs.io/">Install AgenDAV</a>
+      </nav>
+    </header>
+    <main>
+      <section id="intro">
+        <h1>Try AgenDAV</h1>
+        <p>A calendar with example events, to click, edit and delete as you like.</p>
+        <button type="button" id="start">Start demo</button>
+        <p>Loads about 15 MB into your browser: PHP as WebAssembly, AgenDAV and the sabre/dav CalDAV server.</p>
+        <p id="status" role="status"></p>
+      </section>
+      <iframe id="app" title="AgenDAV" hidden></iframe>
+    </main>
+    <script type="module" src="./demo.js"></script>
+  </body>
+</html>

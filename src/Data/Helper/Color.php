@@ -185,14 +185,14 @@ class Color
     ];
 
     /**
-     * Mapping list for the former default palette (material colors of
-     * version < 4.x) and the CSS3 name of its successor.
-     * If the conversion from hex to css3 color names is used, then
-     * the legacy list led to some unexpected colors like gray tones or
-     * duplicates names for several hex codes. To avoid this a new
-     * default color palette was introduced with better attributions
-     * and this mapping list resembles the same conversion choices.
-     */
+    * Mapping list for the former default palette (material colors of
+    * version < 4.x) and the CSS3 name of its successor.
+    * If the conversion from hex to css3 color names is used, then
+    * the legacy list led to some unexpected colors like gray tones or
+    * duplicates names for several hex codes. To avoid this a new
+    * default color palette was introduced with better attributions
+    * and this mapping list resembles the same conversion choices.
+    */
     private const LEGACY_PALETTE_MAPPING = [
         '#03a9f4' => 'deepskyblue',
         '#3f51b5' => 'royalblue', // nearest: darkslateblue
@@ -236,11 +236,11 @@ class Color
     }
 
     /**
-     * Converts a color to the closest CSS3 color name, as defined by
-     * RFC 7986. Hex values (#rgb, #rrggbb, optionally with alpha) map to the
-     * exact name, the successor of a former palette color, or the nearest
-     * name; names are lowercased; other values are kept.
-     */
+    * Converts a color to the closest CSS3 color name, as defined by
+    * RFC 7986. Hex values (#rgb, #rrggbb, optionally with alpha) map to the
+    * exact name, the successor of a former palette color, or the nearest
+    * name; names are lowercased; other values are kept.
+    */
     public static function toName(?string $color): ?string
     {
         if ($color === null || trim($color) === '') {
