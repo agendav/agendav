@@ -26,3 +26,8 @@ npm start
 ```
 
 Open <http://localhost:8088/>. Service workers need `localhost` or HTTPS.
+
+## Publish
+
+The GitHub Action `.github/workflows/website.yml` builds and publishes the
+website with every push to `main` (no extra `gh-pages` branch anymore).
