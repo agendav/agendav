@@ -31,8 +31,8 @@ class ColorTest extends TestCase
     }
 
     /**
-     * @dataProvider names
-     */
+    * @dataProvider names
+    */
     public function testToName($input, $expected)
     {
         $this->assertSame($expected, Color::toName($input));

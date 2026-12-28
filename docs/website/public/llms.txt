@@ -1,0 +1,17 @@
+# AgenDAV
+
+> AgenDAV is a free, self-hosted, open source web client for calendars on a CalDAV server. It is written in PHP and licensed under GPL-3.0-or-later.
+
+- AgenDAV is only a client, it needs a CalDAV server like Baikal, Nextcloud, DAViCal or Radicale
+- Events stay on the CalDAV server, so other apps like Thunderbird, Apple Calendar and DAVx5 use the same calendars
+- Requirements: PHP 8.5, a database (MySQL, PostgreSQL or SQLite), a CalDAV server
+- Status: maintenance mode, critical security issues get fixed, bugfixes and new features mostly come from contributions
+
+## Links
+
+- [Online demo](https://agendav.github.io/agendav/demo/): runs in the browser with WebAssembly, no server needed
+- [Documentation](https://agendav.readthedocs.io/)
+- [Quickstart](https://agendav.readthedocs.io/en/latest/admin/quickstart.html): AgenDAV together with Baikal
+- [Installation guide](https://agendav.readthedocs.io/en/latest/admin/index.html)
+- [Source code](https://github.com/agendav/agendav)
+- [Changelog](https://github.com/agendav/agendav/blob/main/CHANGELOG.md)

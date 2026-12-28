@@ -1,0 +1,17 @@
+{
+  "name": "agendav-website",
+  "private": true,
+  "description": "Landing page and online demo of AgenDAV",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "bash build-app.sh && vite build",
+    "preview": "vite preview --port 8088 --strictPort",
+    "start": "npm run build && npm run preview"
+  },
+  "devDependencies": {
+    "@php-wasm/universal": "3.1.72",
+    "@php-wasm/web-8-5": "3.1.72",
+    "vite": "^8.3.8"
+  }
+}
