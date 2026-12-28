@@ -18,6 +18,6 @@ export default defineConfig({
 	base: './',
 	plugins: [phpFilesAsUrl],
 	build: {
-		rolldownOptions: { input: 'demo/index.html' },
+		rolldownOptions: { input: ['index.html', 'demo/index.html'] },
 	},
 });

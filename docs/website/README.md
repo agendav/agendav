@@ -1,16 +1,23 @@
 # AgenDAV website
 
-Online demo of AgenDAV. It runs completely in the browser, no server needed:
+Static website for [GitHub Pages](https://agendav.github.io/agendav/):
 
-- PHP in WebAssembly ([@php-wasm](https://www.npmjs.com/package/@php-wasm/web-8-5)) runs AgenDAV
-- [sabre/dav](https://sabre.io/dav/), the library behind Baikal, is the CalDAV server.
-  It answers the CalDAV requests in the same PHP process (`demo/php/CalDavHandler.php`)
-- A service worker (`public/demo/serviceworker.js`) passes the requests of the page to PHP
+- Landing page: `index.html` and `style.css`, plain HTML without JavaScript
+- Online demo: `demo/`
+
+## Online demo
+
+The demo runs completely in the browser, no server needed:
+
+- PHP in WebAssembly ([@php-wasm](https://www.npmjs.com/package/@php-wasm/web-8-5)) runs PHP in the Browser
+- [sabre/dav](https://sabre.io/dav/) is the CalDAV server
+- AgenDAV is copied in the latest version
+- A small handler script replaces all curl requests and wires them to the local service
 - Events and preferences are kept in memory, a reload starts from scratch
 
-## Run it locally
+## Build
 
-Build the frontend in the main folder first (`npm run build:assets`), then (needs Composer):
+Build the frontend in the main folder first (`npm run build:assets`), then:
 
 ```bash
 cd docs/website
@@ -18,4 +25,4 @@ npm install
 npm start
 ```
 
-Open <http://localhost:8088/demo/>. Service workers need `localhost` or HTTPS.
+Open <http://localhost:8088/>. Service workers need `localhost` or HTTPS.

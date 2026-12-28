@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AgenDAV - self-hosted CalDAV web client, open source</title>
+    <meta name="description" content="AgenDAV is a free, self-hosted web client for calendars on any CalDAV server, such as Baikal, Nextcloud, DAViCal or Radicale. Try the online demo.">
+    <link rel="canonical" href="https://agendav.github.io/agendav/">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" href="./style.css">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AgenDAV - self-hosted CalDAV web client">
+    <meta property="og:description" content="Manage the calendars of your CalDAV server in the browser. Free and open source.">
+    <meta property="og:url" content="https://agendav.github.io/agendav/">
+    <meta property="og:image" content="https://agendav.github.io/agendav/screenshot.png">
+    <meta property="og:image:alt" content="Week view of AgenDAV with events of several calendars">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "AgenDAV",
+        "description": "Self-hosted, open source web client for calendars on a CalDAV server",
+        "url": "https://agendav.github.io/agendav/",
+        "image": "https://agendav.github.io/agendav/screenshot.png",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any web server with PHP",
+        "softwareRequirements": "PHP 8.5, MySQL, PostgreSQL or SQLite, a CalDAV server",
+        "license": "https://spdx.org/licenses/GPL-3.0-or-later.html",
+        "sameAs": "https://github.com/agendav/agendav",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <picture>
+        <source srcset="../../resources/public/assets/img/agendav_logo_dark.svg" media="(prefers-color-scheme: dark)">
+        <img src="../../resources/public/assets/img/agendav_logo.svg" alt="AgenDAV" width="133" height="24">
+      </picture>
+      <nav>
+        <a href="./demo/">Demo</a>
+        <a href="https://agendav.readthedocs.io/">Docs</a>
+        <a href="https://github.com/agendav/agendav">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro">
+        <h1>Self-hosted web client for your calendars</h1>
+        <p>AgenDAV shows and edits the calendars of your CalDAV server in the browser. Free and open source.</p>
+        <p class="buttons">
+          <a class="button primary" href="./demo/">Try the demo</a>
+          <a class="button" href="#install">Install</a>
+        </p>
+        <img src="/screenshot.png" alt="Week view of AgenDAV: a list of calendars on the left, colored events on the right" width="1200" height="780">
+      </section>
+
+      <section>
+        <h2>Features</h2>
+        <ul class="features">
+          <li>
+            <h3>Month, week, day and list</h3>
+            <p>Move events by drag and drop, and resize them to change their duration.</p>
+          </li>
+          <li>
+            <h3>Recurring events</h3>
+            <p>Edit or delete one repetition, all of them, or this and the following ones.</p>
+          </li>
+          <li>
+            <h3>Shared calendars</h3>
+            <p>Open calendars that other users delegated to you, to read or to edit.</p>
+          </li>
+          <li>
+            <h3>Import, export, subscribe</h3>
+            <p>Import and export .ics files. iCal feeds can be enabled as read-only calendars.</p>
+          </li>
+          <li>
+            <h3>Reminders and colors</h3>
+            <p>Set reminders and a color per event, with a default reminder for new events.</p>
+          </li>
+          <li>
+            <h3>Desktop, phone, wall screen</h3>
+            <p>Dark mode, installable as web app, and a read-only kiosk mode.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>How it works</h2>
+        <p>AgenDAV runs on your web server, between the browser and the CalDAV server. The events stay on the CalDAV server, so other apps use the same calendars.</p>
+        <ol class="flow">
+          <li><strong>Browser</strong> you</li>
+          <li><strong>AgenDAV</strong> on your web server</li>
+          <li><strong>CalDAV server</strong> keeps the events, also for Thunderbird, Apple Calendar and DAVx5</li>
+        </ol>
+        <p>Works with <a href="https://sabre.io/baikal/">Baikal</a>, <a href="https://nextcloud.com/">Nextcloud</a>, <a href="https://www.davical.org/">DAViCal</a>, <a href="https://radicale.org/">Radicale</a> and other servers that follow the CalDAV standard.</p>
+      </section>
+
+      <section>
+        <h2>Questions</h2>
+        <h3>What is AgenDAV?</h3>
+        <p>AgenDAV is a web client for CalDAV calendars, written in PHP. You install it on your own server, and your users manage their calendars in the browser.</p>
+        <h3>Do I need a CalDAV server?</h3>
+        <p>Yes. AgenDAV is only the client. If you don't have a server yet, the <a href="https://agendav.readthedocs.io/en/latest/admin/quickstart.html">quickstart guide</a> sets up AgenDAV together with Baikal, so you can quickly set up a working, self-hosted calendar stack.</p>
+        <h3>Where are my events stored?</h3>
+        <p>On your CalDAV server. The database of AgenDAV only holds preferences, calendar shares and iCal feed subscriptions.</p>
+        <h3>Is AgenDAV free?</h3>
+        <p>Yes. It is open source under the GNU General Public License, version 3 or later.</p>
+        <h3>Is AgenDAV maintained?</h3>
+        <p>Yes, in maintenance mode: critical security issues get fixed, and it will most likely stay compatible with new PHP versions. Bugfixes and new features mostly come from contributions, not from a roadmap.</p>
+        <h3>Does the demo send data to a server?</h3>
+        <p>No. AgenDAV and a CalDAV server run inside your browser with WebAssembly. A reload starts from scratch.</p>
+      </section>
+
+      <section id="install">
+        <h2>Install</h2>
+        <p>You need a web server with PHP 8.5, a database (MySQL, PostgreSQL or SQLite) and a CalDAV server.</p>
+        <ul>
+          <li><a href="https://agendav.readthedocs.io/en/latest/admin/quickstart.html">Quickstart</a>: a complete calendar stack with Baikal</li>
+          <li><a href="https://agendav.readthedocs.io/en/latest/admin/index.html">Installation guide</a>: all options, for an existing CalDAV server</li>
+          <li><a href="https://agendav.readthedocs.io/en/latest/admin/docker.html">Docker image</a>: experimental</li>
+          <li><a href="https://github.com/agendav/agendav/releases">Releases</a>: download the latest version</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <a href="https://spdx.org/licenses/GPL-3.0-or-later.html">GPL-3.0-or-later</a>
+      <a href="https://github.com/agendav/agendav/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/agendav/agendav/issues">Issues</a>
+    </footer>
+  </body>
+</html>
