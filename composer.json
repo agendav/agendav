@@ -28,7 +28,7 @@
         "symfony/security-core": "^7.4",
         "symfony/security-csrf": "^7.4",
         "symfony/stopwatch": "^7.4",
-        "symfony/string": "^7.4",
+        "symfony/string": "^8.2",
         "symfony/translation": "^7.4",
         "symfony/twig-bridge": "^7.4",
         "symfony/var-exporter": "^7.4",
